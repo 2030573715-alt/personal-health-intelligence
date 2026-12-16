@@ -1,0 +1,38 @@
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.schemas
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.tables
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.types
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.constraints
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.defaults
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
+INFO  [alembic.autogenerate.compare.tables] Detected added table 'daily_metrics'
+INFO  [alembic.autogenerate.compare.constraints] Detected added index 'ix_daily_metrics_metric_local_date' on '('metric', 'local_date')'
+INFO  [alembic.autogenerate.compare.tables] Detected added table 'health_assessments'
+INFO  [alembic.autogenerate.compare.constraints] Detected added index 'ix_health_assessments_dimension_period_end' on '('dimension', 'period_end')'
+INFO  [alembic.autogenerate.compare.constraints] Detected added index 'ix_health_assessments_metric_period_end' on '('metric', 'period_end')'
+INFO  [alembic.autogenerate.compare.tables] Detected added table 'health_baselines'
+INFO  [alembic.autogenerate.compare.constraints] Detected added index 'ix_health_baselines_metric_window_end' on '('metric', 'window_end')'
+INFO  [alembic.autogenerate.compare.tables] Detected added table 'import_batches'
+INFO  [alembic.autogenerate.compare.constraints] Detected added index 'ix_import_batches_file_sha256' on '('file_sha256',)'
+INFO  [alembic.autogenerate.compare.constraints] Detected added index 'ix_import_batches_started_at' on '('started_at',)'
+INFO  [alembic.autogenerate.compare.constraints] Detected added index 'ix_import_batches_status' on '('status',)'
+INFO  [alembic.autogenerate.compare.tables] Detected added table 'sync_state'
+INFO  [alembic.autogenerate.compare.tables] Detected added table 'activity_summaries'
+INFO  [alembic.autogenerate.compare.constraints] Detected added index 'ix_activity_summaries_import_batch_id' on '('import_batch_id',)'
+INFO  [alembic.autogenerate.compare.constraints] Detected added index 'ix_activity_summaries_local_date' on '('local_date',)'
+INFO  [alembic.autogenerate.compare.tables] Detected added table 'health_insights'
+INFO  [alembic.autogenerate.compare.constraints] Detected added index 'ix_health_insights_assessment_id' on '('assessment_id',)'
+INFO  [alembic.autogenerate.compare.constraints] Detected added index 'ix_health_insights_metric_period_end' on '('metric', 'period_end')'
+INFO  [alembic.autogenerate.compare.constraints] Detected added index 'ix_health_insights_status_generated_at' on '('status', 'generated_at')'
+INFO  [alembic.autogenerate.compare.tables] Detected added table 'health_samples'
+INFO  [alembic.autogenerate.compare.constraints] Detected added index 'ix_health_samples_import_batch_id' on '('import_batch_id',)'
+INFO  [alembic.autogenerate.compare.constraints] Detected added index 'ix_health_samples_local_date_type' on '('local_date', 'sample_type')'
+INFO  [alembic.autogenerate.compare.constraints] Detected added index 'ix_health_samples_type_start' on '('sample_type', 'start_time_utc')'
+INFO  [alembic.autogenerate.compare.tables] Detected added table 'source_assets'
+INFO  [alembic.autogenerate.compare.constraints] Detected added index 'ix_source_assets_asset_type' on '('asset_type',)'
+INFO  [alembic.autogenerate.compare.constraints] Detected added index 'ix_source_assets_import_batch_id' on '('import_batch_id',)'
+INFO  [alembic.autogenerate.compare.tables] Detected added table 'workouts'
+INFO  [alembic.autogenerate.compare.constraints] Detected added index 'ix_workouts_import_batch_id' on '('import_batch_id',)'
+INFO  [alembic.autogenerate.compare.constraints] Detected added index 'ix_workouts_type_start' on '('workout_activity_type', 'start_time_utc')'
+Generating /Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/backend/app/db/migrations/versions/e44b06870772_initial_schema.py ...  done

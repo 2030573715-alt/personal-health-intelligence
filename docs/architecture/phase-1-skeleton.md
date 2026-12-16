@@ -1,5 +1,7 @@
 # Phase 1 骨架架构说明
 
+> 历史文档：Phase 1 完成时没有数据库。Phase 2 数据层见 [phase-2-data-layer.md](phase-2-data-layer.md)。
+
 ## 1. 范围
 
 Phase 1 只建立可启动、可测试、可连通的前后端骨架。没有数据库、导入、指标计算、AI 或真实健康数据。

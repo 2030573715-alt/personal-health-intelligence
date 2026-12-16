@@ -1,0 +1,55 @@
+=== .env present? ===
+.env absent
+=== database/raw files present locally (ignored) ===
+-rw-r--r--@ 1 a1-6  staff  176128 Dec 17 01:38 data/phi.db
+=== ignore checks ===
+data/phi.db                      IGNORED
+data/backups/phi-test.db         IGNORED
+.env                             IGNORED
+backend/.venv/x                  IGNORED
+frontend/node_modules/x          IGNORED
+=== raw health files in repo ===
+=== untracked/modified ===
+ M .gitignore
+ M README.md
+ M backend/app/models/__init__.py
+ M backend/app/repositories/__init__.py
+ M backend/tests/conftest.py
+ M docs/architecture/phase-1-skeleton.md
+?? backend/alembic.ini
+?? backend/app/db/backup.py
+?? backend/app/db/base.py
+?? backend/app/db/migrations/
+?? backend/app/db/session.py
+?? backend/app/models/activity_summary.py
+?? backend/app/models/daily_metric.py
+?? backend/app/models/health_assessment.py
+?? backend/app/models/health_baseline.py
+?? backend/app/models/health_insight.py
+?? backend/app/models/health_sample.py
+?? backend/app/models/import_batch.py
+?? backend/app/models/mixins.py
+?? backend/app/models/source_asset.py
+?? backend/app/models/sync_state.py
+?? backend/app/models/workout.py
+?? backend/app/repositories/analytics.py
+?? backend/app/repositories/base.py
+?? backend/app/repositories/health_data.py
+?? backend/app/repositories/imports.py
+?? backend/tests/__init__.py
+?? backend/tests/factories.py
+?? backend/tests/helpers.py
+?? backend/tests/test_backup_restore.py
+?? backend/tests/test_check_constraints.py
+?? backend/tests/test_foreign_keys.py
+?? backend/tests/test_idempotency.py
+?? backend/tests/test_migrations.py
+?? backend/tests/test_persistence.py
+?? backend/tests/test_repositories.py
+?? backend/tests/test_schema_contract.py
+?? backend/tests/test_session_settings.py
+?? backend/tests/test_transactions.py
+?? docs/architecture/phase-2-data-layer.md
+?? docs/data-model/
+?? docs/decisions/0002-database-schema.md
+?? reports/phase-02/

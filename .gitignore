@@ -29,6 +29,10 @@ frontend/.vite/
 *.sqlite3
 *.db-wal
 *.db-shm
+*.db-journal
+
+# Local backups
+data/backups/
 
 # Raw health data: never commit
 data/raw/*

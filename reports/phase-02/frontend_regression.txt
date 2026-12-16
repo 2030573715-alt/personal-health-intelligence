@@ -1,0 +1,11 @@
+$ vitest run
+
+ RUN  v5.1.2 /Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/frontend
+
+ ✓ src/api/health.test.ts (3 tests) 4ms
+ ✓ src/components/HealthStatus.test.ts (2 tests) 43ms
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  01:40:56
+   Duration  1.53s (environment 58%, import 38%, tests 2%, transform 1%)

@@ -1,0 +1,329 @@
+# PHI 数据模型（Phase 2 初始版本）
+
+- 数据库：SQLite（WAL、外键强制、Alembic 迁移）
+- 迁移版本：`e44b06870772`（initial schema）
+- 生成方式：本文表结构由 SQLAlchemy `Base.metadata` / 实际迁移后的 SQLite schema 生成；`alembic check` 无 drift。
+- 运行约定：在 `backend/` 下运行；数据库默认位于 `../data/phi.db`（项目 `data/phi.db`），数据库文件不提交 Git。
+
+## 1. 关系与通用约定
+
+- `import_batches 1 ── N health_samples / workouts / activity_summaries / source_assets`：四张明细表通过 `import_batch_id` 外键追溯来源批次；删除有明细的批次被 `RESTRICT` 限制。
+- `health_assessments 1 ── N health_insights`：评估被删除时洞察的 `assessment_id` `SET NULL`。
+- 时间：所有 `*_utc` 字段存 UTC；`local_date` 存 Asia/Shanghai 本地日期（Phase 3 写入时计算）；`original_tz_offset_minutes` 保留原始时区偏移。
+- 单位：`unit` 为标准单位，`original_unit` 保留原始单位。
+- 幂等：`health_samples` / `workouts` / `activity_summaries` 的 `source_hash` 唯一；`source_assets.file_sha256` 唯一；`daily_metrics (local_date, metric)` 唯一；`health_baselines (metric, window_start, window_end, algorithm_version)` 唯一。
+- 来源：`source_name`、`source_version`、`device_*` 字段保留 Apple Health 来源；设备内存地址不进入指纹。
+- 缺失：`daily_metrics` 只写有数据的日期，不把缺失日填 0。
+- `health_samples` 的 `value_numeric` 与 `value_text` 至少一个非空；`end_time_utc >= start_time_utc`；`source_hash` 必须为 64 位。
+- `health_assessments.trend_label` 只允许 improving / stable / declining / fluctuating / out_of_baseline / insufficient_data。
+- `health_insights.status` 只允许 draft / success / failed / stale。
+- 不包含 `user_id`/多租户字段（首期单用户）。
+
+## 2. 表结构
+
+### `activity_summaries`
+
+Apple ActivitySummary 每日活动圆环汇总。
+
+| 列 | 类型 | 可空 | 约束/默认 |
+|---|---|---:|---|
+| `id` | `INTEGER` | 否 | PK |
+| `local_date` | `DATE` | 否 |  |
+| `active_energy_kcal` | `FLOAT` | 是 |  |
+| `active_energy_goal_kcal` | `FLOAT` | 是 |  |
+| `exercise_time_min` | `FLOAT` | 是 |  |
+| `exercise_goal_min` | `FLOAT` | 是 |  |
+| `stand_hours` | `FLOAT` | 是 |  |
+| `stand_goal_hours` | `FLOAT` | 是 |  |
+| `move_time_min` | `FLOAT` | 是 |  |
+| `move_goal_min` | `FLOAT` | 是 |  |
+| `source_hash` | `VARCHAR(64)` | 否 | UNIQUE |
+| `metadata_json` | `JSON` | 是 |  |
+| `import_batch_id` | `INTEGER` | 否 | FK → import_batches.id |
+| `created_at` | `DATETIME` | 否 | default=utcnow() |
+
+约束与索引：
+
+- CHECK `ck_activity_summaries_source_hash_len`: `length(source_hash) = 64`
+- UNIQUE `uq_activity_summaries_source_hash`: source_hash
+- INDEX `ix_activity_summaries_import_batch_id`: import_batch_id
+- INDEX `ix_activity_summaries_local_date`: local_date
+
+### `daily_metrics`
+
+按本地日期和指标类型汇总的每日指标（Phase 4 写入）。
+
+| 列 | 类型 | 可空 | 约束/默认 |
+|---|---|---:|---|
+| `id` | `INTEGER` | 否 | PK |
+| `local_date` | `DATE` | 否 |  |
+| `metric` | `VARCHAR(120)` | 否 |  |
+| `value_mean` | `FLOAT` | 是 |  |
+| `value_median` | `FLOAT` | 是 |  |
+| `value_min` | `FLOAT` | 是 |  |
+| `value_max` | `FLOAT` | 是 |  |
+| `value_sum` | `FLOAT` | 是 |  |
+| `sample_count` | `INTEGER` | 否 | default=0 |
+| `unit` | `VARCHAR(50)` | 是 |  |
+| `algorithm_version` | `VARCHAR(50)` | 否 | default='v1' |
+| `computed_at` | `DATETIME` | 否 | default=utcnow() |
+| `created_at` | `DATETIME` | 否 | default=utcnow() |
+
+约束与索引：
+
+- CHECK `ck_daily_metrics_sample_count_non_negative`: `sample_count >= 0`
+- UNIQUE `uq_daily_metrics_date_metric`: local_date, metric
+- INDEX `ix_daily_metrics_metric_local_date`: metric, local_date
+
+### `health_assessments`
+
+趋势/健康评估结果与证据（Phase 5 写入）。
+
+| 列 | 类型 | 可空 | 约束/默认 |
+|---|---|---:|---|
+| `id` | `INTEGER` | 否 | PK |
+| `dimension` | `VARCHAR(60)` | 否 |  |
+| `metric` | `VARCHAR(120)` | 是 |  |
+| `period_start` | `DATE` | 否 |  |
+| `period_end` | `DATE` | 否 |  |
+| `current_period_value` | `FLOAT` | 是 |  |
+| `reference_period_value` | `FLOAT` | 是 |  |
+| `trend_label` | `VARCHAR(30)` | 否 |  |
+| `deviation` | `FLOAT` | 是 |  |
+| `data_sufficiency` | `VARCHAR(30)` | 否 |  |
+| `rule_version` | `VARCHAR(50)` | 否 |  |
+| `evidence_json` | `JSON` | 否 |  |
+| `created_at` | `DATETIME` | 否 | default=utcnow() |
+
+约束与索引：
+
+- CHECK `ck_health_assessments_period_order`: `period_end >= period_start`
+- CHECK `ck_health_assessments_trend_label_valid`: `trend_label IN ('improving', 'stable', 'declining', 'fluctuating', 'out_of_baseline', 'insufficient_data')`
+- INDEX `ix_health_assessments_dimension_period_end`: dimension, period_end
+- INDEX `ix_health_assessments_metric_period_end`: metric, period_end
+
+### `health_baselines`
+
+个人历史基线（Phase 4/5 写入）。
+
+| 列 | 类型 | 可空 | 约束/默认 |
+|---|---|---:|---|
+| `id` | `INTEGER` | 否 | PK |
+| `metric` | `VARCHAR(120)` | 否 |  |
+| `window_start` | `DATE` | 否 |  |
+| `window_end` | `DATE` | 否 |  |
+| `window_days` | `INTEGER` | 否 |  |
+| `center_value` | `FLOAT` | 是 |  |
+| `dispersion_low` | `FLOAT` | 是 |  |
+| `dispersion_high` | `FLOAT` | 是 |  |
+| `unit` | `VARCHAR(50)` | 是 |  |
+| `sample_count` | `INTEGER` | 否 | default=0 |
+| `valid_day_count` | `INTEGER` | 否 | default=0 |
+| `algorithm_version` | `VARCHAR(50)` | 否 | default='v1' |
+| `computed_at` | `DATETIME` | 否 | default=utcnow() |
+| `created_at` | `DATETIME` | 否 | default=utcnow() |
+
+约束与索引：
+
+- CHECK `ck_health_baselines_window_days_positive`: `window_days > 0`
+- CHECK `ck_health_baselines_window_order`: `window_end >= window_start`
+- CHECK `ck_health_baselines_sample_count_non_negative`: `sample_count >= 0`
+- CHECK `ck_health_baselines_valid_day_count_non_negative`: `valid_day_count >= 0`
+- UNIQUE `uq_health_baselines_metric_window_version`: metric, window_start, window_end, algorithm_version
+- INDEX `ix_health_baselines_metric_window_end`: metric, window_end
+
+### `health_insights`
+
+AI 洞察与结构化证据（Phase 6 写入）。
+
+| 列 | 类型 | 可空 | 约束/默认 |
+|---|---|---:|---|
+| `id` | `INTEGER` | 否 | PK |
+| `insight_type` | `VARCHAR(60)` | 否 |  |
+| `assessment_id` | `INTEGER` | 是 | FK → health_assessments.id |
+| `metric` | `VARCHAR(120)` | 是 |  |
+| `period_start` | `DATE` | 是 |  |
+| `period_end` | `DATE` | 是 |  |
+| `evidence_json` | `JSON` | 否 |  |
+| `text` | `TEXT` | 是 |  |
+| `model_id` | `VARCHAR(120)` | 是 |  |
+| `prompt_version` | `VARCHAR(50)` | 是 |  |
+| `generated_at` | `DATETIME` | 是 |  |
+| `status` | `VARCHAR(20)` | 否 | default='draft' |
+| `error_message` | `TEXT` | 是 |  |
+| `created_at` | `DATETIME` | 否 | default=utcnow() |
+
+约束与索引：
+
+- CHECK `ck_health_insights_status_valid`: `status IN ('draft', 'success', 'failed', 'stale')`
+- INDEX `ix_health_insights_assessment_id`: assessment_id
+- INDEX `ix_health_insights_metric_period_end`: metric, period_end
+- INDEX `ix_health_insights_status_generated_at`: status, generated_at
+
+### `health_samples`
+
+标准化的健康 Record 样本（顶层 Record 才入此表；嵌套 Record 不重复写入）。
+
+| 列 | 类型 | 可空 | 约束/默认 |
+|---|---|---:|---|
+| `id` | `INTEGER` | 否 | PK |
+| `sample_type` | `VARCHAR(120)` | 否 |  |
+| `value_numeric` | `FLOAT` | 是 |  |
+| `value_text` | `TEXT` | 是 |  |
+| `unit` | `VARCHAR(50)` | 是 |  |
+| `original_unit` | `VARCHAR(50)` | 是 |  |
+| `start_time_utc` | `DATETIME` | 否 |  |
+| `end_time_utc` | `DATETIME` | 否 |  |
+| `original_tz_offset_minutes` | `INTEGER` | 是 |  |
+| `local_date` | `DATE` | 否 |  |
+| `source_name` | `VARCHAR(255)` | 否 |  |
+| `source_version` | `VARCHAR(100)` | 是 |  |
+| `device_name` | `VARCHAR(255)` | 是 |  |
+| `device_hardware` | `VARCHAR(255)` | 是 |  |
+| `device_software` | `VARCHAR(100)` | 是 |  |
+| `source_record_id` | `VARCHAR(255)` | 是 |  |
+| `source_hash` | `VARCHAR(64)` | 否 | UNIQUE |
+| `metadata_json` | `JSON` | 是 |  |
+| `import_batch_id` | `INTEGER` | 否 | FK → import_batches.id |
+| `created_at` | `DATETIME` | 否 | default=utcnow() |
+
+约束与索引：
+
+- CHECK `ck_health_samples_source_hash_len`: `length(source_hash) = 64`
+- CHECK `ck_health_samples_time_order`: `end_time_utc >= start_time_utc`
+- CHECK `ck_health_samples_value_present`: `value_numeric IS NOT NULL OR value_text IS NOT NULL`
+- UNIQUE `uq_health_samples_source_hash`: source_hash
+- INDEX `ix_health_samples_import_batch_id`: import_batch_id
+- INDEX `ix_health_samples_local_date_type`: local_date, sample_type
+- INDEX `ix_health_samples_type_start`: sample_type, start_time_utc
+
+### `import_batches`
+
+导入批次与计数；记录每次导入的文件摘要、状态、成功/跳过/失败数量与错误摘要。
+
+| 列 | 类型 | 可空 | 约束/默认 |
+|---|---|---:|---|
+| `id` | `INTEGER` | 否 | PK |
+| `source_kind` | `VARCHAR(20)` | 是 |  |
+| `file_name` | `VARCHAR(255)` | 是 |  |
+| `file_sha256` | `VARCHAR(64)` | 是 |  |
+| `file_size_bytes` | `BIGINT` | 是 |  |
+| `started_at` | `DATETIME` | 否 |  |
+| `finished_at` | `DATETIME` | 是 |  |
+| `status` | `VARCHAR(20)` | 否 | default='pending' |
+| `records_seen` | `INTEGER` | 否 | default=0 |
+| `records_inserted` | `INTEGER` | 否 | default=0 |
+| `records_skipped_duplicate` | `INTEGER` | 否 | default=0 |
+| `records_skipped_nested` | `INTEGER` | 否 | default=0 |
+| `records_unsupported` | `INTEGER` | 否 | default=0 |
+| `records_failed` | `INTEGER` | 否 | default=0 |
+| `workouts_inserted` | `INTEGER` | 否 | default=0 |
+| `activity_summaries_inserted` | `INTEGER` | 否 | default=0 |
+| `error_summary` | `TEXT` | 是 |  |
+| `summary_json` | `JSON` | 是 |  |
+| `updated_at` | `DATETIME` | 否 | default=utcnow() |
+| `created_at` | `DATETIME` | 否 | default=utcnow() |
+
+约束与索引：
+
+- CHECK `ck_import_batches_status_valid`: `status IN ('pending', 'running', 'completed', 'failed')`
+- INDEX `ix_import_batches_file_sha256`: file_sha256
+- INDEX `ix_import_batches_started_at`: started_at
+- INDEX `ix_import_batches_status`: status
+
+### `source_assets`
+
+ECG CSV / GPX / CDA / 主 XML 等附属文件的必要索引；不存原始内容。
+
+| 列 | 类型 | 可空 | 约束/默认 |
+|---|---|---:|---|
+| `id` | `INTEGER` | 否 | PK |
+| `asset_type` | `VARCHAR(30)` | 否 |  |
+| `file_name` | `VARCHAR(255)` | 否 |  |
+| `file_sha256` | `VARCHAR(64)` | 否 | UNIQUE |
+| `file_size_bytes` | `BIGINT` | 是 |  |
+| `record_count` | `INTEGER` | 是 |  |
+| `started_at_utc` | `DATETIME` | 是 |  |
+| `ended_at_utc` | `DATETIME` | 是 |  |
+| `metadata_json` | `JSON` | 是 |  |
+| `import_batch_id` | `INTEGER` | 否 | FK → import_batches.id |
+| `created_at` | `DATETIME` | 否 | default=utcnow() |
+
+约束与索引：
+
+- CHECK `ck_source_assets_file_sha256_len`: `length(file_sha256) = 64`
+- UNIQUE `uq_source_assets_file_sha256`: file_sha256
+- INDEX `ix_source_assets_asset_type`: asset_type
+- INDEX `ix_source_assets_import_batch_id`: import_batch_id
+
+### `sync_state`
+
+同步状态；为未来 HealthKit Anchor 预留，不写假 Anchor。
+
+| 列 | 类型 | 可空 | 约束/默认 |
+|---|---|---:|---|
+| `id` | `INTEGER` | 否 | PK |
+| `source_type` | `VARCHAR(50)` | 否 | UNIQUE |
+| `anchor_version` | `VARCHAR(50)` | 是 |  |
+| `anchor_storage_location` | `VARCHAR(500)` | 是 |  |
+| `last_sync_at` | `DATETIME` | 是 |  |
+| `status` | `VARCHAR(20)` | 否 | default='not_configured' |
+| `error_summary` | `TEXT` | 是 |  |
+| `updated_at` | `DATETIME` | 否 | default=utcnow() |
+| `created_at` | `DATETIME` | 否 | default=utcnow() |
+
+约束与索引：
+
+- UNIQUE `uq_sync_state_source_type`: source_type
+
+### `workouts`
+
+Workout 运动记录；支持运动次数/时长/距离/心率等运动分析。
+
+| 列 | 类型 | 可空 | 约束/默认 |
+|---|---|---:|---|
+| `id` | `INTEGER` | 否 | PK |
+| `workout_activity_type` | `VARCHAR(120)` | 否 |  |
+| `start_time_utc` | `DATETIME` | 否 |  |
+| `end_time_utc` | `DATETIME` | 否 |  |
+| `duration_min` | `FLOAT` | 是 |  |
+| `distance_km` | `FLOAT` | 是 |  |
+| `active_energy_kcal` | `FLOAT` | 是 |  |
+| `avg_heart_rate` | `FLOAT` | 是 |  |
+| `max_heart_rate` | `FLOAT` | 是 |  |
+| `source_name` | `VARCHAR(255)` | 否 |  |
+| `source_version` | `VARCHAR(100)` | 是 |  |
+| `device_name` | `VARCHAR(255)` | 是 |  |
+| `device_hardware` | `VARCHAR(255)` | 是 |  |
+| `device_software` | `VARCHAR(100)` | 是 |  |
+| `source_hash` | `VARCHAR(64)` | 否 | UNIQUE |
+| `metadata_json` | `JSON` | 是 |  |
+| `import_batch_id` | `INTEGER` | 否 | FK → import_batches.id |
+| `created_at` | `DATETIME` | 否 | default=utcnow() |
+
+约束与索引：
+
+- CHECK `ck_workouts_time_order`: `end_time_utc >= start_time_utc`
+- CHECK `ck_workouts_source_hash_len`: `length(source_hash) = 64`
+- UNIQUE `uq_workouts_source_hash`: source_hash
+- INDEX `ix_workouts_import_batch_id`: import_batch_id
+- INDEX `ix_workouts_type_start`: workout_activity_type, start_time_utc
+
+## 3. 不在本阶段实现
+
+- 不导入 Apple Health XML；不产生 `health_samples`/`workouts`/`activity_summaries` 的真实行。
+- 不计算 `daily_metrics`、`health_baselines`、`health_assessments`、`health_insights`；表结构已就绪，写入在 Phase 4–6。
+- 不调用 GLM；`health_insights.model_id` 等字段留待 Phase 6。
+- 不生成 0–100 综合评分；不生成诊断。
+- 不实现 HealthKit `sync_state` 的真实同步；不写假 Anchor。
+
+## 4. 迁移与验证
+
+```bash
+cd backend
+.venv/bin/alembic upgrade head
+.venv/bin/alembic current
+.venv/bin/alembic check
+```
+
+自动化测试见 `backend/tests/test_migrations.py`、`test_schema_contract.py` 等。

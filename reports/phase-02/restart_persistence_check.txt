@@ -1,0 +1,8 @@
+DB=/var/folders/5n/p87fqqy1619dpjh3gjy38kh40000gn/T/tmp.e4PjfKmX1j/restart.db
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> e44b06870772, initial schema
+process_1_written samples= 1 batches= 1
+process_2_read samples= 1 found= True
+sqlite_version=3.45.3
+tables=11

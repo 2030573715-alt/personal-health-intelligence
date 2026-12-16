@@ -1,0 +1,16 @@
+database_url sqlite:///../data/phi.db
+tables ['activity_summaries', 'alembic_version', 'daily_metrics', 'health_assessments', 'health_baselines', 'health_insights', 'health_samples', 'import_batches', 'source_assets', 'sync_state', 'workouts']
+business_tables 10
+alembic_version e44b06870772
+journal_mode wal
+foreign_keys 1
+count import_batches 0
+count health_samples 0
+count workouts 0
+count activity_summaries 0
+count source_assets 0
+count daily_metrics 0
+count health_baselines 0
+count health_assessments 0
+count health_insights 0
+count sync_state 0
