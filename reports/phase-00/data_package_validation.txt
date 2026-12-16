@@ -1,0 +1,56 @@
+source=/Users/a1-6/Downloads/apple_health_export/导出.xml
+elapsed_seconds=12.89
+top_level=ActivitySummary:857, ExportDate:1, Me:1, Record:1950277, Workout:65
+record_type_count=42
+record_total_elements=1950280
+records_without_type=0
+nested_records={'Workout': 3}
+records_missing_value=0
+invalid_start_end_dates=0
+min_start=2023-05-29 15:55:39 +0800
+max_start=2026-12-16 19:50:56 +0800
+hrv_records=4256
+hrv_beat_samples=234051
+top_record_types:
+  446248	HKQuantityTypeIdentifierPhysicalEffort
+  300582	HKQuantityTypeIdentifierHeartRate
+  260144	HKQuantityTypeIdentifierStepCount
+  214840	HKQuantityTypeIdentifierActiveEnergyBurned
+  210078	HKQuantityTypeIdentifierBasalEnergyBurned
+  148718	HKQuantityTypeIdentifierDistanceWalkingRunning
+  43376	HKQuantityTypeIdentifierWalkingSpeed
+  43365	HKQuantityTypeIdentifierWalkingStepLength
+  39194	HKQuantityTypeIdentifierRespiratoryRate
+  39090	HKQuantityTypeIdentifierWalkingDoubleSupportPercentage
+  37307	HKQuantityTypeIdentifierAppleStandTime
+  28980	HKQuantityTypeIdentifierEnvironmentalAudioExposure
+  27440	HKQuantityTypeIdentifierHeadphoneAudioExposure
+  22791	HKCategoryTypeIdentifierSleepAnalysis
+  20109	HKQuantityTypeIdentifierAppleExerciseTime
+  19258	HKQuantityTypeIdentifierWalkingAsymmetryPercentage
+  17246	HKCategoryTypeIdentifierAppleStandHour
+  8979	HKQuantityTypeIdentifierFlightsClimbed
+  4256	HKQuantityTypeIdentifierHeartRateVariabilitySDNN
+  3971	HKQuantityTypeIdentifierStairDescentSpeed
+  3731	HKQuantityTypeIdentifierRunningSpeed
+  3028	HKQuantityTypeIdentifierStairAscentSpeed
+  2395	HKQuantityTypeIdentifierOxygenSaturation
+  1779	HKQuantityTypeIdentifierTimeInDaylight
+  967	HKQuantityTypeIdentifierRestingHeartRate
+  794	HKQuantityTypeIdentifierWalkingHeartRateAverage
+  417	HKQuantityTypeIdentifierDistanceCycling
+  415	HKQuantityTypeIdentifierEnvironmentalSoundReduction
+  224	HKCategoryTypeIdentifierAudioExposureEvent
+  172	HKQuantityTypeIdentifierAppleWalkingSteadiness
+  115	HKQuantityTypeIdentifierSixMinuteWalkTestDistance
+  107	HKQuantityTypeIdentifierAppleSleepingWristTemperature
+  78	HKQuantityTypeIdentifierVO2Max
+  39	HKQuantityTypeIdentifierAppleSleepingBreathingDisturbances
+  31	HKQuantityTypeIdentifierHeartRateRecoveryOneMinute
+  6	HKQuantityTypeIdentifierWorkoutEffortScore
+  3	HKCategoryTypeIdentifierHeadphoneAudioExposureEvent
+  2	HKQuantityTypeIdentifierHeight
+  2	HKQuantityTypeIdentifierBodyMass
+  1	HKQuantityTypeIdentifierNumberOfTimesFallen
+  1	HKDataTypeSleepDurationGoal
+  1	HKCategoryTypeIdentifierHighHeartRateEvent
