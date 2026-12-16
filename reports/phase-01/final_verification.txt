@@ -1,0 +1,55 @@
+=== backend python ===
+Python 3.12.7
+=== backend pip check ===
+No broken requirements found.
+=== backend requirements-dev ===
+Requirement already satisfied: annotated-types>=0.6.0 in ./backend/.venv/lib/python3.12/site-packages (from pydantic>=2.9.0->fastapi==0.168.1->-r /Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/backend/requirements.txt (line 1)) (0.8.0)
+Requirement already satisfied: pydantic-core==2.50.5 in ./backend/.venv/lib/python3.12/site-packages (from pydantic>=2.9.0->fastapi==0.168.1->-r /Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/backend/requirements.txt (line 1)) (2.50.5)
+Requirement already satisfied: MarkupSafe>=2.0 in ./backend/.venv/lib/python3.12/site-packages (from Mako->alembic==1.20.1->-r /Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/backend/requirements.txt (line 5)) (3.0.4)
+=== backend pytest ===
+........                                                                 [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+8 passed, 1 warning in 0.03s
+=== frontend frozen install ===
+✓ Lockfile passes supply-chain policies (verified 1m ago)
+Lockfile is up to date, resolution step is skipped
+Done in 29ms using pnpm v12.11.2
+=== frontend peers ===
+No peer dependency issues found
+=== frontend test ===
+$ vitest run
+
+ RUN  v5.1.2 /Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/frontend
+
+ ✓ src/api/health.test.ts (3 tests) 4ms
+ ✓ src/components/HealthStatus.test.ts (2 tests) 54ms
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  23:40:16
+   Duration  1.21s (environment 58%, import 38%, tests 4%, transform 1%)
+
+=== frontend type-check ===
+$ vue-tsc --noEmit
+=== frontend build ===
+$ vue-tsc --noEmit && vite build
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 1588 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.48 kB │ gzip:   0.29 kB
+dist/assets/index-B_TZAQKn.css  364.06 kB │ gzip:  48.85 kB
+dist/assets/index-B8y7iFvA.js   992.83 kB │ gzip: 319.41 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 265ms

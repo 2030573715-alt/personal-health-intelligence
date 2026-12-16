@@ -1,0 +1,19 @@
+=== .env presence ===
+.env absent
+=== raw health / db-like files in repo ===
+=== ignore checks ===
+backend/.venv/x              IGNORED
+frontend/node_modules/x      IGNORED
+frontend/dist/x              IGNORED
+.env                         IGNORED
+data/raw/导出.xml          IGNORED
+data/phi.db                  IGNORED
+frontend/.env                IGNORED
+local.sqlite                 IGNORED
+=== env examples tracked? ===
+.env.example                        TRACKED
+frontend/.env.example               TRACKED
+backend/requirements.lock.txt       TRACKED
+frontend/pnpm-lock.yaml             TRACKED
+=== secret-like patterns in source (excluding deps) ===
+none found

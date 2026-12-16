@@ -1,0 +1,39 @@
+BACKEND_READY=1 FRONTEND_READY=1
+--- backend health ---
+http_status=200
+{"status":"ok","service":"Personal Health Intelligence","version":"0.1.0","environment":"development","time":"2026-12-16T15:40:35.009952Z"}
+--- frontend index ---
+http_status=200 content_type=text/html
+--- frontend proxy ---
+http_status=200
+{"status":"ok","service":"Personal Health Intelligence","version":"0.1.0","environment":"development","time":"2026-12-16T15:40:35.146656Z"}
+--- headless Chrome rendered DOM check ---
+CHROME_EXIT=0
+   6 0 100
+   5 0 150
+   1 0.1.0
+   3 0/100
+   3 Personal Health Intelligence
+   1 development
+   1 个人健康智能分析系统
+   1 服务正常
+--- startup logs ---
+[backend]
+2026-12-16 23:40:34,888 INFO app.main PHI application created (version=0.1.0, environment=development)
+INFO:     Started server process [27311]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:50344 - "GET /api/v1/system/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50346 - "GET /api/v1/system/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50349 - "GET /api/v1/system/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50371 - "GET /api/v1/system/health HTTP/1.1" 200 OK
+[frontend]
+$ vite --host 127.0.0.1 --port 5173
+
+  VITE v8.4.4  ready in 145 ms
+
+  ➜  Local:   http://127.0.0.1:5173/
+bash: line 7: 27309 Terminated: 15          ( cd backend && .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 > ../reports/phase-01/backend_startup_final.txt 2>&1 )
+bash: line 7: 27310 Terminated: 15          ( cd frontend && pnpm dev --host 127.0.0.1 --port 5173 > ../reports/phase-01/frontend_startup_final.txt 2>&1 )
+--- ports after cleanup ---

@@ -1,0 +1,149 @@
+Downloading echarts@6.1.0: 0.00 B/12.17 MB
+Downloading element-plus@2.14.9: 0.00 B/7.86 MB
+Progress: resolved 0, reused 0, downloaded 2, added 0
+Update available! 12.11.2 → 12.29.0.
+Changelog: https://pnpm.io/v/12.29.0
+To update, run: curl -fsSL https://get.pnpm.io/install.sh | sh -
+Downloading element-plus@2.14.9: 425.98 kB/7.86 MB
+Downloading element-plus@2.14.9: 540.67 kB/7.86 MB
+[WARN] Tarball download average speed 7 KiB/s (size 9 KiB) is below 50 KiB/s: https://registry.npmjs.org/@floating-ui/utils/-/utils-0.2.12.tgz (GET)
+Progress: resolved 0, reused 0, downloaded 5, added 0
+[WARN] Tarball download average speed 4 KiB/s (size 32 KiB) is below 50 KiB/s: https://registry.npmjs.org/@sxzz/popperjs-es/-/popperjs-es-2.11.8.tgz (GET)
+[WARN] Tarball download average speed 4 KiB/s (size 34 KiB) is below 50 KiB/s: https://registry.npmjs.org/@floating-ui/dom/-/dom-1.8.0.tgz (GET)
+Progress: resolved 0, reused 0, downloaded 11, added 0
+[WARN] Request took 10353ms: https://registry.npmjs.org/@vue%2Fcompiler-core
+[WARN] Request took 10429ms: https://registry.npmjs.org/@vue%2Fcompiler-ssr
+Progress: resolved 0, reused 0, downloaded 17, added 0
+Downloading element-plus@2.14.9: 1.44 MB/7.86 MB
+Downloading element-plus@2.14.9: 1.54 MB/7.86 MB
+[WARN] Tarball download average speed 4 KiB/s (size 24 KiB) is below 50 KiB/s: https://registry.npmjs.org/@vueuse/metadata/-/metadata-15.0.0.tgz (GET)
+[WARN] Request took 17086ms: https://registry.npmjs.org/@vue%2Fshared
+[WARN] Request took 17478ms: https://registry.npmjs.org/@vue%2Fruntime-dom
+[WARN] Tarball download average speed 8 KiB/s (size 70 KiB) is below 50 KiB/s: https://registry.npmjs.org/@ctrl/tinycolor/-/tinycolor-4.3.2.tgz (GET)
+Downloading element-plus@2.14.9: 2.12 MB/7.86 MB
+[WARN] Tarball download average speed 20 KiB/s (size 110 KiB) is below 50 KiB/s: https://registry.npmjs.org/entities/-/entities-7.0.1.tgz (GET)
+Downloading element-plus@2.14.9: 2.68 MB/7.86 MB
+[WARN] Request took 14048ms: https://registry.npmjs.org/picocolors
+Downloading element-plus@2.14.9: 3.07 MB/7.86 MB
+[WARN] Tarball download average speed 10 KiB/s (size 146 KiB) is below 50 KiB/s: https://registry.npmjs.org/lodash-es/-/lodash-es-4.18.1.tgz (GET)
+[WARN] Tarball download average speed 44 KiB/s (size 339 KiB) is below 50 KiB/s: https://registry.npmjs.org/@vue/runtime-dom/-/runtime-dom-3.5.47.tgz (GET)
+[WARN] Tarball download average speed 10 KiB/s (size 87 KiB) is below 50 KiB/s: https://registry.npmjs.org/magic-string/-/magic-string-0.30.21.tgz (GET)
+[WARN] Tarball download average speed 16 KiB/s (size 144 KiB) is below 50 KiB/s: https://registry.npmjs.org/dayjs/-/dayjs-1.11.23.tgz (GET)
+[WARN] Request took 17228ms: https://registry.npmjs.org/vue-component-type-helpers
+[WARN] Request took 17097ms: https://registry.npmjs.org/nanoid
+[WARN] Tarball download average speed 5 KiB/s (size 100 KiB) is below 50 KiB/s: https://registry.npmjs.org/@types/lodash/-/lodash-4.17.28.tgz (GET)
+Packages are cloned from the content-addressable store to the virtual store.
+  Content-addressable store is at: /Users/a1-6/Library/pnpm/store/v11
+  Virtual store is at:             node_modules/.pnpm
+Downloading element-plus@2.14.9: 4.09 MB/7.86 MB
+[WARN] Tarball download average speed 24 KiB/s (size 656 KiB) is below 50 KiB/s: https://registry.npmjs.org/@element-plus/icons-vue/-/icons-vue-2.3.2.tgz (GET)
+Downloading echarts@6.1.0: 3.44 MB/12.17 MB
+Downloading echarts@6.1.0: 4.88 MB/12.17 MB
+Downloading echarts@6.1.0: 7.00 MB/12.17 MB
+Downloading echarts@6.1.0: 8.93 MB/12.17 MB
+Downloading echarts@6.1.0: 9.30 MB/12.17 MB
+Downloading echarts@6.1.0: 10.23 MB/12.17 MB
+[WARN] Tarball download average speed 19 KiB/s (size 597 KiB) is below 50 KiB/s: https://registry.npmjs.org/@vue/compiler-sfc/-/compiler-sfc-3.5.47.tgz (GET)
+Downloading element-plus@2.14.9: 6.46 MB/7.86 MB
+Downloading element-plus@2.14.9: 6.77 MB/7.86 MB
+Downloading element-plus@2.14.9: 7.05 MB/7.86 MB
+Downloading element-plus@2.14.9: 7.49 MB/7.86 MB
+Downloading element-plus@2.14.9: 7.67 MB/7.86 MB
+Packages: +47
++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 47, reused 0, downloaded 47, added 47, done
+
+dependencies:
++ echarts 6.1.0
++ element-plus 2.14.9
++ vue 3.5.47
+
+Done in 47.6s using pnpm v12.11.2
+✓ Lockfile passes supply-chain policies (verified 9s ago)
+Progress: resolved 0, reused 6, downloaded 2, added 0
+Progress: resolved 0, reused 6, downloaded 3, added 0
+Progress: resolved 0, reused 6, downloaded 5, added 0
+Progress: resolved 0, reused 6, downloaded 13, added 0
+[WARN] Tarball download average speed 41 KiB/s (size 85 KiB) is below 50 KiB/s: https://registry.npmjs.org/lightningcss/-/lightningcss-1.33.0.tgz (GET)
+[WARN] Tarball download average speed 6 KiB/s (size 30 KiB) is below 50 KiB/s: https://registry.npmjs.org/magic-string/-/magic-string-1.5.0.tgz (GET)
+Progress: resolved 0, reused 6, downloaded 22, added 0
+[WARN] Request took 10046ms: https://registry.npmjs.org/decimal.js
+[WARN] Request took 10168ms: https://registry.npmjs.org/lru-cache
+[WARN] Tarball download average speed 23 KiB/s (size 31 KiB) is below 50 KiB/s: https://registry.npmjs.org/expect-type/-/expect-type-1.4.0.tgz (GET)
+[WARN] Tarball download average speed 21 KiB/s (size 34 KiB) is below 50 KiB/s: https://registry.npmjs.org/saxes/-/saxes-6.0.0.tgz (GET)
+[WARN] Request took 12136ms: https://registry.npmjs.org/bcp-47
+[WARN] Tarball download average speed 31 KiB/s (size 67 KiB) is below 50 KiB/s: https://registry.npmjs.org/parse5/-/parse5-8.1.1.tgz (GET)
+[WARN] Request took 12477ms: https://registry.npmjs.org/undici
+[WARN] Tarball download average speed 37 KiB/s (size 58 KiB) is below 50 KiB/s: https://registry.npmjs.org/es-module-lexer/-/es-module-lexer-2.3.2.tgz (GET)
+[WARN] Tarball download average speed 35 KiB/s (size 90 KiB) is below 50 KiB/s: https://registry.npmjs.org/entities/-/entities-9.0.0.tgz (GET)
+[WARN] Tarball download average speed 28 KiB/s (size 60 KiB) is below 50 KiB/s: https://registry.npmjs.org/@vitest/mocker/-/mocker-5.1.2.tgz (GET)
+[WARN] Tarball download average speed 4 KiB/s (size 22 KiB) is below 50 KiB/s: https://registry.npmjs.org/fsevents/-/fsevents-2.3.3.tgz (GET)
+[WARN] Tarball download average speed 7 KiB/s (size 13 KiB) is below 50 KiB/s: https://registry.npmjs.org/bcp-47/-/bcp-47-3.0.1.tgz (GET)
+[WARN] Tarball download average speed 17 KiB/s (size 142 KiB) is below 50 KiB/s: https://registry.npmjs.org/@exodus/bytes/-/bytes-1.16.0.tgz (GET)
+[WARN] Tarball download average speed 13 KiB/s (size 68 KiB) is below 50 KiB/s: https://registry.npmjs.org/decimal.js/-/decimal.js-10.6.0.tgz (GET)
+[WARN] Tarball download average speed 7 KiB/s (size 48 KiB) is below 50 KiB/s: https://registry.npmjs.org/@volar/typescript/-/typescript-2.4.33.tgz (GET)
+[WARN] Tarball download average speed 9 KiB/s (size 30 KiB) is below 50 KiB/s: https://registry.npmjs.org/@jridgewell/trace-mapping/-/trace-mapping-0.3.31.tgz (GET)
+Progress: resolved 0, reused 15, downloaded 65, added 0
+[WARN] Tarball download average speed 36 KiB/s (size 97 KiB) is below 50 KiB/s: https://registry.npmjs.org/@vue/language-core/-/language-core-3.4.1.tgz (GET)
+[WARN] Request took 17544ms: https://registry.npmjs.org/rolldown
+[WARN] Tarball download average speed 37 KiB/s (size 77 KiB) is below 50 KiB/s: https://registry.npmjs.org/vscode-languageserver-types/-/vscode-languageserver-types-3.18.6.tgz (GET)
+[WARN] Tarball download average speed 27 KiB/s (size 191 KiB) is below 50 KiB/s: https://registry.npmjs.org/js-beautify/-/js-beautify-2.0.3.tgz (GET)
+Downloading @typescript/typescript-darwin-arm64@7.0.2: 0.00 B/9.27 MB
+Progress: resolved 0, reused 15, downloaded 85, added 0
+Downloading @typescript/typescript-darwin-arm64@7.0.2: 126.12 kB/9.27 MB
+[WARN] Request took 16389ms: https://registry.npmjs.org/lightningcss-linux-arm64-gnu
+Downloading @typescript/typescript-darwin-arm64@7.0.2: 224.43 kB/9.27 MB
+[WARN] Request took 13601ms: https://registry.npmjs.org/tldts
+Downloading @typescript/typescript-darwin-arm64@7.0.2: 404.65 kB/9.27 MB
+[WARN] Tarball download average speed 33 KiB/s (size 356 KiB) is below 50 KiB/s: https://registry.npmjs.org/glob/-/glob-13.0.7.tgz (GET)
+Progress: resolved 0, reused 15, downloaded 89, added 0
+[WARN] Tarball download average speed 45 KiB/s (size 550 KiB) is below 50 KiB/s: https://registry.npmjs.org/undici/-/undici-8.14.1.tgz (GET)
+Progress: resolved 0, reused 15, downloaded 91, added 0
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 0.00 B/9.65 MB
+[WARN] Tarball download average speed 49 KiB/s (size 809 KiB) is below 50 KiB/s: https://registry.npmjs.org/lru-cache/-/lru-cache-11.6.0.tgz (GET)
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 122.32 kB/9.65 MB
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 229.37 kB/9.65 MB
+Downloading @typescript/typescript-darwin-arm64@7.0.2: 1.30 MB/9.27 MB
+Downloading @typescript/typescript-darwin-arm64@7.0.2: 1.32 MB/9.27 MB
+Downloading @typescript/typescript-darwin-arm64@7.0.2: 1.46 MB/9.27 MB
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 499.14 kB/9.65 MB
+Downloading @typescript/typescript-darwin-arm64@7.0.2: 2.09 MB/9.27 MB
+[WARN] 1 deprecated subdependencies found: glob@13.0.7
+Downloading @typescript/typescript-darwin-arm64@7.0.2: 2.45 MB/9.27 MB
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 999.38 kB/9.65 MB
+Downloading @typescript/typescript-darwin-arm64@7.0.2: 2.80 MB/9.27 MB
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 1.22 MB/9.65 MB
+Downloading @typescript/typescript-darwin-arm64@7.0.2: 3.35 MB/9.27 MB
+Downloading @typescript/typescript-darwin-arm64@7.0.2: 3.59 MB/9.27 MB
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 2.01 MB/9.65 MB
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 2.39 MB/9.65 MB
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 2.71 MB/9.65 MB
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 3.19 MB/9.65 MB
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 3.48 MB/9.65 MB
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 3.96 MB/9.65 MB
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 4.46 MB/9.65 MB
+Downloading @typescript/typescript-darwin-arm64@7.0.2: 5.83 MB/9.27 MB
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 5.11 MB/9.65 MB
+Downloading @typescript/typescript-darwin-arm64@7.0.2: 7.88 MB/9.27 MB
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 6.66 MB/9.65 MB
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 7.22 MB/9.65 MB
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 7.65 MB/9.65 MB
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 8.42 MB/9.65 MB
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 8.91 MB/9.65 MB
+Downloading @rolldown/binding-darwin-arm64@1.5.0: 9.30 MB/9.65 MB
+Packages: +102 -5
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++----
+Progress: resolved 102, reused 26, downloaded 97, added 102, done
+[WARN] Issues with peer dependencies found. Run "pnpm peers check" to list them.
+
+devDependencies:
++ @types/node 26.6.12
++ @vitejs/plugin-vue 6.1.1
++ @vue/test-utils 2.6.0
++ jsdom 31.3.0
++ typescript 7.0.2
++ vite 8.4.4
++ vitest 5.1.2
++ vue-tsc 3.4.1
+
+Done in 1m 12.5s using pnpm v12.11.2
