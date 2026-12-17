@@ -327,3 +327,13 @@ cd backend
 ```
 
 自动化测试见 `backend/tests/test_migrations.py`、`test_schema_contract.py` 等。
+
+## 5. Phase 3 导入写入约定
+
+- `health_samples` 的 `source_hash` 为 canonical JSON + SHA-256，字段包括 type、start/end、value、unit、sourceName、sourceVersion、规范化设备（name/hardware/software）、creationDate、可选 sync id。
+- 为什么包含 creationDate：实际数据中不包含 creationDate 时有 43 组同类型/同值/同时间/同来源的源记录会发生 hash 碰撞；这 43 组的 creationDate 不同。包含后 1,950,277 条顶层 Record 的 hash 全部唯一。
+- `metadata_json` 保存全部 Apple `MetadataEntry` 键值，并附加 `_source_creation_date` 保留源创建时间。`source_record_id` 在存在 `HKMetadataKeySyncIdentifier` 时取该值。
+- 仅顶层 Record 写入 `health_samples`；Workout 内嵌套 Record 不写入，计入 `records_skipped_nested`（实际数据 3 条）。
+- HRV 逐跳 `InstantaneousBeatsPerMinute` 不落库，只在 `import_batches.summary_json` 中计数（4,256 条 HRV 记录 / 234,051 beats）。
+- `source_assets` 保存主 XML、CDA、ECG、GPX 的文件级索引；`metadata_json.relative_path` 记录相对路径，`record_count` 记录轻量数量（主 XML 顶层记录数、ECG 数值行数、GPX 点数量；CDA 不解析故为空）。
+- `daily_metrics`、`health_baselines`、`health_assessments`、`health_insights` 在 Phase 3 仍为空，后续阶段写入。

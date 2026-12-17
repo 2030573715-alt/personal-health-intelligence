@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from typing import Any, Generic, TypeVar
 
 from sqlalchemy import func, select
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session
 
 from app.db.base import Base
@@ -55,3 +56,22 @@ class BaseRepository(Generic[ModelT]):
 
     def flush(self) -> None:
         self.session.flush()
+
+    def insert_ignore_conflicts(
+        self,
+        rows: Sequence[dict[str, Any]],
+        conflict_columns: Sequence[str],
+    ) -> int:
+        """SQLite bulk insert; conflicting rows are skipped and not counted.
+
+        SQLite-specific SQL is confined to the repository layer; a future
+        PostgreSQL adapter only needs to replace this method's statement.
+        """
+
+        if not rows:
+            return 0
+        statement = sqlite_insert(self.model.__table__).values(list(rows))
+        statement = statement.on_conflict_do_nothing(index_elements=list(conflict_columns))
+        result = self.session.execute(statement)
+        self.session.flush()
+        return int(result.rowcount or 0)

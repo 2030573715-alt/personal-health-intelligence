@@ -1,0 +1,9 @@
+/Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+2026-12-17 10:21:07,727 INFO app.main PHI application created (version=0.1.0, environment=development)
+2026-12-17 10:21:07,754 INFO httpx HTTP Request: GET http://testserver/api/v1/imports?limit=5&offset=0 "HTTP/1.1 200 OK"
+list_status 200 total 2 items 2
+  1 completed 1950277 1950277 0
+  2 completed 1950277 0 1950277
+2026-12-17 10:21:07,759 INFO httpx HTTP Request: GET http://testserver/api/v1/imports/1 "HTTP/1.1 200 OK"
+detail_status 200 summary_elapsed 457.75

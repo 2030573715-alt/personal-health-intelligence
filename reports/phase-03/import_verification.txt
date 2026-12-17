@@ -1,0 +1,25 @@
+count health_samples: 1950277 (expected 1950277)
+count workouts: 65 (expected 65)
+count activity_summaries: 857 (expected 857)
+count source_assets: 55 (expected 55)
+distinct_source_hash: 1950277
+missing_value_rows: 0
+distinct_sample_types: 42
+asset_hashes_match_phase0_manifest: True
+source_asset_types: {'cda_xml': 1, 'ecg_csv': 11, 'gpx': 42, 'healthkit_xml': 1}
+batch_rows:
+{'id': 1, 'status': 'completed', 'records_seen': 1950277, 'records_inserted': 1950277, 'records_skipped_duplicate': 0, 'records_skipped_nested': 3, 'records_failed': 0, 'workouts_inserted': 65, 'activity_summaries_inserted': 857}
+{'id': 2, 'status': 'completed', 'records_seen': 1950277, 'records_inserted': 0, 'records_skipped_duplicate': 1950277, 'records_skipped_nested': 3, 'records_failed': 0, 'workouts_inserted': 0, 'activity_summaries_inserted': 0}
+random_sample_ids: [174411, 691591, 824623, 1182801, 1936035]
+  DB 174411 HKQuantityTypeIdentifierHeartRate 2025-12-09 104.0 yh的iWatch Series5 090bb2e15255
+  DB 691591 HKQuantityTypeIdentifierDistanceWalkingRunning 2025-11-29 0.11788 yh的iWatch Series5 488f49c153a7
+  DB 824623 HKQuantityTypeIdentifierBasalEnergyBurned 2025-04-08 19.347 yh的iWatch Series5 e8f7c3b2b81d
+  DB 1182801 HKQuantityTypeIdentifierFlightsClimbed 2026-01-18 1.0 yh的iWatch Series5 3cbe8746c828
+  DB 1936035 HKCategoryTypeIdentifierAppleStandHour 2025-08-13 None yh的iWatch Series5 b45825767ae1
+source_xml_matches: 5/5
+  trace id=174411 hash=090bb2e15255 ok=True bad=[]
+  trace id=691591 hash=488f49c153a7 ok=True bad=[]
+  trace id=824623 hash=e8f7c3b2b81d ok=True bad=[]
+  trace id=1182801 hash=3cbe8746c828 ok=True bad=[]
+  trace id=1936035 hash=b45825767ae1 ok=True bad=[]
+VERIFY_OK

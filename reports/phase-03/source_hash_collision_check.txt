@@ -1,0 +1,6 @@
+progress 500000
+progress 1000000
+progress 1500000
+top_level_records 1950277
+unique_without_creationDate 1950234 duplicates_without_creationDate 43
+unique_with_creationDate 1950277 duplicates_with_creationDate 0

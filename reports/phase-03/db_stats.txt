@@ -1,0 +1,77 @@
+counts:
+health_samples 1950277
+workouts 65
+activity_summaries 857
+source_assets 55
+import_batches 2
+daily_metrics 0
+health_baselines 0
+health_assessments 0
+health_insights 0
+sync_state 0
+types:
+446248	HKQuantityTypeIdentifierPhysicalEffort
+300582	HKQuantityTypeIdentifierHeartRate
+260144	HKQuantityTypeIdentifierStepCount
+214840	HKQuantityTypeIdentifierActiveEnergyBurned
+210078	HKQuantityTypeIdentifierBasalEnergyBurned
+148718	HKQuantityTypeIdentifierDistanceWalkingRunning
+43376	HKQuantityTypeIdentifierWalkingSpeed
+43365	HKQuantityTypeIdentifierWalkingStepLength
+39194	HKQuantityTypeIdentifierRespiratoryRate
+39090	HKQuantityTypeIdentifierWalkingDoubleSupportPercentage
+37307	HKQuantityTypeIdentifierAppleStandTime
+28980	HKQuantityTypeIdentifierEnvironmentalAudioExposure
+27440	HKQuantityTypeIdentifierHeadphoneAudioExposure
+22791	HKCategoryTypeIdentifierSleepAnalysis
+20109	HKQuantityTypeIdentifierAppleExerciseTime
+19258	HKQuantityTypeIdentifierWalkingAsymmetryPercentage
+17246	HKCategoryTypeIdentifierAppleStandHour
+8979	HKQuantityTypeIdentifierFlightsClimbed
+4256	HKQuantityTypeIdentifierHeartRateVariabilitySDNN
+3971	HKQuantityTypeIdentifierStairDescentSpeed
+3731	HKQuantityTypeIdentifierRunningSpeed
+3028	HKQuantityTypeIdentifierStairAscentSpeed
+2395	HKQuantityTypeIdentifierOxygenSaturation
+1779	HKQuantityTypeIdentifierTimeInDaylight
+967	HKQuantityTypeIdentifierRestingHeartRate
+794	HKQuantityTypeIdentifierWalkingHeartRateAverage
+417	HKQuantityTypeIdentifierDistanceCycling
+415	HKQuantityTypeIdentifierEnvironmentalSoundReduction
+224	HKCategoryTypeIdentifierAudioExposureEvent
+172	HKQuantityTypeIdentifierAppleWalkingSteadiness
+115	HKQuantityTypeIdentifierSixMinuteWalkTestDistance
+107	HKQuantityTypeIdentifierAppleSleepingWristTemperature
+78	HKQuantityTypeIdentifierVO2Max
+39	HKQuantityTypeIdentifierAppleSleepingBreathingDisturbances
+31	HKQuantityTypeIdentifierHeartRateRecoveryOneMinute
+3	HKCategoryTypeIdentifierHeadphoneAudioExposureEvent
+3	HKQuantityTypeIdentifierWorkoutEffortScore
+2	HKQuantityTypeIdentifierBodyMass
+2	HKQuantityTypeIdentifierHeight
+1	HKCategoryTypeIdentifierHighHeartRateEvent
+1	HKDataTypeSleepDurationGoal
+1	HKQuantityTypeIdentifierNumberOfTimesFallen
+sources:
+1276298	yh的iWatch Series5
+342926	yh的iPhone15pm
+217745	yh的iWatch Series11
+89662	iPhoneX
+23574	华为运动健康
+50	Keep
+16	血氧
+3	健身
+3	健康
+assets:
+cda_xml 1 None
+ecg_csv 11 169455
+gpx 42 42689
+healthkit_xml 1 1950277
+distinct hashes 1950277
+missing values 0
+time order violations 0
+sleep 22791
+hrv 4256
+source_record_id present 689
+metadata present 1950277
+batches [(1, 'completed', 1950277, 1950277, 0, 3, 0, 65, 857), (2, 'completed', 1950277, 0, 1950277, 3, 0, 0, 0)]

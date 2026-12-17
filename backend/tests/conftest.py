@@ -8,8 +8,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.db.session import build_engine, build_session_factory
+from app.db.session import build_engine, build_session_factory, get_db
 from app.main import app
+from app.api.v1.imports import get_import_session_factory
 from tests.helpers import upgrade_database
 
 
@@ -48,3 +49,20 @@ def session_factory(db_engine: Engine) -> sessionmaker[Session]:
 def session(session_factory: sessionmaker[Session]) -> Iterator[Session]:
     with session_factory() as db_session:
         yield db_session
+
+
+@pytest.fixture()
+def api_client(session_factory: sessionmaker[Session]) -> Iterator[TestClient]:
+    """TestClient with import/read dependencies pointed at the temp database."""
+
+    def override_get_db() -> Iterator[Session]:
+        with session_factory() as db_session:
+            yield db_session
+
+    app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_import_session_factory] = lambda: session_factory
+    try:
+        with TestClient(app) as test_client:
+            yield test_client
+    finally:
+        app.dependency_overrides.clear()

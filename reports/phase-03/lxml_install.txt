@@ -1,0 +1,6 @@
+Collecting lxml
+  Downloading lxml-6.2.1-cp312-cp312-macosx_10_13_universal2.whl.metadata (4.6 kB)
+Downloading lxml-6.2.1-cp312-cp312-macosx_10_13_universal2.whl (8.8 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.8/8.8 MB 3.7 MB/s  0:00:03
+Installing collected packages: lxml
+Successfully installed lxml-6.2.1
