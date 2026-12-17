@@ -1,0 +1,60 @@
+=== pytest ===
+........................................................................ [ 56%]
+........................................................                 [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+128 passed, 1 warning in 4.56s
+=== pip check ===
+No broken requirements found.
+=== compileall ===
+compileall OK
+=== alembic check ===
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.defaults
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
+No new upgrade operations detected.
+=== frontend ===
+$ vitest run
+
+ RUN  v5.1.2 /Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/frontend
+
+ ✓ src/api/health.test.ts (3 tests) 4ms
+ ✓ src/components/HealthStatus.test.ts (2 tests) 52ms
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  14:48:11
+   Duration  1.24s (environment 56%, import 39%, tests 3%, transform 1%)
+
+=== actual AI disabled state ===
+/Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+2026-12-17 14:44:50,625 INFO app.main PHI application created (version=0.1.0, environment=development)
+settings {'ai_enabled': False, 'ai_configured': False, 'key_present': False, 'model_set': False}
+2026-12-17 14:44:50,644 INFO httpx HTTP Request: GET http://testserver/api/v1/ai/status "HTTP/1.1 200 OK"
+status 200 {'enabled': False, 'configured': False, 'model_id': None, 'prompt_versions': {'weekly_summary': 'weekly-summary-v1', 'metric_trend': 'metric-trend-v1', 'health_qa': 'health-qa-v1'}, 'fallback_message': 'AI 服务暂不可用；每日指标、个人基线与趋势评估仍可正常查看。', 'privacy_notice': '仅发送完成请求所需的后端结构化健康摘要；不发送原始 XML、ECG、GPS 或设备唯一标识。'}
+key_leaked False
+2026-12-17 14:44:50,655 INFO httpx HTTP Request: POST http://testserver/api/v1/ai/insights/generate "HTTP/1.1 503 Service Unavailable"
+generate 503 {'error': {'code': 'ai_disabled', 'message': 'AI 功能未启用；非 AI 的每日指标、基线和趋势评估仍可正常查看。', 'details': {'fallback': 'AI 服务暂不可用；每日指标、个人基线与趋势评估仍可正常查看。', 'audit_insight_id': None, 'retry_after_seconds': None}}}
+2026-12-17 14:44:50,657 INFO httpx HTTP Request: POST http://testserver/api/v1/ai/chat "HTTP/1.1 503 Service Unavailable"
+chat 503 ai_disabled
+2026-12-17 14:44:50,676 INFO httpx HTTP Request: GET http://testserver/api/v1/assessments/overview?window=30 "HTTP/1.1 200 OK"
+overview 200
+2026-12-17 14:44:50,680 INFO httpx HTTP Request: GET http://testserver/api/v1/metrics/heart_rate/trend?window=30 "HTTP/1.1 200 OK"
+trend 200
+2026-12-17 14:44:50,687 INFO httpx HTTP Request: GET http://testserver/api/v1/metrics/heart_rate/series?window=30 "HTTP/1.1 200 OK"
+series 200
+2026-12-17 14:44:50,694 INFO httpx HTTP Request: GET http://testserver/api/v1/insights "HTTP/1.1 200 OK"
+insights 200 0
+=== phase-6 test counts ===
+tests/test_ai_api.py: 4
+tests/test_ai_client.py: 11
+tests/test_ai_service.py: 8
+tests/test_ai_tools.py: 14
+tests/test_ai_validation.py: 11
+tests/test_config.py: 4
+=== actual DB insight count ===
+0

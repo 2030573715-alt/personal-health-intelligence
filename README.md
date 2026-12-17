@@ -1,11 +1,11 @@
 # Personal Health Intelligence (PHI)
 
-个人健康智能分析系统 V2.0，按 V2.0《个人健康系统初步构建》分阶段构建。当前完成到 **Phase 5：趋势分析与健康评估引擎**。
+个人健康智能分析系统 V2.0，按 V2.0《个人健康系统初步构建》分阶段构建。当前完成到 **Phase 6：GLM AI 服务**。
 
 - 项目根：`personal-health-intelligence/`
-- 当前阶段：Phase 5（已完成，待审核；趋势分析与健康评估引擎）
+- 当前阶段：Phase 6（已完成，待审核；GLM AI 服务）
 - 首期数据源：Apple Health 导出包；原始数据**不复制进仓库**
-- AI：默认关闭；Phase 6 才会配置智谱 API
+- AI：默认关闭；Phase 6 服务端接入已完成，但当前无 Key/模型配置，未发送任何真实外部请求
 
 ## 当前已完成
 
@@ -28,9 +28,12 @@
 - Phase 5 结果：**120 条 `health_assessments`**（96 metric + 20 dimension + 4 overall）；四窗口整体状态均为 attention；`health_insights` 仍为 0
 - Phase 5 API：`/api/v1/metrics/{metric}/trend`、`/api/v1/assessments/overview`、`/api/v1/assessments/{dimension}`
 - Phase 5 测试：后端共 **79 条**（新增 15 条；含 Phase 1–4 回归）
+- Phase 6 AI：智谱 OpenAI 兼容 Chat Completions 接入、超时/重试/限流/额度降级、六个只读健康工具、周报/趋势解释/问答、结构化 JSON 校验、数值 grounding、数据不足强制说明、医疗/因果禁词、PII scrub、request/usage/tool 审计
+- Phase 6 当前：`AI_ENABLED=false`、无 ZHIPU_API_KEY、无 ZHIPU_MODEL；AI 接口返回 503 降级，非 AI 接口正常；`health_insights` 实际仍为 0（无真实 AI 文本）
+- Phase 6 测试：后端共 **128 条**（新增 49 条；含 Phase 1–5 回归）；真实智谱调用未执行（无 Key），使用 httpx MockTransport 与 fake provider 验证
 - 当前本地 `data/phi.db` 约 1.2 GB（含真实导入数据；Git 忽略，仅本地）
 
-> Phase 5 已完成趋势评估与五个维度的综合状态；尚未做 Phase 6 AI 洞察、Phase 7 前端分析页面。未生成 0–100 健康分、未做医学诊断。
+> Phase 6 已完成服务端 AI 接入与安全边界，尚未配置真实 Key、未做 Phase 7 前端、未生成 Phase 7 页面。未生成 0–100 健康分、未做医学诊断。
 
 ## 目录
 
@@ -40,11 +43,12 @@ backend/
     api/v1/          # /api/v1 路由
     core/            # 配置、日志、异常
     db/              # Base、Session、Alembic 迁移、备份
+    ai/              # Phase 6 Provider、只读工具、prompt、校验、审计
     importers/       # Apple Health 解析、导入、CLI
     models/          # SQLAlchemy 模型
     repositories/    # Repository/DAO
     schemas/         # Pydantic schema
-  tests/             # Phase 1/2/3/4/5 测试
+  tests/             # Phase 1/2/3/4/5/6 测试
 frontend/
   src/
     api/             # 后端请求
@@ -60,6 +64,7 @@ reports/phase-02/    # Phase 2 自审核与证据
 reports/phase-03/    # Phase 3 自审核、导入报告与证据
 reports/phase-04/    # Phase 4 自审核、质量报告与证据
 reports/phase-05/    # Phase 5 自审核、质量报告与证据
+reports/phase-06/    # Phase 6 自审核、AI 验证与降级证据
 ```
 
 ## 环境要求
@@ -161,7 +166,26 @@ cd backend
 - 实际 120 行：96 metric + 20 dimension + 4 overall；当前四个窗口 overall 状态均为 attention（7d declining、30d fluctuating、90d declining、365d fluctuating）。实际指标标签合计：improving 8、stable 39、declining 4、fluctuating 16、out_of_baseline 0、insufficient_data 29。
 - API：`GET /api/v1/metrics/heart_rate/trend?window=30`、`GET /api/v1/assessments/overview?window=30`、`GET /api/v1/assessments/heart?window=30`；dimension 也支持 `overall`。
 - 文档：[趋势评估口径](docs/algorithm/trend-assessment.md)、[Phase 5 质量报告](reports/phase-05/quality_report.md)、[规则决策](docs/decisions/0005-phase-5-trend-rules.md)。
-- **未实现 Phase 6**：没有 AI/LLM、health_insights 文本或因果/相关性推断。
+- AI 服务、工具边界与降级见下一节（Phase 6）。
+
+## AI 服务与只读工具边界（Phase 6）
+
+```bash
+cd backend
+.venv/bin/python -m app.analytics.cli rebuild   # Phase 4/5 的非 AI 分析仍可独立运行
+```
+
+- `POST /api/v1/ai/insights/generate`：`weekly_summary` 或 `metric_trend`（metric + window）。
+- `POST /api/v1/ai/chat`：自然语言问题；模型只能通过 allow-list 只读工具取得数据。
+- `GET /api/v1/ai/status`：显示 enabled/configured/model/prompt versions；**不含 API Key**。
+- `GET /api/v1/insights`、`GET /api/v1/insights/{id}`：成功/失败审计。
+- 只读工具（六个）：`list_metrics`、`get_metric_summary`、`compare_periods`、`get_health_assessment`、`get_data_coverage`、`get_recent_insights`。没有 SQL/file/网络写工具。
+- Provider：后端 `httpx` 调用 `ZHIPU_BASE_URL/chat/completions`；`ZHIPU_API_KEY`（SecretStr，仅后端）、`ZHIPU_MODEL`（环境配置，无硬编码默认值）、超时、重试退避、本地限流、429/额度/认证错误分类。
+- 输出：严格 JSON，数值必须由 evidence ids grounding；数据不足时 `data_gaps` 非空；拒绝诊断/医疗/因果断言；不向模型发送原始 XML、GPS、ECG、设备唯一标识。
+- 审计复用 `health_insights`（no schema change）：模型/提示词版本/请求状态/工具轨迹/evidence/usage/validation/失败错误码；QA 不保存原文问题，仅 redacted/hash。
+- 当前无 Key/模型配置：没有真实 AI 文本，`health_insights` 仍为 0；AI 接口返回 503 降级，评估/趋势/序列等非 AI 接口仍正常。
+- 文档：[AI 服务与工具边界](docs/ai/architecture.md)、[Phase 6 质量报告](reports/phase-06/quality_report.md)、[AI 边界决策](docs/decisions/0006-ai-boundaries.md)。
+- **未实现 Phase 7**：没有前端 AI 页面、没有自动定时 AI 请求；未配置真实 Key 时不进行外部调用。
 
 ## 前端启动
 
@@ -176,7 +200,7 @@ pnpm dev
 ## 测试与构建
 
 ```bash
-# 后端（Phase 1 + Phase 2 + Phase 3 + Phase 4 + Phase 5）
+# 后端（Phase 1 + Phase 2 + Phase 3 + Phase 4 + Phase 5 + Phase 6）
 cd backend
 .venv/bin/pytest
 
@@ -186,7 +210,7 @@ pnpm test
 pnpm build
 ```
 
-说明：`backend/requirements.txt` 为运行时依赖，`requirements-dev.txt` 额外包含测试依赖，`requirements.lock.txt` 为当前环境的完整 `pip freeze`。Phase 3 新增 `lxml==6.2.1`（流式 XML 解析），其余依赖未变；Phase 4 和 Phase 5 没有新增依赖。
+说明：`backend/requirements.txt` 为运行时依赖，`requirements-dev.txt` 额外包含测试依赖，`requirements.lock.txt` 为当前环境的完整 `pip freeze`。Phase 3 新增 `lxml==6.2.1`（流式 XML 解析），其余依赖未变；Phase 4 和 Phase 5 没有新增依赖；Phase 6 将 `httpx==0.29.0` 从测试依赖提升为运行时依赖（已安装，lock 已有），并新增 AI 配置项（不包含 Key）。
 
 ## 项目约束
 
@@ -207,6 +231,7 @@ pnpm build
 - [Phase 3 自审核](reports/phase-03/self_review.md)
 - [Phase 4 自审核](reports/phase-04/self_review.md)
 - [Phase 5 自审核](reports/phase-05/self_review.md)
+- [Phase 6 自审核](reports/phase-06/self_review.md)
 - [Phase 3 实际导入报告](reports/phase-03/import_report.md)
 - [Apple Health 导入说明](docs/import/apple-health.md)
 - [Phase 1 架构说明](docs/architecture/phase-1-skeleton.md)
@@ -218,4 +243,6 @@ pnpm build
 - [导入与 source_hash 决策](docs/decisions/0003-import-design.md)
 - [Phase 4 指标与基线决策](docs/decisions/0004-phase-4-metrics.md)
 - [Phase 5 趋势规则决策](docs/decisions/0005-phase-5-trend-rules.md)
+- [Phase 6 AI 边界决策](docs/decisions/0006-ai-boundaries.md)
+- [AI 服务与工具边界](docs/ai/architecture.md)
 - [V2.0 任务书](docs/V2.0《个人健康系统初步构建》.md)

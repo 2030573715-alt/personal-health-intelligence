@@ -1,0 +1,6 @@
+tests/test_ai_api.py: 4
+tests/test_ai_client.py: 11
+tests/test_ai_service.py: 8
+tests/test_ai_tools.py: 14
+tests/test_ai_validation.py: 11
+tests/test_config.py: 4

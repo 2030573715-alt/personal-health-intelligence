@@ -365,3 +365,15 @@ cd backend
 - `data_sufficiency`：metric 为 sufficient/insufficient；维度/整体为 sufficient/partial/insufficient。
 - `evidence_json` 含：窗口/参考/基线起止、direction、target、current/reference/baseline 统计、完整当前/参考日值数组、阈值、斜率/移动平均/连续变化、数据不足原因、caveats。
 - `health_insights` 仍为空；Phase 5 不调用 AI。未新增表/列/迁移。
+
+## 8. Phase 6 AI 审计写入约定
+
+- 沿用 `health_insights`，不新增表/列/迁移。`health_insights` 现在被 Phase 6 AI 服务用作成功/失败审计：
+  - `insight_type`: `weekly_summary` / `metric_trend` / `health_qa`
+  - `status`: `success` / `failed`（`draft`/`stale` 仍保留）
+  - `metric`, `period_start`, `period_end`, `assessment_id` 关联对应 Phase 5 评估（QA 可空）
+  - `text`: 校验通过的结构化回答渲染文本；失败为 NULL
+  - `model_id`, `prompt_version`（weekly-summary-v1 / metric-trend-v1 / health-qa-v1）、`generated_at`、`error_message`
+- `evidence_json` 保存审计：请求 ID/状态、模型、prompt 版本、允许工具列表、工具调用轨迹（名称/参数/E 编号）、模型所见 E1… 摘要范围、usage、provider request id、latency、结构化回答、validation、QA 的问句 hash/redacted；不保存 API Key/原始 XML/原始健康记录。
+- 失败请求：`status='failed'`, `text=NULL`, `error_message` 为用户安全文案；审计仍保留，API 错误 details 含 `audit_insight_id`。
+- AI 默认关闭（`AI_ENABLED=false`）；实际库当前没有真实 AI 文本（无 Key），`health_insights` 保持 0 行。此状态不是遗漏：见 `reports/phase-06/quality_report.md` 与 `docs/ai/architecture.md`。
