@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -26,11 +27,12 @@ class Settings(BaseSettings):
     zhipu_api_key: SecretStr | None = None
     zhipu_base_url: str = "https://open.bigmodel.cn/api/paas/v4/"
     zhipu_model: str = ""
-    ai_request_timeout: float = Field(default=30.0, gt=0, le=120)
+    ai_request_timeout: float = Field(default=60.0, gt=0, le=120)
     ai_max_retries: int = Field(default=2, ge=0, le=5)
     ai_retry_backoff_seconds: float = Field(default=1.0, ge=0, le=30)
     ai_rate_limit_per_minute: int = Field(default=6, ge=1, le=60)
-    ai_max_output_tokens: int = Field(default=800, ge=64, le=4096)
+    ai_max_output_tokens: int = Field(default=1600, ge=64, le=4096)
+    ai_thinking: Literal["default", "enabled", "disabled"] = "disabled"
 
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,

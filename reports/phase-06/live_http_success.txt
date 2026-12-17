@@ -1,0 +1,18 @@
+ai_enabled True
+configured True
+key_present True
+model_set True
+thinking disabled
+timeout 60.0
+max_output_tokens 1600
+health_insights_total 10
+{"id": 1, "status": "failed", "insight_type": "metric_trend", "metric": "heart_rate", "error_code": "ai_invalid_output", "provider_code": null, "validation": null, "usage": {"prompt_tokens": 2339, "completion_tokens": 800, "total_tokens": 3139}, "finish_reasons": null, "latency_ms": 27553.3}
+{"id": 2, "status": "failed", "insight_type": "metric_trend", "metric": "heart_rate", "error_code": "ai_rate_limited", "provider_code": "1302", "validation": null, "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}, "finish_reasons": null, "latency_ms": 33650.8}
+{"id": 3, "status": "failed", "insight_type": "metric_trend", "metric": "heart_rate", "error_code": "ai_invalid_output", "provider_code": null, "validation": null, "usage": {"prompt_tokens": 2339, "completion_tokens": 541, "total_tokens": 2880}, "finish_reasons": ["stop"], "latency_ms": 9417.4}
+{"id": 4, "status": "failed", "insight_type": "metric_trend", "metric": "heart_rate", "error_code": "ai_invalid_output", "provider_code": null, "validation": null, "usage": {"prompt_tokens": 2339, "completion_tokens": 755, "total_tokens": 3094}, "finish_reasons": ["stop"], "latency_ms": 12388.4}
+{"id": 5, "status": "success", "insight_type": "metric_trend", "metric": "heart_rate", "error_code": null, "provider_code": null, "validation": {"output_schema": "passed", "numeric_grounding": "passed", "safety": "passed", "data_gaps_required": false, "data_gaps_present": false}, "usage": {"prompt_tokens": 2804, "completion_tokens": 444, "total_tokens": 3248}, "finish_reasons": ["stop"], "latency_ms": 9459.3}
+{"id": 6, "status": "success", "insight_type": "metric_trend", "metric": "heart_rate", "error_code": null, "provider_code": null, "validation": {"output_schema": "passed", "numeric_grounding": "passed", "safety": "passed", "data_gaps_required": false, "data_gaps_present": false}, "usage": {"prompt_tokens": 2804, "completion_tokens": 416, "total_tokens": 3220}, "finish_reasons": ["stop"], "latency_ms": 18403.2}
+{"id": 7, "status": "failed", "insight_type": "weekly_summary", "metric": null, "error_code": "ai_rate_limited", "provider_code": "1305", "validation": null, "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}, "finish_reasons": [], "latency_ms": 342.4}
+{"id": 8, "status": "failed", "insight_type": "weekly_summary", "metric": null, "error_code": "ai_rate_limited", "provider_code": "1305", "validation": null, "usage": {"prompt_tokens": 3907, "completion_tokens": 93, "total_tokens": 4000}, "finish_reasons": ["tool_calls"], "latency_ms": 38226.2}
+{"id": 9, "status": "failed", "insight_type": "weekly_summary", "metric": null, "error_code": "ai_model_busy", "provider_code": "1305", "validation": null, "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}, "finish_reasons": [], "latency_ms": 198.6}
+{"id": 10, "status": "failed", "insight_type": "weekly_summary", "metric": null, "error_code": "ai_model_busy", "provider_code": "1305", "validation": null, "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}, "finish_reasons": [], "latency_ms": 369.2}

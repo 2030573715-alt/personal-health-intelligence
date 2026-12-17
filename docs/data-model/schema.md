@@ -376,4 +376,4 @@ cd backend
   - `model_id`, `prompt_version`（weekly-summary-v1 / metric-trend-v1 / health-qa-v1）、`generated_at`、`error_message`
 - `evidence_json` 保存审计：请求 ID/状态、模型、prompt 版本、允许工具列表、工具调用轨迹（名称/参数/E 编号）、模型所见 E1… 摘要范围、usage、provider request id、latency、结构化回答、validation、QA 的问句 hash/redacted；不保存 API Key/原始 XML/原始健康记录。
 - 失败请求：`status='failed'`, `text=NULL`, `error_message` 为用户安全文案；审计仍保留，API 错误 details 含 `audit_insight_id`。
-- AI 默认关闭（`AI_ENABLED=false`）；实际库当前没有真实 AI 文本（无 Key），`health_insights` 保持 0 行。此状态不是遗漏：见 `reports/phase-06/quality_report.md` 与 `docs/ai/architecture.md`。
+- AI 默认关闭；2026-12-17 用户配置本地 `.env` 后做过 live smoke，`AI_ENABLED=true`、模型 `glm-4.7-flash`、`metric_trend` 真实成功（审计 id 5/6）。`health_insights` 截至 addendum 为 10 行（2 success + 8 failed）。失败审计保留首次 thinking token 上限、1302/1305、grounding 失败记录；详情见 `reports/phase-06/live_validation_addendum.md`。Key 不入库/不入文档。

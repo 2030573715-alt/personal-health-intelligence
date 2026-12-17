@@ -59,7 +59,13 @@ def test_get_metric_summary_compare_coverage_and_dimension(session_factory) -> N
     assert summary["trend_label"] == "stable"
     assert summary["current_period_value"] == 60.0
     assert summary["current"]["valid_days"] == 30
+    assert summary["current"]["coverage_percent"] == 100.0
     assert summary["reference"]["valid_days"] == 30
+    assert summary["reference"]["coverage_percent"] == 100.0
+    assert summary["reference"]["mean"] == 60.0
+    assert summary["reference"]["median"] == 60.0
+    assert summary["statistic_definitions"]["current_period_value"].startswith("当前周期中位数")
+    assert summary["statistic_definitions"]["current.mean"].endswith("不是中位数")
     assert summary["baseline"]["sufficient"] is True
     assert summary["direction"] == "lower_is_better"
     assert "values" not in summary
@@ -73,6 +79,7 @@ def test_get_metric_summary_compare_coverage_and_dimension(session_factory) -> N
     assert coverage["calendar_days"] == 30
     assert coverage["valid_days"] == 30
     assert coverage["coverage_ratio"] == 1.0
+    assert coverage["coverage_percent"] == 100.0
     assert coverage["sufficient"] is True
 
     overall = registry.call("get_health_assessment", {"dimension": "overall", "window": "30"})

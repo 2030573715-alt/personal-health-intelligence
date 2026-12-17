@@ -8,6 +8,7 @@ import httpx
 
 from app.ai.errors import (
     AIError,
+    MODEL_BUSY_MESSAGE,
     QUOTA_MESSAGE,
     RATE_LIMIT_MESSAGE,
     TIMEOUT_MESSAGE,
@@ -40,10 +41,11 @@ class ZhipuClient:
         api_key: str,
         base_url: str,
         model: str,
-        timeout: float = 30.0,
+        timeout: float = 60.0,
         max_retries: int = 2,
         backoff_seconds: float = 1.0,
         rate_limiter: SlidingWindowRateLimiter | None = None,
+        thinking: str = "disabled",
         transport: httpx.BaseTransport | None = None,
         http_client: httpx.Client | None = None,
     ) -> None:
@@ -53,6 +55,7 @@ class ZhipuClient:
         self.timeout = timeout
         self.max_retries = max_retries
         self.backoff_seconds = backoff_seconds
+        self.thinking = thinking
         self.rate_limiter = rate_limiter or SlidingWindowRateLimiter(6)
         self._http = http_client or httpx.Client(timeout=timeout, transport=transport)
 
@@ -73,6 +76,7 @@ class ZhipuClient:
             max_retries=settings.ai_max_retries,
             backoff_seconds=settings.ai_retry_backoff_seconds,
             rate_limiter=SlidingWindowRateLimiter(settings.ai_rate_limit_per_minute),
+            thinking=settings.ai_thinking,
         )
 
     def close(self) -> None:
@@ -115,15 +119,21 @@ class ZhipuClient:
         message = self._message(payload)
         lowered = message.lower()
         quota_words = ("余额", "欠费", "额度", "quota", "insufficient", "balance")
-        if status == 429 or code in {"1113", "1302", "quota_exceeded"}:
-            if any(word in lowered for word in quota_words) or code == "1113":
+        if status == 429 or code in {"1113", "1302", "1305", "1308", "quota_exceeded"}:
+            if any(word in lowered for word in quota_words) or code in {"1113", "1308", "quota_exceeded"}:
                 raise AIError(
                     "ai_quota_exhausted", QUOTA_MESSAGE,
                     status_code=503, retryable=False, provider_code=code,
                 )
+            if code == "1305":
+                raise AIError(
+                    "ai_model_busy", MODEL_BUSY_MESSAGE,
+                    status_code=503, retryable=False, provider_code=code,
+                    retry_after_seconds=self._retry_after(response),
+                )
             raise AIError(
                 "ai_rate_limited", RATE_LIMIT_MESSAGE,
-                status_code=429, retryable=True, provider_code=code,
+                status_code=429, retryable=False, provider_code=code,
                 retry_after_seconds=self._retry_after(response),
             )
         if status in (401, 403):
@@ -175,6 +185,11 @@ class ZhipuClient:
         }
         if tools:
             payload["tools"] = tools
+        # GLM-4.7 defaults to thinking enabled.  For short evidence-grounded JSON
+        # health summaries we disable it unless the deployment explicitly asks
+        # for it (or uses a model that requires the provider default).
+        if self.thinking != "default":
+            payload["thinking"] = {"type": self.thinking}
 
         last_error: AIError | None = None
         for attempt in range(self.max_retries + 1):

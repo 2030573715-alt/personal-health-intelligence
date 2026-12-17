@@ -7,7 +7,8 @@
 - 质量/降级报告：[quality_report.md](quality_report.md)
 - 前置提交：`cab5750`（Phase 5）
 - 阶段状态：**Phase 6 完成，G6 自检通过；停在此处等待审核，未进入 Phase 7**
-- **实际该阶段没有真实外部模型调用**：`AI_ENABLED=false`、无 Key、无模型 ID；真实智谱在线 smoke 待配置后执行。本阶段所有成功路径由 mock HTTP/fake provider 自动测试覆盖，没有伪造真实 AI 文本。
+- **Post-config live 更新（2026-12-17 23:05）**：用户配置本地 `.env` 后，`metric_trend` 真实智谱调用成功（审计 id 5/6，HTTP API 201）；发现并修复 GLM-4.7 thinking token 上限、coverage_percent/reference mean 证据与统计量口径、1302/1305 处理。weekly_summary/health_qa 的真实 live 当时被 provider 1305 阻塞，mock 已覆盖。详见 [live_validation_addendum.md](live_validation_addendum.md)。
+- 初版自审写于配置 Key 前（当时 `AI_ENABLED=false`）；以下未特别标注的历史 disabled/128 测试数字为初版快照，最新状态以 quality_report 与 addendum 为准。
 
 ---
 
@@ -22,7 +23,7 @@
   - 严格 JSON 结构、evidence ids、数字 grounding、数据不足强制 `data_gaps`、诊断/治疗/因果禁词、PII scrub。
   - 复用 `health_insights` 作为成功/失败审计；不新增表/列/迁移；不自动发外部请求。
   - API：`/ai/insights/generate`、`/ai/chat`、`/ai/status`、`/insights`、`/insights/{id}`。
-  - 新增 49 条测试；后端总 **128 条全部通过**；前端 5 条回归通过。
+  - 测试合计 131 条（Phase 6 新增 52 条：原 49 + live 修复 3）；前端 5 条回归通过。
   - **未进入 Phase 7**：未实现前端 AI 页面。
 
 ---
@@ -33,13 +34,13 @@
 |---|---|
 | Python | 3.12.7（`backend/.venv`） |
 | 新依赖 | 无新增安装；`httpx==0.29.0` 已存在并提升为 **runtime** 依赖（lock 已有） |
-| 新增环境变量 | `AI_MAX_RETRIES`、`AI_RETRY_BACKOFF_SECONDS`、`AI_RATE_LIMIT_PER_MINUTE`、`AI_MAX_OUTPUT_TOKENS` |
-| 现有配置 | `AI_ENABLED=false`、无 Key、`ZHIPU_MODEL` 空、`ZHIPU_BASE_URL` 默认官方地址 |
+| 新增环境变量 | `AI_MAX_RETRIES`、`AI_RETRY_BACKOFF_SECONDS`、`AI_RATE_LIMIT_PER_MINUTE`、`AI_MAX_OUTPUT_TOKENS`、`AI_THINKING` |
+| 现有配置（post-config） | 本地 `.env`：`AI_ENABLED=true`、Key 有值、`ZHIPU_MODEL=glm-4.7-flash`、thinking=disabled、timeout=60、max_output=1600；`.env` 不提交 |
 | 迁移 | 无新增；`alembic check` 无 drift；`health_insights` 沿用 Phase 2 表 |
-| 外部请求 | **0**；没有 Key/模型，也没有调用真实智谱 |
+| 外部请求 | 配置前 0；配置后已做真实 metric_trend 调用（id 5/6 成功 + 失败审计保留）；只发送结构化摘要 |
 
 - `ZHIPU_MODEL` 不设默认值、不硬编码模型；模型名可由部署账号按官方可用模型配置。
-- `.env` 未创建；`.env.example` 只含空 Key/空模型，不含实际密钥。
+- `.env` 现在本地存在（含用户 Key，Git 忽略）；`.env.example` 只含空 Key/空模型，不含实际密钥。
 - Key 不在 API、prompt、日志、审计 JSON 或前端（前端本阶段未改）。
 
 ---
@@ -122,8 +123,8 @@ PY
 
 | 检查 | 结果 | 证据 |
 |---|---|---|
-| 后端 pytest | **128 passed**，1 个既有 Starlette httpx 警告 | `pytest_phase6_pre_actual.txt` / 最终 `pytest_phase6.txt` |
-| Phase 6 新增测试 | 49 条（48 AI + 1 config） | 上述 6 文件 |
+| 后端 pytest | **131 passed**，1 个既有 Starlette httpx 警告 | 最新 `pytest_phase6.txt` / live addendum |
+| Phase 6 新增测试 | 52 条（原 49 + live 修复 3） | 上述 6 文件 |
 | 既有回归 | 79 条通过 | 同一 pytest |
 | 前端回归 | 5 passed | `frontend_regression.txt` |
 | `pip check` | No broken requirements | `pip_check.txt` |
@@ -131,13 +132,13 @@ PY
 | `alembic check` | No new upgrade operations | `alembic_check.txt` |
 | 实际 `/ai/status` | enabled=false、configured=false、key 不在响应 | `ai_disabled_actual_check.txt` |
 | 实际 AI disabled POST | 503 `ai_disabled` + fallback；非 AI overview/trend/series 仍 200 | `ai_disabled_actual_check.txt` |
-| 实际 health_insights | 0 行；无真实 AI 文本 | 实际 DB/quality report |
+| 实际 health_insights | post-config 当前 10 行（2 success + 8 failed；详见 addendum） | 实际 DB/live addendum |
 | HTTP mock | URL、Authorization、model、tools、超时/重试/429 等测试通过 | test_ai_client |
 | 工具 allow-list/参数 | SQL/文件工具拒绝、非法 metric/window/extra fields 拒绝、无敏感字段 | test_ai_tools |
 | 输出验证 | 数字 grounding、data_gaps、诊断/因果/密钥拒绝 | test_ai_validation |
 | 服务/API 成功路径 | weekly/metric/QA 在 fake provider 下成功并写审计 | test_ai_service、test_ai_api |
 | 失败审计 | 超时/无效输出/安全拒绝写 failed 行并带 audit id | test_ai_service、test_ai_api |
-| 真实智谱调用 | **未执行（无 Key）** | settings/quality report |
+| 真实智谱调用 | metric_trend 成功 id 5/6；weekly/health_qa live 被 1305 阻塞待补 | live_validation_addendum |
 
 ---
 
@@ -154,13 +155,13 @@ PY
 - [x] **API 超时/额度耗尽有清晰降级**：provider/API timeout/quota 分类、中文消息、fallback、failed audit；测试覆盖（含 audit id）。
 - [x] **AI 关闭后 Dashboard/趋势分析仍正常**：实际 disabled: overview/trend/series 200；`/ai/status` 明示 disabled；非 AI 接口不依赖 AI 配置。
 
-**G6 结论：结构/安全/降级/测试自检通过；唯一未执行项是未配置 Key 时的真实智谱在线调用（已按用户约定等待 Key）；停在此处等待审核，不进入 Phase 7。**
+**G6 结论：结构/安全/降级/测试自检通过；配置 Key 后 metric_trend 真实调用成功。weekly_summary/health_qa 真实 live 在测试时段被 provider 1305 阻塞（mock 覆盖）；停在此处等待审核，不进入 Phase 7。**
 
 ---
 
 ## 7. 已知事项
 
-- **没有真实 AI 输出**：当前没有 Key，`health_insights=0`。任何“AI 洞察生成”只能在配置 Key 后实际运行；本阶段没有使用伪造数据冒充真实生成结果。
+- **真实 AI 输出范围**：配置 Key 后产生 2 条真实成功 metric_trend（id 5/6）和 8 条失败审计（含 provider 1302/1305、thinking token 上限、grounding 校验失败）。weekly_summary/health_qa 未取得成功 live 文本，未用伪造数据冒充。
 - **真实在线 smoke 待办**：配置 `AI_ENABLED=true` + 后端 `ZHIPU_API_KEY` + 账号可用的 `ZHIPU_MODEL` 后，需用小样本验证实际返回格式/工具支持/usage；本阶段只测到 HTTP mock/fake provider。
 - 模型需要支持 Chat Completions 的 `tools` function calling；否则 `health_qa` 可能返回无效输出并进入 failed 审计。可在配置时选择支持工具调用的模型。
 - **严格 grounding**：模型自行单位换算、加总、计算说明中未给出的派生值会被拒绝；若需要更多派生统计，应由后端新增工具字段并保留 evidence。
@@ -176,7 +177,7 @@ PY
 - 健康数值仍由后端确定性分析产生，AI 仅做受证据限制的转述/建议：**是**；数值 grounding 校验。
 - 不诊断、不治疗、不因果：**是**；prompt + 输出过滤 + caveat。
 - 不发送原始 XML/GPS/ECG/设备标识：**是**；只读摘要工具 + prompt/输出检查。
-- 无 Key 时不伪造 AI 结果、明确降级：**是**；实际 disabled 检查。
+- 无 Key/降级时不伪造 AI 结果、明确降级：**是**；实际 disabled 历史检查 + provider 1302/1305 降级。
 - 是否暂停等待审核：**是**；未进入 Phase 7。
 
 ---

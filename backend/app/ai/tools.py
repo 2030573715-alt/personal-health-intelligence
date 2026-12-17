@@ -48,6 +48,25 @@ SENSITIVE_KEYS = {
 }
 
 
+def _coverage_percent(ratio: Any) -> float | None:
+    if ratio is None:
+        return None
+    return round(float(ratio) * 100, 2)
+
+
+STATISTIC_DEFINITIONS = {
+    "current_period_value": "当前周期中位数，等同 current.median",
+    "reference_period_value": "参考周期中位数，等同 reference.median",
+    "difference_current_minus_reference": "两个周期中位数之差",
+    "deviation_robust_z": "相对个人基线的描述性稳健偏离；不是显著性检验或 p 值",
+    "direction_change_z": "方向变化统计量；不是显著性检验或 p 值",
+    "coverage_ratio": "0 到 1 的覆盖比例",
+    "coverage_percent": "后端换算的覆盖百分比（0 到 100）",
+    "current.mean": "当前周期日均值的均值，不是中位数",
+    "reference.mean": "参考周期日均值的均值，不是中位数",
+}
+
+
 class ToolError(Exception):
     def __init__(self, code: str, message: str) -> None:
         super().__init__(message)
@@ -268,6 +287,7 @@ class HealthToolRegistry:
             "current": {
                 "valid_days": current.get("valid_days"),
                 "coverage_ratio": current.get("coverage_ratio"),
+                "coverage_percent": _coverage_percent(current.get("coverage_ratio")),
                 "sample_count": current.get("sample_count"),
                 "mean": current.get("daily_value", {}).get("mean"),
                 "median": current.get("daily_value", {}).get("median"),
@@ -279,8 +299,14 @@ class HealthToolRegistry:
             "reference": {
                 "valid_days": reference.get("valid_days"),
                 "coverage_ratio": reference.get("coverage_ratio"),
+                "coverage_percent": _coverage_percent(reference.get("coverage_ratio")),
                 "sample_count": reference.get("sample_count"),
+                "mean": reference.get("daily_value", {}).get("mean"),
                 "median": reference.get("daily_value", {}).get("median"),
+                "q1": reference.get("daily_value", {}).get("q1"),
+                "q3": reference.get("daily_value", {}).get("q3"),
+                "min": reference.get("daily_value", {}).get("min"),
+                "max": reference.get("daily_value", {}).get("max"),
             },
             "baseline": {
                 "valid_day_count": baseline.get("valid_day_count"),
@@ -299,6 +325,7 @@ class HealthToolRegistry:
                 "consecutive_days_below_reference": trend.get("consecutive_days_below_reference"),
                 "sign_changes": trend.get("sign_changes"),
             },
+            "statistic_definitions": STATISTIC_DEFINITIONS,
             "caveats": evidence.get("caveats", []),
         }
 
@@ -334,8 +361,17 @@ class HealthToolRegistry:
             "trend_label": full["trend_label"],
             "data_sufficiency": full["data_sufficiency"],
             "data_sufficiency_reasons": full["data_sufficiency_reasons"],
-            "current": {"valid_days": full["current"]["valid_days"], "coverage_ratio": full["current"]["coverage_ratio"]},
-            "reference": {"valid_days": full["reference"]["valid_days"], "coverage_ratio": full["reference"]["coverage_ratio"]},
+            "current": {
+                "valid_days": full["current"]["valid_days"],
+                "coverage_ratio": full["current"]["coverage_ratio"],
+                "coverage_percent": full["current"]["coverage_percent"],
+            },
+            "reference": {
+                "valid_days": full["reference"]["valid_days"],
+                "coverage_ratio": full["reference"]["coverage_ratio"],
+                "coverage_percent": full["reference"]["coverage_percent"],
+            },
+            "statistic_definitions": STATISTIC_DEFINITIONS,
         }
 
     def get_health_assessment(self, dimension: str, window: str) -> dict:
@@ -413,6 +449,7 @@ class HealthToolRegistry:
             "calendar_days": series.calendar_days,
             "valid_days": series.valid_days,
             "coverage_ratio": series.coverage_ratio,
+            "coverage_percent": _coverage_percent(series.coverage_ratio),
             "sample_count": series.sample_count,
             "minimum_valid_days": series.minimum_valid_days,
             "sufficient": series.sufficient,

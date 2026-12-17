@@ -5,7 +5,7 @@
 - 项目根：`personal-health-intelligence/`
 - 当前阶段：Phase 6（已完成，待审核；GLM AI 服务）
 - 首期数据源：Apple Health 导出包；原始数据**不复制进仓库**
-- AI：默认关闭；Phase 6 服务端接入已完成，但当前无 Key/模型配置，未发送任何真实外部请求
+- AI：默认关闭；本地 `.env` 已配置后端 Key 与 `glm-4.7-flash`，真实 `metric_trend` live smoke 已成功；Key 不入库、不写前端/日志
 
 ## 当前已完成
 
@@ -25,15 +25,15 @@
 - Phase 4 查询：`GET /api/v1/metrics`、`/api/v1/metrics/{metric}/series?window=7|30|90|365|all`、`/api/v1/metrics/{metric}/baselines`
 - Phase 4 时后端测试 64 条（新增 15 条；含 Phase 1/2/3 回归）
 - Phase 5 趋势：`trend-v1` 规则、7/30/90/365 当前/参考/基线比较、稳健偏离、方向规则、六种标签、五个维度、`overall` 综合摘要
-- Phase 5 结果：**120 条 `health_assessments`**（96 metric + 20 dimension + 4 overall）；四窗口整体状态均为 attention；`health_insights` 仍为 0
+- Phase 5 结果：**120 条 `health_assessments`**（96 metric + 20 dimension + 4 overall）；四窗口整体状态均为 attention；Phase 5 完成时 `health_insights` 仍为 0
 - Phase 5 API：`/api/v1/metrics/{metric}/trend`、`/api/v1/assessments/overview`、`/api/v1/assessments/{dimension}`
 - Phase 5 测试：后端共 **79 条**（新增 15 条；含 Phase 1–4 回归）
 - Phase 6 AI：智谱 OpenAI 兼容 Chat Completions 接入、超时/重试/限流/额度降级、六个只读健康工具、周报/趋势解释/问答、结构化 JSON 校验、数值 grounding、数据不足强制说明、医疗/因果禁词、PII scrub、request/usage/tool 审计
-- Phase 6 当前：`AI_ENABLED=false`、无 ZHIPU_API_KEY、无 ZHIPU_MODEL；AI 接口返回 503 降级，非 AI 接口正常；`health_insights` 实际仍为 0（无真实 AI 文本）
-- Phase 6 测试：后端共 **128 条**（新增 49 条；含 Phase 1–5 回归）；真实智谱调用未执行（无 Key），使用 httpx MockTransport 与 fake provider 验证
+- Phase 6 当前：本地 `.env` 已启用 AI（后端 `glm-4.7-flash`）；真实 `metric_trend` 请求 201 成功（`health_insights` id 5/6）；weekly_summary/health_qa live 在测试时段受 provider 1305 访问量限制；`health_insights` 当前 10 行（2 success + 8 failed 审计）
+- Phase 6 测试：后端共 **131 条**（新增 52 条：Phase 6 原 49 + live 修复 3；含 Phase 1–5 回归）；mock transport/fake provider 覆盖全部流程；真实智谱 metric_trend live smoke 通过
 - 当前本地 `data/phi.db` 约 1.2 GB（含真实导入数据；Git 忽略，仅本地）
 
-> Phase 6 已完成服务端 AI 接入与安全边界，尚未配置真实 Key、未做 Phase 7 前端、未生成 Phase 7 页面。未生成 0–100 健康分、未做医学诊断。
+> Phase 6 已完成服务端 AI 接入、真实 metric_trend smoke 与安全边界；weekly/health_qa 的 live 测试受 provider 1305 暂时阻塞（见 live addendum）。未做 Phase 7 前端、未生成 0–100 健康分、未做医学诊断。
 
 ## 目录
 
@@ -183,9 +183,9 @@ cd backend
 - Provider：后端 `httpx` 调用 `ZHIPU_BASE_URL/chat/completions`；`ZHIPU_API_KEY`（SecretStr，仅后端）、`ZHIPU_MODEL`（环境配置，无硬编码默认值）、超时、重试退避、本地限流、429/额度/认证错误分类。
 - 输出：严格 JSON，数值必须由 evidence ids grounding；数据不足时 `data_gaps` 非空；拒绝诊断/医疗/因果断言；不向模型发送原始 XML、GPS、ECG、设备唯一标识。
 - 审计复用 `health_insights`（no schema change）：模型/提示词版本/请求状态/工具轨迹/evidence/usage/validation/失败错误码；QA 不保存原文问题，仅 redacted/hash。
-- 当前无 Key/模型配置：没有真实 AI 文本，`health_insights` 仍为 0；AI 接口返回 503 降级，评估/趋势/序列等非 AI 接口仍正常。
-- 文档：[AI 服务与工具边界](docs/ai/architecture.md)、[Phase 6 质量报告](reports/phase-06/quality_report.md)、[AI 边界决策](docs/decisions/0006-ai-boundaries.md)。
-- **未实现 Phase 7**：没有前端 AI 页面、没有自动定时 AI 请求；未配置真实 Key 时不进行外部调用。
+- 当前本地已配置后端 Key/模型：真实 metric_trend live smoke 成功；weekly/health_qa 的 live 在测试时段被智谱 1305 阻塞（mock 已覆盖）。未配置时 AI 接口返回 503 降级，评估/趋势/序列等非 AI 接口仍正常。
+- 文档：[AI 服务与工具边界](docs/ai/architecture.md)、[Phase 6 质量报告](reports/phase-06/quality_report.md)、[真实 live 验证 addendum](reports/phase-06/live_validation_addendum.md)、[AI 边界决策](docs/decisions/0006-ai-boundaries.md)。
+- **未实现 Phase 7**：没有前端 AI 页面、没有自动定时 AI 请求；只有用户主动 POST 才会调用外部模型。
 
 ## 前端启动
 
@@ -232,6 +232,7 @@ pnpm build
 - [Phase 4 自审核](reports/phase-04/self_review.md)
 - [Phase 5 自审核](reports/phase-05/self_review.md)
 - [Phase 6 自审核](reports/phase-06/self_review.md)
+- [Phase 6 真实 live 验证 addendum](reports/phase-06/live_validation_addendum.md)
 - [Phase 3 实际导入报告](reports/phase-03/import_report.md)
 - [Apple Health 导入说明](docs/import/apple-health.md)
 - [Phase 1 架构说明](docs/architecture/phase-1-skeleton.md)

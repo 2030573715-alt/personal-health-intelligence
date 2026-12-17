@@ -105,6 +105,7 @@ class AuditContext:
         default_factory=lambda: {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
     )
     provider_request_ids: list[str] = field(default_factory=list)
+    finish_reasons: list[str] = field(default_factory=list)
 
 
 class AIService:
@@ -183,6 +184,9 @@ class AIService:
         provider_id = getattr(result, "provider_request_id", None)
         if isinstance(provider_id, str) and provider_id and provider_id not in ctx.provider_request_ids:
             ctx.provider_request_ids.append(provider_id)
+        finish_reason = getattr(result, "finish_reason", None)
+        if isinstance(finish_reason, str) and finish_reason:
+            ctx.finish_reasons.append(finish_reason)
 
     def _evidence_block(self, ctx: AuditContext, evidence_ids: list[str]) -> str:
         lines = []
@@ -330,6 +334,7 @@ class AIService:
             "evidence": ctx.evidence,
             "usage": ctx.usage,
             "provider_request_ids": ctx.provider_request_ids,
+            "finish_reasons": ctx.finish_reasons,
             "latency_ms": latency_ms,
             "structured_answer": answer.model_dump(),
             "validation": {
@@ -373,6 +378,7 @@ class AIService:
             "evidence": ctx.evidence,
             "usage": ctx.usage,
             "provider_request_ids": ctx.provider_request_ids,
+            "finish_reasons": ctx.finish_reasons,
             "latency_ms": round((time.perf_counter() - ctx.started_perf) * 1000, 1),
             "error_code": error.code,
             "provider_code": error.provider_code,

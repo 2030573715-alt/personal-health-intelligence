@@ -54,6 +54,10 @@ BANNED_DIAGNOSTIC_TERMS = (
     "剂量", "处方", "手术", "治愈", "癌", "糖尿病", "高血压", "心脏病",
 )
 BANNED_CAUSAL_TERMS = ("导致", "引起", "造成", "归因于", "证明了", "证明是")
+BANNED_OVERCLAIM_TERMS = (
+    "统计学上显著", "统计学上不显著", "统计学显著", "统计学不显著",
+    "统计上显著", "统计上不显著", "统计显著", "统计不显著", "显著差异", "显著性",
+)
 BANNED_RAW_MARKERS = ("<HealthData", "<?xml", "-----BEGIN", "BEGIN PRIVATE KEY")
 
 
@@ -152,6 +156,9 @@ def _safety_scan(text: str, secret_values: Iterable[str] = ()) -> None:
         if token in text:
             raise AIError("ai_safety_rejected", SAFETY_MESSAGE, status_code=422)
     for token in BANNED_CAUSAL_TERMS:
+        if token in text:
+            raise AIError("ai_safety_rejected", SAFETY_MESSAGE, status_code=422)
+    for token in BANNED_OVERCLAIM_TERMS:
         if token in text:
             raise AIError("ai_safety_rejected", SAFETY_MESSAGE, status_code=422)
     for token in BANNED_RAW_MARKERS:

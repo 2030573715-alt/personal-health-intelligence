@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from app.ai.client import ChatResult
 from app.ai.dependencies import get_ai_provider, get_ai_settings
 from app.ai.errors import AIError
+from app.core.config import Settings
 from app.main import app
 from app.models.health_insight import HealthInsight
 from tests.ai_fixtures import (
@@ -25,6 +26,8 @@ def use_ai(provider, settings=None) -> None:
 
 
 def test_ai_disabled_returns_clear_degradation_and_non_ai_still_works(session_factory, api_client) -> None:
+    # Explicit disabled settings keep this test independent from a developer's local .env.
+    use_ai(None, settings=Settings(_env_file=None, ai_enabled=False))
     seed_heart_rate(session_factory)
     assert api_client.get("/api/v1/assessments/overview?window=30").status_code == 200
     assert api_client.get("/api/v1/metrics/heart_rate/series?window=30").status_code == 200

@@ -105,7 +105,7 @@ def test_validate_answer_requires_observations_and_allows_ungrounded_plain_text(
 
 
 def test_safety_filter_rejects_diagnostic_causal_and_secret_text() -> None:
-    for text in ("这可能诊断为某种疾病。", "该指标导致心率升高。", "结果证明了因果关系。"):
+    for text in ("这可能诊断为某种疾病。", "该指标导致心率升高。", "结果证明了因果关系。", "该差异在统计学上不显著。"):
         answer = make_answer(summary={"text": text, "evidence_ids": ["E1"]})
         with pytest.raises(AIError) as exc:
             validate_answer(answer, EVIDENCE, require_gaps=False, require_observations=True)

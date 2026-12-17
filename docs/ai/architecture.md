@@ -3,7 +3,7 @@
 - 代码：`backend/app/ai/`
 - API：`POST /api/v1/ai/insights/generate`、`POST /api/v1/ai/chat`、`GET /api/v1/ai/status`
 - 洞察列表：`GET /api/v1/insights`、`GET /api/v1/insights/{id}`
-- 当前环境：**AI_ENABLED=false；未配置 ZHIPU_API_KEY；ZHIPU_MODEL 为空**。没有对真实智谱端点发过请求，也没有真实 AI 文本；只有 mock provider/MockTransport 自动化测试。
+- 当前本地环境（2026-12-17 post-config）：`.env` 已配置后端 Key 与 `ZHIPU_MODEL=glm-4.7-flash`，`AI_ENABLED=true`、`/ai/status` 为 `configured=true`；Key 不入库、不写日志/前端。真实 `metric_trend` smoke 已成功，过程与限制见 [live_validation_addendum.md](../../reports/phase-06/live_validation_addendum.md)。
 - 官方参考：[智谱 OpenAI 兼容接口](https://docs.bigmodel.cn/cn/guide/develop/openai/introduction.md)、[智谱 API 概览](https://docs.bigmodel.cn/cn/api/introduction.md)。
 
 ## 1. 配置
@@ -14,13 +14,14 @@
 | `ZHIPU_API_KEY` | 仅后端；Settings 使用 `SecretStr`，`repr`/JSON 不显示；不在 API、日志、提示词中出现 |
 | `ZHIPU_BASE_URL` | 默认 `https://open.bigmodel.cn/api/paas/v4/`，可配置 |
 | `ZHIPU_MODEL` | **无硬编码默认模型**；从环境/账号可用模型配置。为空时 AI 视为未配置 |
-| `AI_REQUEST_TIMEOUT` | 默认 30 秒 |
+| `AI_REQUEST_TIMEOUT` | 默认 60 秒 |
 | `AI_MAX_RETRIES` | 默认 2 次重试；指数退避 |
 | `AI_RETRY_BACKOFF_SECONDS` | 默认 1 秒基数 |
 | `AI_RATE_LIMIT_PER_MINUTE` | 默认 6 次/分钟；进程内滑动窗口 |
-| `AI_MAX_OUTPUT_TOKENS` | 默认 800 |
+| `AI_MAX_OUTPUT_TOKENS` | 默认 1600 |
+| `AI_THINKING` | 默认 `disabled`；GLM-4.7 默认启用 thinking 会消耗输出 token。设为 `enabled` 可开启，设为 `default` 则不发送该字段（旧模型兼容） |
 
-启用方式（尚未执行）：在项目根 `.env` 设置 `AI_ENABLED=true`、`ZHIPU_API_KEY=...`、`ZHIPU_MODEL=...`，重启后端。
+启用方式（本地已配置，Key 不入库）：在项目根 `.env` 设置 `AI_ENABLED=true`、`ZHIPU_API_KEY=...`、`ZHIPU_MODEL=...`，重启后端。
 不要把 Key 写入前端、Git、提示词或日志。未配置时 `GET /api/v1/ai/status` 会明确返回 `enabled=false, configured=false`。
 
 ## 2. Provider
@@ -32,6 +33,7 @@
 - 解析 `choices[0].message.content` / `tool_calls` / `usage` / `id`；支持 content 为字符串或文本 parts 列表。
 - 超时、5xx、网络错误重试；401/403 不重试；429 依据余额/欠费/额度信息区分 `ai_quota_exhausted`（不重试）与 `ai_rate_limited`；4xx 配置/参数错误不重试。
 - 本地滑动窗口限流在每次外部请求前检查；超限返回 `ai_local_rate_limit`，消息清晰提示稍后重试。
+- 请求默认发送 `thinking: {"type":"disabled"}`；否则 GLM-4.7 的隐藏思考会占用 completion token。真实智谱首次 live smoke 因此达到 800 token 上限并返回 `ai_invalid_output`；关闭 thinking、提高默认输出上限/timeout 并增添 coverage_percent、reference mean 与统计量口径后，真实 `metric_trend` 成功（审计 id 5/6）。审计记录保留 `finish_reasons`。
 - Provider 原始错误信息/user prompt/API Key 不写日志、不直接回给 API 调用方。
 - 没有自动后台/定时请求：只有用户调用 POST 接口才可能触发。
 
@@ -107,7 +109,8 @@ system prompt 明确要求：只用证据、不编造数字、区分观察/可�
 |---|---|
 | AI 关闭 | 503 `ai_disabled`；说明非 AI 功能可用 |
 | 缺 Key/模型 | 503 `ai_not_configured` |
-| 本地限流 / 上游 429 | 429 或 503/429 对应 code，带 retry_after（如可得） |
+| 本地限流 / 上游 429 | 429 或 503/429 对应 `ai_local_rate_limit` / `ai_rate_limited`，带 retry_after（如可得） |
+| 模型访问量过大（provider 1305） | 503 `ai_model_busy`，明确提示稍后重试 |
 | 额度耗尽 | 503 `ai_quota_exhausted` |
 | 超时 | 504 `ai_timeout` |
 | 上游/网络错误 | 503 `ai_upstream_error` / `ai_network_error` |
@@ -118,7 +121,8 @@ system prompt 明确要求：只用证据、不编造数字、区分观察/可�
 
 ## 8. 验证与当前限制
 
-- 当前没有配置 Key/模型，因此**真实智谱调用未验证**；验证来自 `httpx.MockTransport` 的请求/响应/重试/错误测试及 fake provider 的端到端 service/API 测试。
-- `health_insights` 实际数据库仍为 0（无真实 AI 文本）；真实 `/ai/status` 返回 disabled/not configured。
-- 测试覆盖：URL/模型/Authorization/超时/5xx 重试/429 配额/auth/局部限流；工具 allow-list、参数校验、SQL/文件工具拒绝、无敏感字段；数字 grounding、data_gaps、禁词、PII scrub；weekly/metric/QA 成功与失败审计；AI disabled 时非 AI 仍可用。
+- 2026-12-17 用户配置 Key 后已做真实 live smoke：`metric_trend` 成功（审计 id 5/6，HTTP 201）；weekly_summary 当时被 provider 1305 阻塞，health_qa live 未在 1305 后继续施压。mock/fake provider 测试覆盖三条流程；详细时间线见 [live_validation_addendum.md](../../reports/phase-06/live_validation_addendum.md)。
+- `health_insights` 实际库截至该 addendum 为 10 行（2 success + 8 failed，失败含首次 thinking 上限、临时 429/1305、grounding 校验失败）；没有伪造成功周报/问答。
+- 测试覆盖：URL/模型/Authorization/超时/5xx 重试/429 配额/auth、本地限流、provider 1302/1305；工具 allow-list、参数校验、SQL/文件工具拒绝、无敏感字段；数字 grounding、data_gaps、禁词、PII scrub；weekly/metric/QA 成功与失败审计；AI disabled 时非 AI 仍可用。
 - 未实现 Phase 7 前端 AI 页面；未实现真实 AI 调用日志文件/外部审计系统；没有自动周报调度（仅用户主动 POST）。
+- **真实 weekly_summary / health_qa 仍需在 provider 可用时补做 live smoke**；该限制不改变 mock 测试通过的实现结论。

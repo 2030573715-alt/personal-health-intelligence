@@ -1,13 +1,32 @@
+=== post-config live status (no API key) ===
+ai_enabled True
+configured True
+key_present True
+model_set True
+thinking disabled
+timeout 60.0
+max_output_tokens 1600
+health_insights_total 10
+{"id": 1, "status": "failed", "insight_type": "metric_trend", "metric": "heart_rate", "error_code": "ai_invalid_output", "provider_code": null, "validation": null, "usage": {"prompt_tokens": 2339, "completion_tokens": 800, "total_tokens": 3139}, "finish_reasons": null, "latency_ms": 27553.3}
+{"id": 2, "status": "failed", "insight_type": "metric_trend", "metric": "heart_rate", "error_code": "ai_rate_limited", "provider_code": "1302", "validation": null, "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}, "finish_reasons": null, "latency_ms": 33650.8}
+{"id": 3, "status": "failed", "insight_type": "metric_trend", "metric": "heart_rate", "error_code": "ai_invalid_output", "provider_code": null, "validation": null, "usage": {"prompt_tokens": 2339, "completion_tokens": 541, "total_tokens": 2880}, "finish_reasons": ["stop"], "latency_ms": 9417.4}
+{"id": 4, "status": "failed", "insight_type": "metric_trend", "metric": "heart_rate", "error_code": "ai_invalid_output", "provider_code": null, "validation": null, "usage": {"prompt_tokens": 2339, "completion_tokens": 755, "total_tokens": 3094}, "finish_reasons": ["stop"], "latency_ms": 12388.4}
+{"id": 5, "status": "success", "insight_type": "metric_trend", "metric": "heart_rate", "error_code": null, "provider_code": null, "validation": {"output_schema": "passed", "numeric_grounding": "passed", "safety": "passed", "data_gaps_required": false, "data_gaps_present": false}, "usage": {"prompt_tokens": 2804, "completion_tokens": 444, "total_tokens": 3248}, "finish_reasons": ["stop"], "latency_ms": 9459.3}
+{"id": 6, "status": "success", "insight_type": "metric_trend", "metric": "heart_rate", "error_code": null, "provider_code": null, "validation": {"output_schema": "passed", "numeric_grounding": "passed", "safety": "passed", "data_gaps_required": false, "data_gaps_present": false}, "usage": {"prompt_tokens": 2804, "completion_tokens": 416, "total_tokens": 3220}, "finish_reasons": ["stop"], "latency_ms": 18403.2}
+{"id": 7, "status": "failed", "insight_type": "weekly_summary", "metric": null, "error_code": "ai_rate_limited", "provider_code": "1305", "validation": null, "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}, "finish_reasons": [], "latency_ms": 342.4}
+{"id": 8, "status": "failed", "insight_type": "weekly_summary", "metric": null, "error_code": "ai_rate_limited", "provider_code": "1305", "validation": null, "usage": {"prompt_tokens": 3907, "completion_tokens": 93, "total_tokens": 4000}, "finish_reasons": ["tool_calls"], "latency_ms": 38226.2}
+{"id": 9, "status": "failed", "insight_type": "weekly_summary", "metric": null, "error_code": "ai_model_busy", "provider_code": "1305", "validation": null, "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}, "finish_reasons": [], "latency_ms": 198.6}
+{"id": 10, "status": "failed", "insight_type": "weekly_summary", "metric": null, "error_code": "ai_model_busy", "provider_code": "1305", "validation": null, "usage": {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}, "finish_reasons": [], "latency_ms": 369.2}
 === pytest ===
-........................................................................ [ 56%]
-........................................................                 [100%]
+........................................................................ [ 54%]
+...........................................................              [100%]
 =============================== warnings summary ===============================
 .venv/lib/python3.12/site-packages/fastapi/testclient.py:1
   /Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-128 passed, 1 warning in 4.56s
+131 passed, 1 warning in 5.42s
 === pip check ===
 No broken requirements found.
 === compileall ===
@@ -22,39 +41,18 @@ $ vitest run
  RUN  v5.1.2 /Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/frontend
 
  ✓ src/api/health.test.ts (3 tests) 4ms
- ✓ src/components/HealthStatus.test.ts (2 tests) 52ms
+ ✓ src/components/HealthStatus.test.ts (2 tests) 60ms
 
  Test Files  2 passed (2)
       Tests  5 passed (5)
-   Start at  14:48:11
-   Duration  1.24s (environment 56%, import 39%, tests 3%, transform 1%)
-
-=== actual AI disabled state ===
-/Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
-  from starlette.testclient import TestClient as TestClient  # noqa
-2026-12-17 14:44:50,625 INFO app.main PHI application created (version=0.1.0, environment=development)
-settings {'ai_enabled': False, 'ai_configured': False, 'key_present': False, 'model_set': False}
-2026-12-17 14:44:50,644 INFO httpx HTTP Request: GET http://testserver/api/v1/ai/status "HTTP/1.1 200 OK"
-status 200 {'enabled': False, 'configured': False, 'model_id': None, 'prompt_versions': {'weekly_summary': 'weekly-summary-v1', 'metric_trend': 'metric-trend-v1', 'health_qa': 'health-qa-v1'}, 'fallback_message': 'AI 服务暂不可用；每日指标、个人基线与趋势评估仍可正常查看。', 'privacy_notice': '仅发送完成请求所需的后端结构化健康摘要；不发送原始 XML、ECG、GPS 或设备唯一标识。'}
-key_leaked False
-2026-12-17 14:44:50,655 INFO httpx HTTP Request: POST http://testserver/api/v1/ai/insights/generate "HTTP/1.1 503 Service Unavailable"
-generate 503 {'error': {'code': 'ai_disabled', 'message': 'AI 功能未启用；非 AI 的每日指标、基线和趋势评估仍可正常查看。', 'details': {'fallback': 'AI 服务暂不可用；每日指标、个人基线与趋势评估仍可正常查看。', 'audit_insight_id': None, 'retry_after_seconds': None}}}
-2026-12-17 14:44:50,657 INFO httpx HTTP Request: POST http://testserver/api/v1/ai/chat "HTTP/1.1 503 Service Unavailable"
-chat 503 ai_disabled
-2026-12-17 14:44:50,676 INFO httpx HTTP Request: GET http://testserver/api/v1/assessments/overview?window=30 "HTTP/1.1 200 OK"
-overview 200
-2026-12-17 14:44:50,680 INFO httpx HTTP Request: GET http://testserver/api/v1/metrics/heart_rate/trend?window=30 "HTTP/1.1 200 OK"
-trend 200
-2026-12-17 14:44:50,687 INFO httpx HTTP Request: GET http://testserver/api/v1/metrics/heart_rate/series?window=30 "HTTP/1.1 200 OK"
-series 200
-2026-12-17 14:44:50,694 INFO httpx HTTP Request: GET http://testserver/api/v1/insights "HTTP/1.1 200 OK"
-insights 200 0
+   Start at  23:06:57
+   Duration  1.50s (environment 54%, import 41%, tests 3%, transform 1%)
 === phase-6 test counts ===
 tests/test_ai_api.py: 4
-tests/test_ai_client.py: 11
+tests/test_ai_client.py: 14
 tests/test_ai_service.py: 8
 tests/test_ai_tools.py: 14
 tests/test_ai_validation.py: 11
 tests/test_config.py: 4
-=== actual DB insight count ===
-0
+=== historical pre-config AI-disabled check ===
+see ai_disabled_actual_check.txt (pre-config snapshot; not current enabled state)

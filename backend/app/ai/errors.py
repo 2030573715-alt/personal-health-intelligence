@@ -29,6 +29,7 @@ class AIError(Exception):
 
 
 RATE_LIMIT_MESSAGE = "AI 请求较频繁，请稍后重试；当前仍可查看每日指标、基线和趋势评估。"
+MODEL_BUSY_MESSAGE = "AI 模型当前访问量较大，请稍后重试；当前仍可查看每日指标、基线和趋势评估。"
 DISABLED_MESSAGE = "AI 功能未启用；非 AI 的每日指标、基线和趋势评估仍可正常查看。"
 NOT_CONFIGURED_MESSAGE = "AI 服务尚未完成后端配置（API Key 或模型 ID 缺失）；非 AI 功能仍可使用。"
 TIMEOUT_MESSAGE = "AI 服务响应超时，已保留非 AI 趋势分析；请稍后重试。"
