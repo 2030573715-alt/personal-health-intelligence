@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from app.analytics import cli
 from tests.analytics_fixtures import add_sample, local_utc, make_analytics_batch
 from app.analytics.daily_metrics import rebuild_daily_metrics
+from app.models.health_assessment import HealthAssessment
 from app.models.health_sample import HealthSample
 
 
@@ -37,6 +38,14 @@ def test_cli_rebuild_uses_session_and_prints_summary(session_factory, monkeypatc
     assert '"status": "completed"' in captured.out
     assert '"daily_total_rows": 1' in captured.out
     assert '"baseline_total_rows": 4' in captured.out
+    assert '"assessment_total_rows": 120' in captured.out
 
     with session_factory() as session:
         assert session.query(HealthSample).count() == 1
+        assert session.query(HealthAssessment).count() == 120
+
+    exit_code = cli.main(["assess"])
+    captured = capsys.readouterr()
+    assert exit_code == 0
+    assert '"status": "completed"' in captured.out
+    assert '"assessment_total_rows": 120' in captured.out

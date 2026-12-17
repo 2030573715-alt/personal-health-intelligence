@@ -6,6 +6,8 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
+from app.analytics.assessment_rules import ASSESSMENT_RULES
+from app.analytics.assessments import latest_metric_assessment
 from app.analytics.baselines import baseline_window_label, list_baselines
 from app.analytics.metrics import (
     BASELINE_ALGORITHM_VERSION,
@@ -19,6 +21,7 @@ from app.analytics.metrics import (
 from app.analytics.queries import get_availability, get_series
 from app.db.session import get_db
 from app.models.daily_metric import DailyMetric
+from app.schemas.assessments import AssessmentOut
 from app.schemas.metrics import (
     HealthBaselineOut,
     MetricBaselineList,
@@ -55,6 +58,7 @@ def list_metrics(session: Session = Depends(get_db)) -> MetricListResponse:
     items: list[MetricDefinitionOut] = []
     for key, definition in METRICS.items():
         available = availability[key]
+        rule = ASSESSMENT_RULES[key]
         items.append(
             MetricDefinitionOut(
                 key=key,
@@ -64,6 +68,9 @@ def list_metrics(session: Session = Depends(get_db)) -> MetricListResponse:
                 aggregation=definition.aggregation,
                 description=definition.description,
                 is_core=definition.is_core,
+                direction=rule.direction,
+                target_low=rule.target_low,
+                target_high=rule.target_high,
                 plausible_min=definition.plausible_min,
                 plausible_max=definition.plausible_max,
                 minimum_valid_days={
@@ -152,3 +159,22 @@ def metric_baselines(metric: str, session: Session = Depends(get_db)) -> MetricB
         unit=definition.unit,
         items=items,
     )
+
+
+@router.get("/{metric}/trend", response_model=AssessmentOut)
+def metric_trend(
+    metric: str,
+    window: Window = "30",
+    session: Session = Depends(get_db),
+) -> AssessmentOut:
+    """Return the latest windowed trend assessment for one metric."""
+
+    definition = get_metric(metric)
+    if definition is None:
+        raise HTTPException(status_code=404, detail=f"Unknown metric: {metric}")
+    if window not in ("7", "30", "90", "365"):
+        raise HTTPException(status_code=400, detail="Trend requires a 7/30/90/365-day window")
+    row = latest_metric_assessment(session, metric, window)
+    if row is None:
+        raise HTTPException(status_code=404, detail=f"No trend assessment for metric: {metric}")
+    return AssessmentOut.model_validate(row)

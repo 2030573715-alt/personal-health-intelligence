@@ -51,3 +51,26 @@ def add_sample(
 
 def make_analytics_batch(session: Session, label: str = "analytics-batch") -> int:
     return make_batch(session, label=label)
+
+
+def add_daily_value(session: Session, metric: str, day: date, value: float, sample_count: int = 1):
+    from app.analytics.metrics import METRICS
+    from tests.factories import make_daily_metric
+
+    definition = METRICS[metric]
+    if definition.value_field == "value_mean":
+        stats = {
+            "value_mean": value, "value_median": value,
+            "value_min": value, "value_max": value, "value_sum": None,
+        }
+    else:
+        stats = {
+            "value_mean": None, "value_median": None,
+            "value_min": None, "value_max": None, "value_sum": value,
+        }
+    session.add(
+        make_daily_metric(
+            metric=metric, local_date=day, sample_count=sample_count,
+            unit=definition.unit, algorithm_version="daily-v1", **stats,
+        )
+    )

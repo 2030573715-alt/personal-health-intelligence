@@ -1,9 +1,9 @@
 # Personal Health Intelligence (PHI)
 
-个人健康智能分析系统 V2.0，按 V2.0《个人健康系统初步构建》分阶段构建。当前完成到 **Phase 4：每日汇总与个人基线**。
+个人健康智能分析系统 V2.0，按 V2.0《个人健康系统初步构建》分阶段构建。当前完成到 **Phase 5：趋势分析与健康评估引擎**。
 
 - 项目根：`personal-health-intelligence/`
-- 当前阶段：Phase 4（已完成，待审核；每日汇总与个人基线）
+- 当前阶段：Phase 5（已完成，待审核；趋势分析与健康评估引擎）
 - 首期数据源：Apple Health 导出包；原始数据**不复制进仓库**
 - AI：默认关闭；Phase 6 才会配置智谱 API
 
@@ -23,10 +23,14 @@
 - Phase 3 测试：后端共 49 条（含 Phase 1/2 回归）
 - Phase 4 每日指标：24 个指标、**14,896** 条 `daily_metrics` 行；个人基线 **96** 条快照（30/90/365/all × 24），80 sufficient / 16 insufficient
 - Phase 4 查询：`GET /api/v1/metrics`、`/api/v1/metrics/{metric}/series?window=7|30|90|365|all`、`/api/v1/metrics/{metric}/baselines`
-- Phase 4 测试：后端共 **64 条**（新增 15 条；含 Phase 1/2/3 回归）
+- Phase 4 时后端测试 64 条（新增 15 条；含 Phase 1/2/3 回归）
+- Phase 5 趋势：`trend-v1` 规则、7/30/90/365 当前/参考/基线比较、稳健偏离、方向规则、六种标签、五个维度、`overall` 综合摘要
+- Phase 5 结果：**120 条 `health_assessments`**（96 metric + 20 dimension + 4 overall）；四窗口整体状态均为 attention；`health_insights` 仍为 0
+- Phase 5 API：`/api/v1/metrics/{metric}/trend`、`/api/v1/assessments/overview`、`/api/v1/assessments/{dimension}`
+- Phase 5 测试：后端共 **79 条**（新增 15 条；含 Phase 1–4 回归）
 - 当前本地 `data/phi.db` 约 1.2 GB（含真实导入数据；Git 忽略，仅本地）
 
-> Phase 4 已完成每日汇总与个人历史基线；尚未做 Phase 5 趋势/异常评估、AI 或完整前端分析页面。
+> Phase 5 已完成趋势评估与五个维度的综合状态；尚未做 Phase 6 AI 洞察、Phase 7 前端分析页面。未生成 0–100 健康分、未做医学诊断。
 
 ## 目录
 
@@ -40,7 +44,7 @@ backend/
     models/          # SQLAlchemy 模型
     repositories/    # Repository/DAO
     schemas/         # Pydantic schema
-  tests/             # Phase 1/2/3/4 测试
+  tests/             # Phase 1/2/3/4/5 测试
 frontend/
   src/
     api/             # 后端请求
@@ -55,6 +59,7 @@ reports/phase-01/    # Phase 1 自审核与证据
 reports/phase-02/    # Phase 2 自审核与证据
 reports/phase-03/    # Phase 3 自审核、导入报告与证据
 reports/phase-04/    # Phase 4 自审核、质量报告与证据
+reports/phase-05/    # Phase 5 自审核、质量报告与证据
 ```
 
 ## 环境要求
@@ -134,12 +139,29 @@ cd backend
 .venv/bin/python -m app.analytics.cli rebuild
 ```
 
-- 重建在单事务内替换 `daily_metrics` 与 `health_baselines`；实际 24 个指标、14,896 个日指标、96 个基线快照。
+- Phase 4 重建在单事务内替换 `daily_metrics` 与 `health_baselines`；实际 24 个指标、14,896 个日指标、96 个基线快照。`rebuild` 现在也会重建 Phase 5 assessments（也可用 `assess` 只重建评估）。
 - 缺失日期不补 0；点采样指标按来源组每日取一个（Watch S5/S11 合并，Watch 优先）；步数按“区间摊分 + 每分钟来源优先级”合并。
 - 基线：每日值中位数 + P25/P75；窗口 30/90/365/all，最低有效天 30d=15、90d=45、365d=180、all=30；VO₂Max、血氧等稀疏指标额外最低 20 天；不足时中心值为 null、`sufficient=false`。
 - 查询：`GET /api/v1/metrics`、`GET /api/v1/metrics/heart_rate/series?window=30`、`GET /api/v1/metrics/heart_rate/baselines`；覆盖率和缺失日期在 series coverage 中解释。
 - 文档：[每日指标口径](docs/algorithm/daily-metrics.md)、[个人基线口径](docs/algorithm/baselines.md)、[Phase 4 质量报告](reports/phase-04/quality_report.md)。
-- **未实现 Phase 5**：没有 trend label、当前 vs 参考周期结论、健康评估或 AI 文本。
+- 趋势评估、标签与五维综合状态见下一节（Phase 5）。
+
+## 趋势评估与综合状态（Phase 5）
+
+```bash
+cd backend
+.venv/bin/python -m app.analytics.cli assess    # 只重建 health_assessments
+.venv/bin/python -m app.analytics.cli rebuild   # daily + baselines + assessments
+```
+
+- 规则版本 `trend-v1`；7/30/90/365 窗口：当前周期 vs 前一等长周期；个人基线为当前周期之前的全部个人历史（不把当前周期收入基线）。
+- 24 个指标均有方向规则和 min scale；12 个核心指标全部有显式方向。HRV 的高值只在个人基线内解释，显著高于基线先标 `out_of_baseline`，不直接称为改善。
+- 标签：`improving / stable / declining / fluctuating / out_of_baseline / insufficient_data`；公平地保留 `valid_days`、coverage、sample_count、阈值和完整 evidence。
+- 五维：heart、sleep、fitness、activity、vitality；聚合取 worst-important，**不掩盖单项异常或数据不足**；不做 0–100 健康分。
+- 实际 120 行：96 metric + 20 dimension + 4 overall；当前四个窗口 overall 状态均为 attention（7d declining、30d fluctuating、90d declining、365d fluctuating）。实际指标标签合计：improving 8、stable 39、declining 4、fluctuating 16、out_of_baseline 0、insufficient_data 29。
+- API：`GET /api/v1/metrics/heart_rate/trend?window=30`、`GET /api/v1/assessments/overview?window=30`、`GET /api/v1/assessments/heart?window=30`；dimension 也支持 `overall`。
+- 文档：[趋势评估口径](docs/algorithm/trend-assessment.md)、[Phase 5 质量报告](reports/phase-05/quality_report.md)、[规则决策](docs/decisions/0005-phase-5-trend-rules.md)。
+- **未实现 Phase 6**：没有 AI/LLM、health_insights 文本或因果/相关性推断。
 
 ## 前端启动
 
@@ -154,7 +176,7 @@ pnpm dev
 ## 测试与构建
 
 ```bash
-# 后端（Phase 1 + Phase 2 + Phase 3 + Phase 4）
+# 后端（Phase 1 + Phase 2 + Phase 3 + Phase 4 + Phase 5）
 cd backend
 .venv/bin/pytest
 
@@ -164,7 +186,7 @@ pnpm test
 pnpm build
 ```
 
-说明：`backend/requirements.txt` 为运行时依赖，`requirements-dev.txt` 额外包含测试依赖，`requirements.lock.txt` 为当前环境的完整 `pip freeze`。Phase 3 新增 `lxml==6.2.1`（流式 XML 解析），其余依赖未变；Phase 4 没有新增依赖。
+说明：`backend/requirements.txt` 为运行时依赖，`requirements-dev.txt` 额外包含测试依赖，`requirements.lock.txt` 为当前环境的完整 `pip freeze`。Phase 3 新增 `lxml==6.2.1`（流式 XML 解析），其余依赖未变；Phase 4 和 Phase 5 没有新增依赖。
 
 ## 项目约束
 
@@ -172,7 +194,7 @@ pnpm build
 - 不使用虚构数据作为正式验收依据；Phase 0–2 不使用健康数据作为功能数据；Phase 3 正式验收使用真实数据包。
 - 健康指标由后端确定性计算；AI 不计算指标，也不作诊断。
 - 默认只监听 `127.0.0.1`；在鉴权设计完成前不暴露公网。
-- Apple Watch Series 5 / Series 11 统一分析、保留 source/device 追溯；导入已完成，合并/汇总规则在 Phase 4 实现。
+- Apple Watch Series 5 / Series 11 统一分析、保留 source/device 追溯；导入已完成，合并/汇总规则在 Phase 4 实现，趋势规则在 Phase 5 实现。
 - 当前阶段不实现 HealthKit/iOS App。
 
 ## 相关文档
@@ -184,6 +206,7 @@ pnpm build
 - [Phase 2 自审核](reports/phase-02/self_review.md)
 - [Phase 3 自审核](reports/phase-03/self_review.md)
 - [Phase 4 自审核](reports/phase-04/self_review.md)
+- [Phase 5 自审核](reports/phase-05/self_review.md)
 - [Phase 3 实际导入报告](reports/phase-03/import_report.md)
 - [Apple Health 导入说明](docs/import/apple-health.md)
 - [Phase 1 架构说明](docs/architecture/phase-1-skeleton.md)
@@ -194,4 +217,5 @@ pnpm build
 - [数据库与幂等决策](docs/decisions/0002-database-schema.md)
 - [导入与 source_hash 决策](docs/decisions/0003-import-design.md)
 - [Phase 4 指标与基线决策](docs/decisions/0004-phase-4-metrics.md)
+- [Phase 5 趋势规则决策](docs/decisions/0005-phase-5-trend-rules.md)
 - [V2.0 任务书](docs/V2.0《个人健康系统初步构建》.md)

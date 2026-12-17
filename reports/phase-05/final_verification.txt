@@ -1,0 +1,131 @@
+=== pytest ===
+........................................................................ [ 91%]
+.......                                                                  [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+79 passed, 1 warning in 2.48s
+=== pip check ===
+No broken requirements found.
+=== compileall ===
+compileall OK
+=== alembic check ===
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.defaults
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
+No new upgrade operations detected.
+=== frontend regression ===
+$ vitest run
+
+ RUN  v5.1.2 /Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/frontend
+
+ ✓ src/api/health.test.ts (3 tests) 4ms
+ ✓ src/components/HealthStatus.test.ts (2 tests) 52ms
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  14:31:39
+   Duration  1.35s (environment 57%, import 39%, tests 3%, transform 1%)
+
+=== actual assess summary ===
+assess_actual.txt {'status': 'completed', 'elapsed_seconds': 0.72, 'assessment_total_rows': 120, 'assessment_metric_rows': 96, 'assessment_dimension_rows': 20, 'assessment_overall_rows': 4}
+  7 {'stable': 12, 'fluctuating': 1, 'declining': 2, 'improving': 1, 'insufficient_data': 8} attention declining
+  30 {'stable': 14, 'fluctuating': 4, 'insufficient_data': 6} attention fluctuating
+  90 {'improving': 5, 'declining': 2, 'fluctuating': 3, 'insufficient_data': 8, 'stable': 6} attention declining
+  365 {'stable': 7, 'fluctuating': 8, 'insufficient_data': 7, 'improving': 2} attention fluctuating
+assess_actual_second.txt {'status': 'completed', 'elapsed_seconds': 0.71, 'assessment_total_rows': 120, 'assessment_metric_rows': 96, 'assessment_dimension_rows': 20, 'assessment_overall_rows': 4}
+  7 {'stable': 12, 'fluctuating': 1, 'declining': 2, 'improving': 1, 'insufficient_data': 8} attention declining
+  30 {'stable': 14, 'fluctuating': 4, 'insufficient_data': 6} attention fluctuating
+  90 {'improving': 5, 'declining': 2, 'fluctuating': 3, 'insufficient_data': 8, 'stable': 6} attention declining
+  365 {'stable': 7, 'fluctuating': 8, 'insufficient_data': 7, 'improving': 2} attention fluctuating
+=== determinism ===
+before:
+120
+b9b0456f8fb1822ef846d3ae152fa67addf179bc918e809466be423b527a5362
+after second assess rebuild:
+120
+b9b0456f8fb1822ef846d3ae152fa67addf179bc918e809466be423b527a5362
+DETERMINISTIC_OK (evidence/values identical; ids/created_at excluded)
+=== verification ===
+counts {'total': 120, 'metric': 96, 'dimension': 20, 'overall': 4}
+rule_versions {'trend-v1': 120}
+banned_wording_hits 0
+window 7 {'metric_labels': {'stable': 12, 'fluctuating': 1, 'declining': 2, 'improving': 1, 'insufficient_data': 8}, 'overall_trend_label': 'declining', 'overall_status': 'attention', 'sufficient_metrics': 16, 'insufficient_metrics': 8}
+window 30 {'metric_labels': {'stable': 14, 'fluctuating': 4, 'insufficient_data': 6}, 'overall_trend_label': 'fluctuating', 'overall_status': 'attention', 'sufficient_metrics': 18, 'insufficient_metrics': 6}
+window 90 {'metric_labels': {'improving': 5, 'declining': 2, 'fluctuating': 3, 'insufficient_data': 8, 'stable': 6}, 'overall_trend_label': 'declining', 'overall_status': 'attention', 'sufficient_metrics': 16, 'insufficient_metrics': 8}
+window 365 {'metric_labels': {'stable': 7, 'fluctuating': 8, 'insufficient_data': 7, 'improving': 2}, 'overall_trend_label': 'fluctuating', 'overall_status': 'attention', 'sufficient_metrics': 17, 'insufficient_metrics': 7}
+recomputed current/reference windows 192
+overall 7 declining attention 值得关注 5 metrics 24
+overall 30 fluctuating attention 值得关注 5 metrics 24
+overall 90 declining attention 值得关注 5 metrics 24
+overall 365 fluctuating attention 值得关注 5 metrics 24
+actual out_of_baseline 0
+actual labels {'improving': 8, 'stable': 39, 'declining': 4, 'fluctuating': 16, 'out_of_baseline': 0, 'insufficient_data': 29}
+rows by window {'7': 24, '30': 24, '90': 24, '365': 24}
+VERIFY_OK
+=== actual API ===
+/Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+2026-12-17 14:29:16,704 INFO app.main PHI application created (version=0.1.0, environment=development)
+2026-12-17 14:29:16,726 INFO httpx HTTP Request: GET http://testserver/api/v1/assessments/overview?window=30 "HTTP/1.1 200 OK"
+overview30 200 attention 值得关注
+overall_trend fluctuating dims 5 metrics 24
+dimensions [('heart', 'fluctuating', 'attention', 'sufficient'), ('sleep', 'fluctuating', 'attention', 'partial'), ('fitness', 'insufficient_data', 'insufficient_data', 'partial'), ('activity', 'stable', 'stable', 'sufficient'), ('vitality', 'fluctuating', 'attention', 'partial')]
+top_changes [('sleep_deep', 'fluctuating'), ('sleep_rem', 'fluctuating'), ('hrv_sdnn', 'fluctuating')]
+summary 30 天窗口：值得关注。24 项中 4 项偏离个人基线或持续变化：HRV (SDNN)、血氧、深睡、REM 睡眠；其余指标见逐项证据。
+data_quality {'total_metrics': 24, 'sufficient_metrics': 18, 'insufficient_metrics': 6, 'attention_metrics': 4, 'dimension_status_counts': {'attention': 3, 'insufficient_data': 1, 'stable': 1}}
+2026-12-17 14:29:16,730 INFO httpx HTTP Request: GET http://testserver/api/v1/metrics/heart_rate/trend?window=30 "HTTP/1.1 200 OK"
+trend30 200 stable 75.37462040409635 74.25949738819202 trend-v1
+trend evidence window 30 valid 30
+2026-12-17 14:29:16,734 INFO httpx HTTP Request: GET http://testserver/api/v1/assessments/heart?window=30 "HTTP/1.1 200 OK"
+heart dimension 200 fluctuating 3 30 天窗口：值得关注。3 项中 1 项偏离个人基线或持续变化：HRV (SDNN)；其余指标见逐项证据。
+2026-12-17 14:29:16,737 INFO httpx HTTP Request: GET http://testserver/api/v1/assessments/overall?window=30 "HTTP/1.1 200 OK"
+overall detail 200 overall 24 综合状态
+2026-12-17 14:29:16,742 INFO httpx HTTP Request: GET http://testserver/api/v1/assessments/overview?window=7 "HTTP/1.1 200 OK"
+window 7 status 200 attention overall declining
+2026-12-17 14:29:16,745 INFO httpx HTTP Request: GET http://testserver/api/v1/assessments/overview?window=30 "HTTP/1.1 200 OK"
+window 30 status 200 attention overall fluctuating
+2026-12-17 14:29:16,748 INFO httpx HTTP Request: GET http://testserver/api/v1/assessments/overview?window=90 "HTTP/1.1 200 OK"
+window 90 status 200 attention overall declining
+2026-12-17 14:29:16,754 INFO httpx HTTP Request: GET http://testserver/api/v1/assessments/overview?window=365 "HTTP/1.1 200 OK"
+window 365 status 200 attention overall fluctuating
+2026-12-17 14:29:16,771 INFO httpx HTTP Request: GET http://testserver/api/v1/assessments/not_a_dimension "HTTP/1.1 404 Not Found"
+unknown_dimension 404
+2026-12-17 14:29:16,773 INFO httpx HTTP Request: GET http://testserver/api/v1/metrics/not_a_metric/trend "HTTP/1.1 404 Not Found"
+unknown_metric 404
+=== metric label matrix ===
+metric	7d	30d	90d	365d
+active_energy	stable	stable	improving	stable
+environmental_audio	stable	stable	declining	fluctuating
+exercise_time	improving	stable	improving	stable
+headphone_audio	stable	stable	stable	improving
+heart_rate	stable	stable	improving	stable
+hrv_sdnn	fluctuating	fluctuating	fluctuating	fluctuating
+oxygen_saturation	insufficient_data	fluctuating	insufficient_data	insufficient_data
+respiratory_rate	stable	stable	stable	stable
+resting_heart_rate	stable	stable	declining	stable
+sleep_awake	stable	stable	stable	stable
+sleep_core	stable	stable	stable	fluctuating
+sleep_deep	stable	fluctuating	stable	fluctuating
+sleep_inbed	insufficient_data	insufficient_data	insufficient_data	fluctuating
+sleep_rem	stable	fluctuating	fluctuating	stable
+sleep_total	declining	stable	fluctuating	fluctuating
+sleeping_breathing_disturbances	insufficient_data	insufficient_data	insufficient_data	insufficient_data
+stand_hours	stable	stable	improving	fluctuating
+steps	stable	stable	improving	fluctuating
+vo2max	insufficient_data	insufficient_data	insufficient_data	insufficient_data
+walking_speed	declining	stable	stable	improving
+workout_count	insufficient_data	insufficient_data	insufficient_data	insufficient_data
+workout_distance	insufficient_data	insufficient_data	insufficient_data	insufficient_data
+workout_duration	insufficient_data	insufficient_data	insufficient_data	insufficient_data
+wrist_temperature	insufficient_data	stable	insufficient_data	insufficient_data
+=== dimension label matrix ===
+dimension	7d	30d	90d	365d
+heart	fluctuating	fluctuating	declining	fluctuating
+sleep	declining	fluctuating	fluctuating	fluctuating
+fitness	insufficient_data	insufficient_data	insufficient_data	insufficient_data
+activity	declining	stable	improving	fluctuating
+vitality	insufficient_data	fluctuating	declining	fluctuating
+overall	declining	fluctuating	declining	fluctuating

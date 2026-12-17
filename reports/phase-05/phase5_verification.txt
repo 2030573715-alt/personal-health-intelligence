@@ -1,0 +1,16 @@
+counts {'total': 120, 'metric': 96, 'dimension': 20, 'overall': 4}
+rule_versions {'trend-v1': 120}
+banned_wording_hits 0
+window 7 {'metric_labels': {'stable': 12, 'fluctuating': 1, 'declining': 2, 'improving': 1, 'insufficient_data': 8}, 'overall_trend_label': 'declining', 'overall_status': 'attention', 'sufficient_metrics': 16, 'insufficient_metrics': 8}
+window 30 {'metric_labels': {'stable': 14, 'fluctuating': 4, 'insufficient_data': 6}, 'overall_trend_label': 'fluctuating', 'overall_status': 'attention', 'sufficient_metrics': 18, 'insufficient_metrics': 6}
+window 90 {'metric_labels': {'improving': 5, 'declining': 2, 'fluctuating': 3, 'insufficient_data': 8, 'stable': 6}, 'overall_trend_label': 'declining', 'overall_status': 'attention', 'sufficient_metrics': 16, 'insufficient_metrics': 8}
+window 365 {'metric_labels': {'stable': 7, 'fluctuating': 8, 'insufficient_data': 7, 'improving': 2}, 'overall_trend_label': 'fluctuating', 'overall_status': 'attention', 'sufficient_metrics': 17, 'insufficient_metrics': 7}
+recomputed current/reference windows 192
+overall 7 declining attention 值得关注 5 metrics 24
+overall 30 fluctuating attention 值得关注 5 metrics 24
+overall 90 declining attention 值得关注 5 metrics 24
+overall 365 fluctuating attention 值得关注 5 metrics 24
+actual out_of_baseline 0
+actual labels {'improving': 8, 'stable': 39, 'declining': 4, 'fluctuating': 16, 'out_of_baseline': 0, 'insufficient_data': 29}
+rows by window {'7': 24, '30': 24, '90': 24, '365': 24}
+VERIFY_OK

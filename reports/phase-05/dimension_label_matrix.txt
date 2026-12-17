@@ -1,0 +1,7 @@
+dimension	7d	30d	90d	365d
+heart	fluctuating	fluctuating	declining	fluctuating
+sleep	declining	fluctuating	fluctuating	fluctuating
+fitness	insufficient_data	insufficient_data	insufficient_data	insufficient_data
+activity	declining	stable	improving	fluctuating
+vitality	insufficient_data	fluctuating	declining	fluctuating
+overall	declining	fluctuating	declining	fluctuating

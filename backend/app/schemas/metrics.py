@@ -13,6 +13,9 @@ class MetricDefinitionOut(BaseModel):
     aggregation: str
     description: str
     is_core: bool
+    direction: str
+    target_low: float | None
+    target_high: float | None
     plausible_min: float
     plausible_max: float
     minimum_valid_days: dict[str, int]

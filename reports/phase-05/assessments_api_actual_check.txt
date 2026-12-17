@@ -1,0 +1,29 @@
+/Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+2026-12-17 14:29:16,704 INFO app.main PHI application created (version=0.1.0, environment=development)
+2026-12-17 14:29:16,726 INFO httpx HTTP Request: GET http://testserver/api/v1/assessments/overview?window=30 "HTTP/1.1 200 OK"
+overview30 200 attention 值得关注
+overall_trend fluctuating dims 5 metrics 24
+dimensions [('heart', 'fluctuating', 'attention', 'sufficient'), ('sleep', 'fluctuating', 'attention', 'partial'), ('fitness', 'insufficient_data', 'insufficient_data', 'partial'), ('activity', 'stable', 'stable', 'sufficient'), ('vitality', 'fluctuating', 'attention', 'partial')]
+top_changes [('sleep_deep', 'fluctuating'), ('sleep_rem', 'fluctuating'), ('hrv_sdnn', 'fluctuating')]
+summary 30 天窗口：值得关注。24 项中 4 项偏离个人基线或持续变化：HRV (SDNN)、血氧、深睡、REM 睡眠；其余指标见逐项证据。
+data_quality {'total_metrics': 24, 'sufficient_metrics': 18, 'insufficient_metrics': 6, 'attention_metrics': 4, 'dimension_status_counts': {'attention': 3, 'insufficient_data': 1, 'stable': 1}}
+2026-12-17 14:29:16,730 INFO httpx HTTP Request: GET http://testserver/api/v1/metrics/heart_rate/trend?window=30 "HTTP/1.1 200 OK"
+trend30 200 stable 75.37462040409635 74.25949738819202 trend-v1
+trend evidence window 30 valid 30
+2026-12-17 14:29:16,734 INFO httpx HTTP Request: GET http://testserver/api/v1/assessments/heart?window=30 "HTTP/1.1 200 OK"
+heart dimension 200 fluctuating 3 30 天窗口：值得关注。3 项中 1 项偏离个人基线或持续变化：HRV (SDNN)；其余指标见逐项证据。
+2026-12-17 14:29:16,737 INFO httpx HTTP Request: GET http://testserver/api/v1/assessments/overall?window=30 "HTTP/1.1 200 OK"
+overall detail 200 overall 24 综合状态
+2026-12-17 14:29:16,742 INFO httpx HTTP Request: GET http://testserver/api/v1/assessments/overview?window=7 "HTTP/1.1 200 OK"
+window 7 status 200 attention overall declining
+2026-12-17 14:29:16,745 INFO httpx HTTP Request: GET http://testserver/api/v1/assessments/overview?window=30 "HTTP/1.1 200 OK"
+window 30 status 200 attention overall fluctuating
+2026-12-17 14:29:16,748 INFO httpx HTTP Request: GET http://testserver/api/v1/assessments/overview?window=90 "HTTP/1.1 200 OK"
+window 90 status 200 attention overall declining
+2026-12-17 14:29:16,754 INFO httpx HTTP Request: GET http://testserver/api/v1/assessments/overview?window=365 "HTTP/1.1 200 OK"
+window 365 status 200 attention overall fluctuating
+2026-12-17 14:29:16,771 INFO httpx HTTP Request: GET http://testserver/api/v1/assessments/not_a_dimension "HTTP/1.1 404 Not Found"
+unknown_dimension 404
+2026-12-17 14:29:16,773 INFO httpx HTTP Request: GET http://testserver/api/v1/metrics/not_a_metric/trend "HTTP/1.1 404 Not Found"
+unknown_metric 404

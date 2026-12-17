@@ -352,3 +352,16 @@ cd backend
 - 没有新增列/表/迁移；Phase 4 只填充 Phase 2 设计的这两张分析表。
 - 所有 24 个指标定义见 `docs/algorithm/daily-metrics.md` 与 `GET /api/v1/metrics`。
 - 本阶段的 baseline 是快照（end=最新 daily 日期），不是 Phase 5 的当前周期结论。
+
+## 7. Phase 5 趋势评估写入约定
+
+- `health_assessments`：
+  - metric 级：`metric` 非空，`dimension` 为五维 code 之一；
+  - 维度级：`metric=NULL`，`dimension in (heart, sleep, fitness, activity, vitality)`；
+  - 综合级：`metric=NULL`，`dimension="overall"`。
+  - 每个当前窗口 30 行（24 metric + 5 dimension + 1 overall）；7/30/90/365 共 120 行。
+- `rule_version="trend-v1"`；`period_start/period_end` 为当前周期；`reference_period_value` 为前一等长周期中位数；`deviation` 为相对当前周期前个人基线的 robust z（维/整体为成员最大 |deviation|，仅审计）。
+- `current_period_value`：metric 为当前周期中位数；dimension/overall 为 NULL（不同单位不可相加）。
+- `data_sufficiency`：metric 为 sufficient/insufficient；维度/整体为 sufficient/partial/insufficient。
+- `evidence_json` 含：窗口/参考/基线起止、direction、target、current/reference/baseline 统计、完整当前/参考日值数组、阈值、斜率/移动平均/连续变化、数据不足原因、caveats。
+- `health_insights` 仍为空；Phase 5 不调用 AI。未新增表/列/迁移。

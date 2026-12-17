@@ -1,0 +1,167 @@
+{
+  "status": "completed",
+  "elapsed_seconds": 0.71,
+  "assessment_total_rows": 120,
+  "assessment_metric_rows": 96,
+  "assessment_dimension_rows": 20,
+  "assessment_overall_rows": 4,
+  "assessment_per_window": {
+    "7": {
+      "metric_rows": 24,
+      "dimension_rows": 5,
+      "overall_rows": 1,
+      "label_counts": {
+        "stable": 12,
+        "fluctuating": 1,
+        "declining": 2,
+        "improving": 1,
+        "insufficient_data": 8
+      },
+      "overall_label": "declining",
+      "overall_status": "attention",
+      "top_changes": [
+        {
+          "metric": "sleep_total",
+          "label": "declining",
+          "deviation": -0.4234379320615112,
+          "current_period_value": 362.583,
+          "reference_period_value": 439.45,
+          "unit": "min"
+        },
+        {
+          "metric": "walking_speed",
+          "label": "declining",
+          "deviation": 0.3787908285217648,
+          "current_period_value": 4.452979591836734,
+          "reference_period_value": 4.634470588235295,
+          "unit": "km/h"
+        },
+        {
+          "metric": "hrv_sdnn",
+          "label": "fluctuating",
+          "deviation": -0.457995981585518,
+          "current_period_value": 38.3139,
+          "reference_period_value": 48.749433333333336,
+          "unit": "ms"
+        }
+      ]
+    },
+    "30": {
+      "metric_rows": 24,
+      "dimension_rows": 5,
+      "overall_rows": 1,
+      "label_counts": {
+        "stable": 14,
+        "fluctuating": 4,
+        "insufficient_data": 6
+      },
+      "overall_label": "fluctuating",
+      "overall_status": "attention",
+      "top_changes": [
+        {
+          "metric": "sleep_deep",
+          "label": "fluctuating",
+          "deviation": 0.33147351282051274,
+          "current_period_value": 65.7915,
+          "reference_period_value": 66.5415,
+          "unit": "min"
+        },
+        {
+          "metric": "sleep_rem",
+          "label": "fluctuating",
+          "deviation": 0.30430930232558145,
+          "current_period_value": 105.2,
+          "reference_period_value": 91.4,
+          "unit": "min"
+        },
+        {
+          "metric": "hrv_sdnn",
+          "label": "fluctuating",
+          "deviation": -0.296380748368852,
+          "current_period_value": 39.79706,
+          "reference_period_value": 39.562625,
+          "unit": "ms"
+        }
+      ]
+    },
+    "90": {
+      "metric_rows": 24,
+      "dimension_rows": 5,
+      "overall_rows": 1,
+      "label_counts": {
+        "improving": 5,
+        "declining": 2,
+        "fluctuating": 3,
+        "insufficient_data": 8,
+        "stable": 6
+      },
+      "overall_label": "declining",
+      "overall_status": "attention",
+      "top_changes": [
+        {
+          "metric": "resting_heart_rate",
+          "label": "declining",
+          "deviation": 0.843125,
+          "current_period_value": 67.0,
+          "reference_period_value": 60.0,
+          "unit": "count/min"
+        },
+        {
+          "metric": "environmental_audio",
+          "label": "declining",
+          "deviation": 0.7782351605688763,
+          "current_period_value": 61.42513124655268,
+          "reference_period_value": 47.551531259426845,
+          "unit": "dBASPL"
+        },
+        {
+          "metric": "hrv_sdnn",
+          "label": "fluctuating",
+          "deviation": -0.36349219215480105,
+          "current_period_value": 39.42257,
+          "reference_period_value": 44.38211,
+          "unit": "ms"
+        }
+      ]
+    },
+    "365": {
+      "metric_rows": 24,
+      "dimension_rows": 5,
+      "overall_rows": 1,
+      "label_counts": {
+        "stable": 7,
+        "fluctuating": 8,
+        "insufficient_data": 7,
+        "improving": 2
+      },
+      "overall_label": "fluctuating",
+      "overall_status": "attention",
+      "top_changes": [
+        {
+          "metric": "environmental_audio",
+          "label": "fluctuating",
+          "deviation": -1.8371487996238223,
+          "current_period_value": 47.0190354767184,
+          "reference_period_value": 57.08181470588235,
+          "unit": "dBASPL"
+        },
+        {
+          "metric": "sleep_inbed",
+          "label": "fluctuating",
+          "deviation": 0.25831914893617025,
+          "current_period_value": 415.5,
+          "reference_period_value": 401.0,
+          "unit": "min"
+        },
+        {
+          "metric": "steps",
+          "label": "fluctuating",
+          "deviation": -0.19248254555499503,
+          "current_period_value": 6443.262,
+          "reference_period_value": 8429.23,
+          "unit": "count"
+        }
+      ]
+    }
+  }
+}
