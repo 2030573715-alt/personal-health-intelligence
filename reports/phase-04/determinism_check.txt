@@ -1,0 +1,7 @@
+before:
+14896 96
+a7859f1983780e8491f0576da18db4e1767e456c75056dbfe90860289c1a4268
+after third rebuild:
+14896 96
+a7859f1983780e8491f0576da18db4e1767e456c75056dbfe90860289c1a4268
+DETERMINISTIC_OK (content checksum identical; computed_at/id excluded)

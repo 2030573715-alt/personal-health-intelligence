@@ -337,3 +337,18 @@ cd backend
 - HRV 逐跳 `InstantaneousBeatsPerMinute` 不落库，只在 `import_batches.summary_json` 中计数（4,256 条 HRV 记录 / 234,051 beats）。
 - `source_assets` 保存主 XML、CDA、ECG、GPX 的文件级索引；`metadata_json.relative_path` 记录相对路径，`record_count` 记录轻量数量（主 XML 顶层记录数、ECG 数值行数、GPX 点数量；CDA 不解析故为空）。
 - `daily_metrics`、`health_baselines`、`health_assessments`、`health_insights` 在 Phase 3 仍为空，后续阶段写入。
+
+## 6. Phase 4 数据写入约定
+
+- `daily_metrics`：每个 `(metric, local_date)` 一行；没有观测的日期**不写行、不补 0**。
+  - 点采样指标写 `value_mean/value_median/value_min/value_max`；总量/睡眠/运动指标写 `value_sum`。
+  - `sample_count` 为当日使用的原始样本/摘要/睡眠段数（详见 `docs/algorithm/daily-metrics.md`）。
+  - `algorithm_version="daily-v1"`；`computed_at` 为重建时间。
+- `health_baselines`：每条为某 metric 的一个窗口快照（30/90/365/all）。
+  - `center_value`=中位数，`dispersion_low/high`=P25/P75；
+  - `sample_count`=采用日的样本数之和，`valid_day_count`=采用的有效天数；
+  - `algorithm_version="baseline-median-iqr-v1"`；
+  - 有效天不足时保留行与计数，但 `center_value/dispersion_*` 为 null（`sufficient=false`）。
+- 没有新增列/表/迁移；Phase 4 只填充 Phase 2 设计的这两张分析表。
+- 所有 24 个指标定义见 `docs/algorithm/daily-metrics.md` 与 `GET /api/v1/metrics`。
+- 本阶段的 baseline 是快照（end=最新 daily 日期），不是 Phase 5 的当前周期结论。

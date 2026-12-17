@@ -1,0 +1,16 @@
+step_rows 260144
+raw total 13873713 avg_per_day 13125.6
+day_max total 7983236 avg_per_day 7552.7
+watch_first total 7420954 avg_per_day 7020.8
+interval_priority total 8205601 days 1057 avg_per_day 7763.1
+minute_start_priority total 12138399 days 1057 avg_per_day 11483.8
+interval_priority common_days 1057 raw_sum 13873713 day_max_sum 7983236 watch_first_sum 7420954 candidate_sum 8205601
+minute_start_priority common_days 1057 raw_sum 13873713 day_max_sum 7983236 watch_first_sum 7420954 candidate_sum 12138399
+yearly raw {'2023': 3074.0, '2024': 13727.0, '2025': 15847.0, '2026': 12317.0}
+yearly day_max {'2023': 3074.0, '2024': 8480.0, '2025': 8754.0, '2026': 6722.0}
+yearly watch_first {'2023': 3074.0, '2024': 7741.0, '2025': 7894.0, '2026': 6553.0}
+yearly interval_priority {'2023': 3074.0, '2024': 8515.0, '2025': 8927.0, '2026': 7152.0}
+yearly minute_start_priority {'2023': 3074.0, '2024': 12346.0, '2025': 14100.0, '2026': 10191.0}
+watch total 6445429
+iphone total 7264520
+other total 163764

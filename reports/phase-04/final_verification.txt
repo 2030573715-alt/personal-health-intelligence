@@ -1,0 +1,159 @@
+=== pytest ===
+................................................................         [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+64 passed, 1 warning in 2.12s
+=== pip check ===
+No broken requirements found.
+=== compileall ===
+compileall OK
+=== alembic check ===
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.defaults
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
+No new upgrade operations detected.
+=== frontend ===
+$ vitest run
+
+ RUN  v5.1.2 /Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/frontend
+
+ ✓ src/api/health.test.ts (3 tests) 4ms
+ ✓ src/components/HealthStatus.test.ts (2 tests) 63ms
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  13:00:17
+   Duration  1.51s (environment 56%, import 39%, tests 3%, transform 1%)
+
+=== rebuild first (summary only) ===
+rebuild_actual.txt {'status': 'completed', 'elapsed_seconds': 5.88, 'daily_total_rows': 14896, 'baseline_total_rows': 96, 'baseline_sufficient_rows': 80, 'baseline_insufficient_rows': 16}
+rebuild_actual_second.txt {'status': 'completed', 'elapsed_seconds': 5.21, 'daily_total_rows': 14896, 'baseline_total_rows': 96, 'baseline_sufficient_rows': 80, 'baseline_insufficient_rows': 16}
+rebuild_actual_third.txt {'status': 'completed', 'elapsed_seconds': 5.24, 'daily_total_rows': 14896, 'baseline_total_rows': 96, 'baseline_sufficient_rows': 80, 'baseline_insufficient_rows': 16}
+=== determinism ===
+before:
+14896 96
+a7859f1983780e8491f0576da18db4e1767e456c75056dbfe90860289c1a4268
+after third rebuild:
+14896 96
+a7859f1983780e8491f0576da18db4e1767e456c75056dbfe90860289c1a4268
+DETERMINISTIC_OK (content checksum identical; computed_at/id excluded)
+=== verification ===
+daily_metrics 14896 health_baselines 96
+daily algorithm versions {'daily-v1': 14896}
+baseline algorithm versions {'baseline-median-iqr-v1': 96}
+daily zero/negative sample_count 0
+daily implausible values {}
+steps total/days (8205600.7, 1057)
+heart_rate trace 2024-11-01 raw_n 699 db_n 699 mean 102.0096556509299 ok True
+heart_rate trace 2026-03-22 raw_n 335 db_n 335 mean 88.82769223880597 ok True
+heart_rate trace 2025-07-20 raw_n 324 db_n 324 mean 92.6169049382716 ok True
+sleep_total trace 2026-12-15 raw 405.267 db 405.267 raw_n 15 db_n 15 ok True
+summary trace active_energy raw 571.59 db 571.59 ok True
+summary trace exercise_time raw 58.0 db 58.0 ok True
+summary trace stand_hours raw 14.0 db 14.0 ok True
+heart_rate 30d baseline recompute n 30 median 75.37462040409635 p25 73.79721997261107 p75 77.43612118980474 ok True
+insufficient baseline windows [('oxygen_saturation', 365, 110), ('sleeping_breathing_disturbances', 90, 39), ('sleeping_breathing_disturbances', 365, 39), ('vo2max', 30, 5), ('vo2max', 90, 12), ('vo2max', 365, 22), ('workout_count', 30, 3), ('workout_count', 90, 3), ('workout_count', 365, 9), ('workout_distance', 30, 3), ('workout_distance', 90, 3), ('workout_distance', 365, 9), ('workout_duration', 30, 3), ('workout_duration', 90, 3), ('workout_duration', 365, 9), ('wrist_temperature', 365, 90)]
+sparse baselines (metric,window_days,insufficient) [('oxygen_saturation', 30, 0), ('oxygen_saturation', 90, 0), ('oxygen_saturation', 110, 0), ('oxygen_saturation', 365, 1), ('sleeping_breathing_disturbances', 30, 0), ('sleeping_breathing_disturbances', 40, 0), ('sleeping_breathing_disturbances', 90, 1), ('sleeping_breathing_disturbances', 365, 1), ('vo2max', 30, 1), ('vo2max', 90, 1), ('vo2max', 365, 1), ('vo2max', 794, 0)]
+VERIFY_OK
+=== actual API ===
+/Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+2026-12-17 12:57:38,373 INFO app.main PHI application created (version=0.1.0, environment=development)
+2026-12-17 12:57:38,405 INFO httpx HTTP Request: GET http://testserver/api/v1/metrics "HTTP/1.1 200 OK"
+list 200 total 24
+  heart_rate True 847 300368 2024-08-06 2026-12-16
+  sleep_total True 831 15888 2024-08-08 2026-12-16
+  steps True 1057 126444 2023-05-29 2026-12-16
+  active_energy True 1058 8720 2023-05-29 2026-12-16
+  vo2max True 76 78 2024-10-13 2026-12-15
+2026-12-17 12:57:38,411 INFO httpx HTTP Request: GET http://testserver/api/v1/metrics/heart_rate/series?window=30 "HTTP/1.1 200 OK"
+series30 200 30 1.0 True 30
+2026-12-17 12:57:38,415 INFO httpx HTTP Request: GET http://testserver/api/v1/metrics/vo2max/series?window=30 "HTTP/1.1 200 OK"
+vo2max30 200 5 False
+2026-12-17 12:57:38,418 INFO httpx HTTP Request: GET http://testserver/api/v1/metrics/heart_rate/baselines "HTTP/1.1 200 OK"
+baselines 200 [('30', 30, 75.37462040409635, True), ('90', 90, 74.90058752916693, True), ('365', 363, 81.54862040816327, True), ('all', 847, 84.12120642857143, True)]
+2026-12-17 12:57:38,421 INFO httpx HTTP Request: GET http://testserver/api/v1/metrics/vo2max/baselines "HTTP/1.1 200 OK"
+vo2max baselines [('30', 5, False), ('90', 12, False), ('365', 22, False), ('all', 76, True)]
+2026-12-17 12:57:38,422 INFO httpx HTTP Request: GET http://testserver/api/v1/metrics/xx/series "HTTP/1.1 404 Not Found"
+unknown 404
+=== coverage core subset ===
+heart_rate	7	7	7	1.0000	4	True	2084
+heart_rate	30	30	30	1.0000	15	True	9101
+heart_rate	90	90	90	1.0000	45	True	27772
+heart_rate	365	365	363	0.9945	180	True	123257
+heart_rate	all	863	847	0.9815	30	True	300368
+resting_heart_rate	7	7	7	1.0000	4	True	7
+resting_heart_rate	30	30	30	1.0000	15	True	30
+resting_heart_rate	90	90	90	1.0000	45	True	90
+resting_heart_rate	365	365	355	0.9726	180	True	359
+resting_heart_rate	all	863	813	0.9421	30	True	967
+hrv_sdnn	7	7	7	1.0000	4	True	39
+hrv_sdnn	30	30	30	1.0000	15	True	176
+hrv_sdnn	90	90	90	1.0000	45	True	516
+hrv_sdnn	365	365	362	0.9918	180	True	1903
+hrv_sdnn	all	840	824	0.9810	30	True	4256
+sleep_total	7	7	7	1.0000	4	True	119
+sleep_total	30	30	30	1.0000	15	True	527
+sleep_total	90	90	90	1.0000	45	True	1654
+sleep_total	365	365	358	0.9808	180	True	6995
+sleep_total	all	861	831	0.9652	30	True	15888
+steps	7	7	7	1.0000	4	True	574
+steps	30	30	30	1.0000	15	True	2702
+steps	90	90	90	1.0000	45	True	10849
+steps	365	365	365	1.0000	180	True	28217
+steps	all	1298	1057	0.8143	30	True	126444
+active_energy	7	7	7	1.0000	4	True	7
+active_energy	30	30	30	1.0000	15	True	30
+active_energy	90	90	90	1.0000	45	True	90
+active_energy	365	365	365	1.0000	180	True	365
+active_energy	all	1298	1058	0.8151	30	True	8720
+exercise_time	7	7	7	1.0000	4	True	7
+exercise_time	30	30	30	1.0000	15	True	30
+exercise_time	90	90	90	1.0000	45	True	90
+exercise_time	365	365	365	1.0000	180	True	365
+exercise_time	all	858	857	0.9988	30	True	857
+workout_count	7	7	2	0.2857	4	False	3
+workout_count	30	30	3	0.1000	15	False	4
+workout_count	90	90	3	0.0333	45	False	4
+workout_count	365	365	9	0.0247	180	False	10
+workout_count	all	550	56	0.1018	30	True	65
+workout_duration	7	7	2	0.2857	4	False	3
+workout_duration	30	30	3	0.1000	15	False	4
+workout_duration	90	90	3	0.0333	45	False	4
+workout_duration	365	365	9	0.0247	180	False	10
+workout_duration	all	550	56	0.1018	30	True	65
+workout_distance	7	7	2	0.2857	4	False	3
+workout_distance	30	30	3	0.1000	15	False	4
+workout_distance	90	90	3	0.0333	45	False	4
+workout_distance	365	365	9	0.0247	180	False	10
+workout_distance	all	550	56	0.1018	30	True	65
+vo2max	7	7	1	0.1429	20	False	1
+vo2max	30	30	5	0.1667	20	False	5
+vo2max	90	90	12	0.1333	45	False	12
+vo2max	365	365	22	0.0603	180	False	22
+vo2max	all	794	76	0.0957	30	True	78
+oxygen_saturation	7	7	7	1.0000	20	False	155
+oxygen_saturation	30	30	30	1.0000	20	True	660
+oxygen_saturation	90	90	90	1.0000	45	True	2005
+oxygen_saturation	365	365	110	0.3014	180	False	2395
+oxygen_saturation	all	110	110	1.0000	30	True	2395
+=== step rule evaluation ===
+step_rows 260144
+raw total 13873713 avg_per_day 13125.6
+day_max total 7983236 avg_per_day 7552.7
+watch_first total 7420954 avg_per_day 7020.8
+interval_priority total 8205601 days 1057 avg_per_day 7763.1
+minute_start_priority total 12138399 days 1057 avg_per_day 11483.8
+interval_priority common_days 1057 raw_sum 13873713 day_max_sum 7983236 watch_first_sum 7420954 candidate_sum 8205601
+minute_start_priority common_days 1057 raw_sum 13873713 day_max_sum 7983236 watch_first_sum 7420954 candidate_sum 12138399
+yearly raw {'2023': 3074.0, '2024': 13727.0, '2025': 15847.0, '2026': 12317.0}
+yearly day_max {'2023': 3074.0, '2024': 8480.0, '2025': 8754.0, '2026': 6722.0}
+yearly watch_first {'2023': 3074.0, '2024': 7741.0, '2025': 7894.0, '2026': 6553.0}
+yearly interval_priority {'2023': 3074.0, '2024': 8515.0, '2025': 8927.0, '2026': 7152.0}
+yearly minute_start_priority {'2023': 3074.0, '2024': 12346.0, '2025': 14100.0, '2026': 10191.0}
+watch total 6445429
+iphone total 7264520
+other total 163764

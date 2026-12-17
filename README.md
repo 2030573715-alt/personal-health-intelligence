@@ -1,9 +1,9 @@
 # Personal Health Intelligence (PHI)
 
-个人健康智能分析系统 V2.0，按 V2.0《个人健康系统初步构建》分阶段构建。当前完成到 **Phase 3：Apple Health 数据导入与清洗**。
+个人健康智能分析系统 V2.0，按 V2.0《个人健康系统初步构建》分阶段构建。当前完成到 **Phase 4：每日汇总与个人基线**。
 
 - 项目根：`personal-health-intelligence/`
-- 当前阶段：Phase 3（已完成，待审核；Apple Health 导入与清洗）
+- 当前阶段：Phase 4（已完成，待审核；每日汇总与个人基线）
 - 首期数据源：Apple Health 导出包；原始数据**不复制进仓库**
 - AI：默认关闭；Phase 6 才会配置智谱 API
 
@@ -21,9 +21,12 @@
 - 实际数据包：1,950,277 条 `health_samples`、65 条 `workouts`、857 条 `activity_summaries`、55 条 `source_assets`
 - 重复导入同一数据包：`records_inserted=0`、`records_skipped_duplicate=1,950,277`
 - Phase 3 测试：后端共 49 条（含 Phase 1/2 回归）
+- Phase 4 每日指标：24 个指标、**14,896** 条 `daily_metrics` 行；个人基线 **96** 条快照（30/90/365/all × 24），80 sufficient / 16 insufficient
+- Phase 4 查询：`GET /api/v1/metrics`、`/api/v1/metrics/{metric}/series?window=7|30|90|365|all`、`/api/v1/metrics/{metric}/baselines`
+- Phase 4 测试：后端共 **64 条**（新增 15 条；含 Phase 1/2/3 回归）
 - 当前本地 `data/phi.db` 约 1.2 GB（含真实导入数据；Git 忽略，仅本地）
 
-> Phase 3 已完成真实数据导入；尚未做每日指标汇总、个人基线、趋势/异常评估或 AI。没有完整前端导入/分析页面。
+> Phase 4 已完成每日汇总与个人历史基线；尚未做 Phase 5 趋势/异常评估、AI 或完整前端分析页面。
 
 ## 目录
 
@@ -37,7 +40,7 @@ backend/
     models/          # SQLAlchemy 模型
     repositories/    # Repository/DAO
     schemas/         # Pydantic schema
-  tests/             # Phase 1/2/3 测试
+  tests/             # Phase 1/2/3/4 测试
 frontend/
   src/
     api/             # 后端请求
@@ -51,6 +54,7 @@ reports/phase-00/    # Phase 0 审计
 reports/phase-01/    # Phase 1 自审核与证据
 reports/phase-02/    # Phase 2 自审核与证据
 reports/phase-03/    # Phase 3 自审核、导入报告与证据
+reports/phase-04/    # Phase 4 自审核、质量报告与证据
 ```
 
 ## 环境要求
@@ -58,7 +62,7 @@ reports/phase-03/    # Phase 3 自审核、导入报告与证据
 - macOS / arm64（当前开发机）
 - Python 3.12.7（系统 Anaconda；项目使用 `backend/.venv`）
 - Node 24 + pnpm 12（当前开发机）
-- SQLite 3.45（Phase 2–3 已使用）
+- SQLite 3.45（已使用）
 - 不需要 GPU；AI Key 暂不需要
 
 ## 后端启动
@@ -123,6 +127,20 @@ cd backend
 - HRV 逐跳不落库（4,256 条 HRV 记录 / 234,051 beats 只做 summary 计数）；CDA 不解析；ECG/GPX 不解析为样本。
 - 详见 [导入说明](docs/import/apple-health.md) 与 [实际导入数据质量报告](reports/phase-03/import_report.md)。
 
+## 每日指标与个人基线（Phase 4）
+
+```bash
+cd backend
+.venv/bin/python -m app.analytics.cli rebuild
+```
+
+- 重建在单事务内替换 `daily_metrics` 与 `health_baselines`；实际 24 个指标、14,896 个日指标、96 个基线快照。
+- 缺失日期不补 0；点采样指标按来源组每日取一个（Watch S5/S11 合并，Watch 优先）；步数按“区间摊分 + 每分钟来源优先级”合并。
+- 基线：每日值中位数 + P25/P75；窗口 30/90/365/all，最低有效天 30d=15、90d=45、365d=180、all=30；VO₂Max、血氧等稀疏指标额外最低 20 天；不足时中心值为 null、`sufficient=false`。
+- 查询：`GET /api/v1/metrics`、`GET /api/v1/metrics/heart_rate/series?window=30`、`GET /api/v1/metrics/heart_rate/baselines`；覆盖率和缺失日期在 series coverage 中解释。
+- 文档：[每日指标口径](docs/algorithm/daily-metrics.md)、[个人基线口径](docs/algorithm/baselines.md)、[Phase 4 质量报告](reports/phase-04/quality_report.md)。
+- **未实现 Phase 5**：没有 trend label、当前 vs 参考周期结论、健康评估或 AI 文本。
+
 ## 前端启动
 
 ```bash
@@ -136,7 +154,7 @@ pnpm dev
 ## 测试与构建
 
 ```bash
-# 后端（Phase 1 + Phase 2 + Phase 3）
+# 后端（Phase 1 + Phase 2 + Phase 3 + Phase 4）
 cd backend
 .venv/bin/pytest
 
@@ -146,7 +164,7 @@ pnpm test
 pnpm build
 ```
 
-说明：`backend/requirements.txt` 为运行时依赖，`requirements-dev.txt` 额外包含测试依赖，`requirements.lock.txt` 为当前环境的完整 `pip freeze`。Phase 3 新增 `lxml==6.2.1`（流式 XML 解析），其余依赖未变。
+说明：`backend/requirements.txt` 为运行时依赖，`requirements-dev.txt` 额外包含测试依赖，`requirements.lock.txt` 为当前环境的完整 `pip freeze`。Phase 3 新增 `lxml==6.2.1`（流式 XML 解析），其余依赖未变；Phase 4 没有新增依赖。
 
 ## 项目约束
 
@@ -165,6 +183,7 @@ pnpm build
 - [Phase 1 自审核](reports/phase-01/self_review.md)
 - [Phase 2 自审核](reports/phase-02/self_review.md)
 - [Phase 3 自审核](reports/phase-03/self_review.md)
+- [Phase 4 自审核](reports/phase-04/self_review.md)
 - [Phase 3 实际导入报告](reports/phase-03/import_report.md)
 - [Apple Health 导入说明](docs/import/apple-health.md)
 - [Phase 1 架构说明](docs/architecture/phase-1-skeleton.md)
@@ -174,4 +193,5 @@ pnpm build
 - [技术栈决策](docs/decisions/0001-tech-stack.md)
 - [数据库与幂等决策](docs/decisions/0002-database-schema.md)
 - [导入与 source_hash 决策](docs/decisions/0003-import-design.md)
+- [Phase 4 指标与基线决策](docs/decisions/0004-phase-4-metrics.md)
 - [V2.0 任务书](docs/V2.0《个人健康系统初步构建》.md)

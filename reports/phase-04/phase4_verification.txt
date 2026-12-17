@@ -1,0 +1,17 @@
+daily_metrics 14896 health_baselines 96
+daily algorithm versions {'daily-v1': 14896}
+baseline algorithm versions {'baseline-median-iqr-v1': 96}
+daily zero/negative sample_count 0
+daily implausible values {}
+steps total/days (8205600.7, 1057)
+heart_rate trace 2024-11-01 raw_n 699 db_n 699 mean 102.0096556509299 ok True
+heart_rate trace 2026-03-22 raw_n 335 db_n 335 mean 88.82769223880597 ok True
+heart_rate trace 2025-07-20 raw_n 324 db_n 324 mean 92.6169049382716 ok True
+sleep_total trace 2026-12-15 raw 405.267 db 405.267 raw_n 15 db_n 15 ok True
+summary trace active_energy raw 571.59 db 571.59 ok True
+summary trace exercise_time raw 58.0 db 58.0 ok True
+summary trace stand_hours raw 14.0 db 14.0 ok True
+heart_rate 30d baseline recompute n 30 median 75.37462040409635 p25 73.79721997261107 p75 77.43612118980474 ok True
+insufficient baseline windows [('oxygen_saturation', 365, 110), ('sleeping_breathing_disturbances', 90, 39), ('sleeping_breathing_disturbances', 365, 39), ('vo2max', 30, 5), ('vo2max', 90, 12), ('vo2max', 365, 22), ('workout_count', 30, 3), ('workout_count', 90, 3), ('workout_count', 365, 9), ('workout_distance', 30, 3), ('workout_distance', 90, 3), ('workout_distance', 365, 9), ('workout_duration', 30, 3), ('workout_duration', 90, 3), ('workout_duration', 365, 9), ('wrist_temperature', 365, 90)]
+sparse baselines (metric,window_days,insufficient) [('oxygen_saturation', 30, 0), ('oxygen_saturation', 90, 0), ('oxygen_saturation', 110, 0), ('oxygen_saturation', 365, 1), ('sleeping_breathing_disturbances', 30, 0), ('sleeping_breathing_disturbances', 40, 0), ('sleeping_breathing_disturbances', 90, 1), ('sleeping_breathing_disturbances', 365, 1), ('vo2max', 30, 1), ('vo2max', 90, 1), ('vo2max', 365, 1), ('vo2max', 794, 0)]
+VERIFY_OK

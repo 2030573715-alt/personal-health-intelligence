@@ -1,0 +1,156 @@
+{
+  "status": "completed",
+  "elapsed_seconds": 5.21,
+  "daily_total_rows": 14896,
+  "daily_per_metric": {
+    "active_energy": 1058,
+    "environmental_audio": 829,
+    "exercise_time": 857,
+    "headphone_audio": 660,
+    "heart_rate": 847,
+    "hrv_sdnn": 824,
+    "oxygen_saturation": 110,
+    "respiratory_rate": 823,
+    "resting_heart_rate": 813,
+    "sleep_awake": 780,
+    "sleep_core": 811,
+    "sleep_deep": 809,
+    "sleep_inbed": 708,
+    "sleep_rem": 808,
+    "sleep_total": 831,
+    "sleeping_breathing_disturbances": 39,
+    "stand_hours": 857,
+    "steps": 1057,
+    "vo2max": 76,
+    "walking_speed": 1041,
+    "workout_count": 56,
+    "workout_distance": 56,
+    "workout_duration": 56,
+    "wrist_temperature": 90
+  },
+  "baseline_total_rows": 96,
+  "baseline_sufficient_rows": 80,
+  "baseline_insufficient_rows": 16,
+  "baseline_per_metric": {
+    "heart_rate": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "resting_heart_rate": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "hrv_sdnn": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "sleep_total": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "steps": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "active_energy": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "exercise_time": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "workout_count": {
+      "total": 4,
+      "sufficient": 1,
+      "insufficient": 3
+    },
+    "workout_duration": {
+      "total": 4,
+      "sufficient": 1,
+      "insufficient": 3
+    },
+    "workout_distance": {
+      "total": 4,
+      "sufficient": 1,
+      "insufficient": 3
+    },
+    "vo2max": {
+      "total": 4,
+      "sufficient": 1,
+      "insufficient": 3
+    },
+    "oxygen_saturation": {
+      "total": 4,
+      "sufficient": 3,
+      "insufficient": 1
+    },
+    "sleep_core": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "sleep_deep": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "sleep_rem": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "sleep_awake": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "sleep_inbed": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "stand_hours": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "respiratory_rate": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "walking_speed": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "environmental_audio": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "headphone_audio": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "wrist_temperature": {
+      "total": 4,
+      "sufficient": 3,
+      "insufficient": 1
+    },
+    "sleeping_breathing_disturbances": {
+      "total": 4,
+      "sufficient": 2,
+      "insufficient": 2
+    }
+  }
+}
