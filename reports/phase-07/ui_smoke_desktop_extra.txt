@@ -1,0 +1,3 @@
+desktop/activity {"url":"http://127.0.0.1:5173/#/assessment/activity?window=30","scrollWidth":1440,"innerWidth":1440,"hasMarker":true,"members":4,"canvas":true,"hasPartial":false}
+desktop/vitality {"url":"http://127.0.0.1:5173/#/assessment/vitality?window=30","scrollWidth":1440,"innerWidth":1440,"hasMarker":true,"members":6,"canvas":true,"hasPartial":true}
+EXCEPTIONS []

@@ -1,0 +1,4 @@
+permission-state {"permissionTitle":true,"hint":true,"hasContent":false}
+empty-state {"hasEmpty":true,"hasSelectionEmpty":true,"statusVisible":true}
+loading-state {"hasLoading":true,"hasSpinner":true}
+recovered {"hasCoverage":true,"hasPermission":false}

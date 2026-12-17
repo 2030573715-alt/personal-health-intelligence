@@ -1,0 +1,108 @@
+=== frontend test ===
+$ vitest run
+
+ RUN  v5.1.2 /Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/frontend
+
+ ✓ src/api/health.test.ts (3 tests) 4ms
+ ✓ src/api/client.test.ts (7 tests) 6ms
+ ✓ src/utils/format.test.ts (5 tests) 21ms
+ ✓ src/router.test.ts (5 tests) 3ms
+ ✓ src/components/WindowSwitch.test.ts (2 tests) 17ms
+ ✓ src/components/StatePanel.test.ts (3 tests) 17ms
+ ✓ src/components/InsightDetail.test.ts (2 tests) 32ms
+ ✓ src/components/HealthStatus.test.ts (2 tests) 41ms
+
+ Test Files  8 passed (8)
+      Tests  29 passed (29)
+   Start at  23:48:25
+   Duration  1.67s (environment 83%, import 14%, tests 2%, transform 1%)
+
+=== frontend type-check ===
+$ vue-tsc --noEmit
+=== frontend build (tail) ===
+dist/assets/DashboardView-DS_vUdyK.css        4.12 kB │ gzip:   1.25 kB
+dist/assets/AiView-gl10DBQG.css               8.49 kB │ gzip:   2.14 kB
+dist/assets/index-C75QLEc3.css              372.06 kB │ gzip:  50.96 kB
+dist/assets/rolldown-runtime-P3Pd_6ND.js      0.22 kB │ gzip:   0.19 kB
+dist/assets/imports-Bs9YKCvE.js               0.24 kB │ gzip:   0.19 kB
+dist/assets/TrendTag-CVQICVDq.js              0.31 kB │ gzip:   0.24 kB
+dist/assets/WindowSwitch-CZkVzH9P.js          0.70 kB │ gzip:   0.46 kB
+dist/assets/DashboardView-BUgPNZiS.js         7.02 kB │ gzip:   3.17 kB
+dist/assets/healthData-WJ3EGnqM.js            7.58 kB │ gzip:   3.60 kB
+dist/assets/TrendsView-Bja3eVVn.js            8.16 kB │ gzip:   3.35 kB
+dist/assets/DimensionView-Bz0ftb7m.js         9.82 kB │ gzip:   3.85 kB
+dist/assets/AiView-mi5QLbWE.js               17.86 kB │ gzip:   6.80 kB
+dist/assets/ProfileView-huPVFxub.js          60.63 kB │ gzip:  22.75 kB
+dist/assets/index-M82mJbbv.js                89.39 kB │ gzip:  35.43 kB
+dist/assets/MetricChart-BWhicJey.js       1,118.82 kB │ gzip: 371.64 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 449ms
+=== backend pytest ===
+...........................................................              [100%]
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+131 passed, 1 warning in 4.98s
+=== alembic check ===
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.defaults
+INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
+No new upgrade operations detected.
+=== compileall ===
+compileall OK
+=== browser UI smoke ===
+desktop/dashboard-30 {"url":"http://127.0.0.1:5173/#/dashboard?window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1418,"loading":false,"errorText":false,"hasCanvas":false,"hasGap":false,"hasInsufficient":true}
+SHOT dashboard-desktop
+dashboard-window-switch {"url":"http://127.0.0.1:5173/#/dashboard?window=7","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1429,"loading":false,"errorText":false,"hasCanvas":false,"hasGap":false,"hasInsufficient":true,"has7":true,"has30":false}
+desktop/trends-heart-30 {"url":"http://127.0.0.1:5173/#/trends?metric=heart_rate&window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1097,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true}
+SHOT trends-heart-30-desktop
+trends-vo2max-30 {"url":"http://127.0.0.1:5173/#/trends?metric=vo2max&window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1097,"loading":false,"errorText":false,"hasCanvas":false,"hasGap":true,"hasInsufficient":true,"hasVo2":true}
+SHOT trends-vo2max-30-insufficient-desktop
+assessment-heart-30 {"url":"http://127.0.0.1:5173/#/assessment/heart?window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":975,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":false,"members":3,"hasDefaultHRV":true}
+SHOT assessment-heart-30-desktop
+assessment-heart-7 {"url":"http://127.0.0.1:5173/#/assessment/heart?window=7&metric=hrv_sdnn","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":971,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":false,"has7":true}
+assessment-sleep-30-partial {"url":"http://127.0.0.1:5173/#/assessment/sleep?window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1153,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true,"partialWarning":true,"members":6}
+SHOT assessment-sleep-30-partial-desktop
+assessment-fitness-30 {"url":"http://127.0.0.1:5173/#/assessment/fitness?window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1092,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true,"members":5,"hasPartial":true}
+profile {"url":"http://127.0.0.1:5173/#/profile","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":3061,"loading":false,"errorText":false,"hasCanvas":false,"hasGap":false,"hasInsufficient":false,"metricRows":24,"hasImport":true,"hasHealth":true}
+SHOT profile-desktop
+ai {"url":"http://127.0.0.1:5173/#/ai","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":4288,"loading":false,"errorText":false,"hasCanvas":false,"hasGap":false,"hasInsufficient":true,"history":10,"hasDetail":true,"hasValidation":true,"selectedSuccess":true}
+SHOT ai-desktop
+ai-failed-history {"hasErrorCode":true,"hasAnswer":false,"hasAuditId":true}
+SHOT ai-failed-history-desktop
+not-found {"url":"http://127.0.0.1:5173/#/does-not-exist","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":335,"loading":false,"errorText":false,"hasCanvas":false,"hasGap":false,"hasInsufficient":false,"notFound":true}
+SHOT not-found-desktop
+mobile/dashboard {"url":"http://127.0.0.1:5173/#/dashboard?window=30","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":1414,"loading":false,"errorText":false,"hasCanvas":false,"hasGap":false,"hasInsufficient":true}
+mobile/trends {"url":"http://127.0.0.1:5173/#/trends?metric=heart_rate&window=30","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":1093,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true}
+mobile/heart {"url":"http://127.0.0.1:5173/#/assessment/heart?window=30","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":971,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":false}
+mobile/sleep {"url":"http://127.0.0.1:5173/#/assessment/sleep?window=30","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":1149,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true}
+mobile/fitness {"url":"http://127.0.0.1:5173/#/assessment/fitness?window=30","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":1088,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true}
+mobile/activity {"url":"http://127.0.0.1:5173/#/assessment/activity?window=30","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":920,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":false}
+mobile/vitality {"url":"http://127.0.0.1:5173/#/assessment/vitality?window=30","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":1164,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true}
+mobile/ai {"url":"http://127.0.0.1:5173/#/ai","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":4284,"loading":false,"errorText":false,"hasCanvas":false,"hasGap":false,"hasInsufficient":true}
+mobile/profile {"url":"http://127.0.0.1:5173/#/profile","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":3057,"loading":false,"errorText":false,"hasCanvas":false,"hasGap":false,"hasInsufficient":false}
+SHOT dashboard-mobile
+mobile-drawer-open {"open":true,"backdrop":true,"overflow":"hidden"}
+SHOT dashboard-mobile-drawer
+mobile-nav-to-sleep {"url":"http://127.0.0.1:5173/#/assessment/sleep","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":1149,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true,"sidebarOpen":false,"hasSleep":true}
+SHOT assessment-sleep-mobile
+SHOT ai-mobile
+EXCEPTIONS []
+CONSOLE_ERRORS []
+desktop/activity {"url":"http://127.0.0.1:5173/#/assessment/activity?window=30","scrollWidth":1440,"innerWidth":1440,"hasMarker":true,"members":4,"canvas":true,"hasPartial":false}
+desktop/vitality {"url":"http://127.0.0.1:5173/#/assessment/vitality?window=30","scrollWidth":1440,"innerWidth":1440,"hasMarker":true,"members":6,"canvas":true,"hasPartial":true}
+EXCEPTIONS []
+=== browser UI state smoke ===
+permission-state {"permissionTitle":true,"hint":true,"hasContent":false}
+empty-state {"hasEmpty":true,"hasSelectionEmpty":true,"statusVisible":true}
+loading-state {"hasLoading":true,"hasSpinner":true}
+recovered {"hasCoverage":true,"hasPermission":false}
+=== actual DB health_insights count (no new AI calls from UI smoke) ===
+10

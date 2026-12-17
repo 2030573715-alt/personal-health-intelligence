@@ -1,0 +1,803 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+
+import InsightDetail from '../components/InsightDetail.vue'
+import PageHeading from '../components/PageHeading.vue'
+import StatePanel from '../components/StatePanel.vue'
+import StatusPill from '../components/StatusPill.vue'
+import WindowSwitch from '../components/WindowSwitch.vue'
+import { asApiError, type ApiError } from '../api/client'
+import {
+  askAi,
+  fetchAiStatus,
+  fetchInsight,
+  fetchInsights,
+  generateInsight,
+} from '../api/ai'
+import { fetchMetrics } from '../api/healthData'
+import type {
+  AiChatResponse,
+  AiStatus,
+  HealthInsightDetail,
+  HealthInsightSummary,
+  MetricDefinition,
+  TrendWindow,
+} from '../api/types'
+import { formatDateTime, unitLabel } from '../utils/format'
+import { insightStatusLabel, insightTypeLabel } from '../utils/labels'
+
+const status = ref<AiStatus | null>(null)
+const metrics = ref<MetricDefinition[]>([])
+const insights = ref<HealthInsightSummary[]>([])
+const totalInsights = ref(0)
+const initialLoading = ref(true)
+const initialError = ref<ApiError | null>(null)
+const listError = ref<ApiError | null>(null)
+
+const selectedInsight = ref<HealthInsightDetail | null>(null)
+const selectedId = ref<number | null>(null)
+const detailLoading = ref(false)
+const detailError = ref<ApiError | null>(null)
+
+const generating = ref(false)
+const generatingKind = ref('')
+const generateError = ref<ApiError | null>(null)
+const generateMessage = ref('')
+const selectedMetric = ref('heart_rate')
+const selectedWindow = ref<TrendWindow>('30')
+
+const question = ref('')
+const asking = ref(false)
+const chatError = ref<ApiError | null>(null)
+const chatResult = ref<AiChatResponse | null>(null)
+
+let detailSequence = 0
+
+const available = computed(() => Boolean(status.value?.enabled && status.value?.configured))
+const metricLabels = computed(() => new Map(metrics.value.map((item) => [item.key, item.label])))
+function metricName(key: string): string {
+  return metricLabels.value.get(key) ?? key
+}
+
+const statusText = computed(() => {
+  if (!status.value) return '未知'
+  if (status.value.enabled && status.value.configured) return 'AI 可用'
+  if (status.value.enabled) return '模型尚未配置'
+  return 'AI 未启用'
+})
+
+const promptVersionList = computed(() => Object.values(status.value?.prompt_versions ?? {}))
+const questionLength = computed(() => question.value.length)
+
+const generateAuditId = computed(() => auditIdOf(generateError.value))
+const chatAuditId = computed(() => auditIdOf(chatError.value))
+
+function asNumber(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null
+}
+
+function auditIdOf(error: ApiError | null): number | null {
+  const value = error?.details?.audit_insight_id
+  return asNumber(value)
+}
+
+function detailText(error: ApiError | null, key: string): string {
+  const value = error?.details?.[key]
+  return typeof value === 'string' ? value : ''
+}
+
+async function refreshInsights(): Promise<void> {
+  try {
+    const response = await fetchInsights(20, 0)
+    insights.value = response.items
+    totalInsights.value = response.total
+    listError.value = null
+  } catch (error) {
+    listError.value = asApiError(error)
+  }
+}
+
+async function selectInsight(id: number): Promise<void> {
+  const requestId = ++detailSequence
+  selectedId.value = id
+  detailLoading.value = true
+  detailError.value = null
+  selectedInsight.value = null
+  try {
+    const detail = await fetchInsight(id)
+    if (requestId !== detailSequence) return
+    selectedInsight.value = detail
+  } catch (error) {
+    if (requestId !== detailSequence) return
+    detailError.value = asApiError(error)
+  } finally {
+    if (requestId === detailSequence) detailLoading.value = false
+  }
+}
+
+async function loadInitial(): Promise<void> {
+  initialLoading.value = true
+  initialError.value = null
+  try {
+    const [nextStatus, metricResponse, history] = await Promise.all([
+      fetchAiStatus(),
+      fetchMetrics(),
+      fetchInsights(20, 0),
+    ])
+    status.value = nextStatus
+    metrics.value = metricResponse.items
+    insights.value = history.items
+    totalInsights.value = history.total
+    if (!metrics.value.some((item) => item.key === selectedMetric.value)) {
+      selectedMetric.value = metrics.value.find((item) => item.key === 'heart_rate')?.key
+        ?? metrics.value.find((item) => item.is_core)?.key
+        ?? metrics.value[0]?.key
+        ?? ''
+    }
+    const first = history.items.find((item) => item.status === 'success') ?? history.items[0]
+    if (first) void selectInsight(first.id)
+  } catch (error) {
+    initialError.value = asApiError(error)
+  } finally {
+    initialLoading.value = false
+  }
+}
+
+async function handleGeneration(payload: Parameters<typeof generateInsight>[0], label: string): Promise<void> {
+  if (!available.value || generating.value) return
+  generating.value = true
+  generatingKind.value = label
+  generateError.value = null
+  generateMessage.value = ''
+  try {
+    const detail = await generateInsight(payload)
+    selectedId.value = detail.id
+    selectedInsight.value = detail
+    detailError.value = null
+    detailLoading.value = false
+    generateMessage.value = `${label}已生成，详情见下方。`
+    await refreshInsights()
+  } catch (error) {
+    generateError.value = asApiError(error)
+    const auditId = auditIdOf(generateError.value)
+    if (auditId !== null) void selectInsight(auditId)
+    await refreshInsights()
+  } finally {
+    generating.value = false
+    generatingKind.value = ''
+  }
+}
+
+function generateWeekly(): Promise<void> {
+  return handleGeneration({ kind: 'weekly_summary' }, 'AI 周报')
+}
+
+function generateMetric(): Promise<void> {
+  if (!selectedMetric.value) return Promise.resolve()
+  return handleGeneration(
+    { kind: 'metric_trend', metric: selectedMetric.value, window: selectedWindow.value },
+    '指标趋势解读',
+  )
+}
+
+async function submitQuestion(): Promise<void> {
+  const text = question.value.trim()
+  if (!text || asking.value || !available.value) return
+  asking.value = true
+  chatError.value = null
+  chatResult.value = null
+  try {
+    const result = await askAi(text)
+    chatResult.value = result
+    question.value = ''
+    await refreshInsights()
+    await selectInsight(result.insight_id)
+  } catch (error) {
+    chatError.value = asApiError(error)
+    const auditId = auditIdOf(chatError.value)
+    if (auditId !== null) void selectInsight(auditId)
+    await refreshInsights()
+  } finally {
+    asking.value = false
+  }
+}
+
+function retrySelected(): void {
+  if (selectedId.value !== null) void selectInsight(selectedId.value)
+}
+
+onMounted(() => {
+  void loadInitial()
+})
+</script>
+
+<template>
+  <div class="view-stack">
+    <PageHeading
+      eyebrow="AI INSIGHTS & CHAT"
+      title="AI 洞察与对话"
+      description="用户主动触发后才调用后端 AI 服务。每次回答都显示模型、提示词版本、校验、工具轨迹和数字证据；AI 不可用时只作清晰降级，不伪造结果。"
+    >
+      <template #actions>
+        <StatusPill
+          v-if="status"
+          :text="statusText"
+          :tone="available ? 'positive' : status?.enabled ? 'warning' : 'muted'"
+        />
+      </template>
+    </PageHeading>
+
+    <StatePanel v-if="initialLoading" kind="loading" title="正在读取 AI 状态与洞察历史" />
+    <StatePanel
+      v-else-if="initialError"
+      kind="error"
+      :error="initialError"
+      action-label="重新加载"
+      @retry="loadInitial"
+    />
+
+    <template v-else-if="status">
+      <section class="panel status-panel">
+        <div class="status-head">
+          <div class="ai-mark" aria-hidden="true">AI</div>
+          <div class="status-copy">
+            <p class="section-kicker">BACKEND AI STATUS</p>
+            <h2>{{ statusText }}</h2>
+            <p class="privacy-note">{{ status.privacy_notice }}</p>
+          </div>
+        </div>
+        <div class="status-grid">
+          <div>
+            <span>模型 ID</span>
+            <strong>{{ status.model_id ?? '未配置' }}</strong>
+          </div>
+          <div>
+            <span>能力</span>
+            <strong>{{ available ? '已启用并配置' : status.enabled ? '已启用但未配置' : '未启用' }}</strong>
+          </div>
+          <div>
+            <span>Prompt 版本</span>
+            <strong>{{ promptVersionList.join(' · ') || '—' }}</strong>
+          </div>
+        </div>
+        <p v-if="!available" class="notice notice-warning status-fallback">{{ status.fallback_message }}</p>
+        <p v-else class="status-help">
+          {{ status.fallback_message }} 页面加载不会自动调用模型；只有点击生成或发送按钮才可能发送结构化健康摘要。
+        </p>
+      </section>
+
+      <section class="panel generate-panel">
+        <div class="section-head">
+          <div>
+            <h2>生成洞察</h2>
+            <p>周报与指标解读会由后端注入必要结构化证据，只发送当前指标/窗口所需内容。</p>
+          </div>
+        </div>
+
+        <div class="generator-grid">
+          <div class="generator-card">
+            <p class="generator-kicker">WEEKLY</p>
+            <h3>7 天健康周报</h3>
+            <p>读取整体和五维评估；数据不足必须明确说明。每周需用户主动点击，不会自动生成。</p>
+            <button
+              type="button"
+              class="btn btn-primary"
+              :disabled="!available || generating"
+              @click="generateWeekly"
+            >
+              {{ generating && generatingKind === 'AI 周报' ? '正在生成周报…' : '生成周报' }}
+            </button>
+          </div>
+
+          <div class="generator-card">
+            <p class="generator-kicker">METRIC TREND</p>
+            <h3>指标趋势解读</h3>
+            <p>选择一个指标和窗口，读取当前/参考周期与基线偏离；不把相关性说成因果。</p>
+            <div class="generator-controls">
+              <label for="ai-metric">指标</label>
+              <select id="ai-metric" v-model="selectedMetric" class="select-control" :disabled="generating">
+                <option v-for="item in metrics" :key="item.key" :value="item.key">
+                  {{ item.label }} · {{ unitLabel(item.unit) }}
+                </option>
+              </select>
+              <WindowSwitch v-model="selectedWindow" label="指标解读窗口" :disabled="generating" />
+            </div>
+            <button
+              type="button"
+              class="btn btn-primary"
+              :disabled="!available || generating || !selectedMetric"
+              @click="generateMetric"
+            >
+              {{ generating && generatingKind === '指标趋势解读' ? '正在解读…' : '生成指标解读' }}
+            </button>
+          </div>
+        </div>
+
+        <p v-if="generating" class="generation-state" role="status">
+          正在请求后端 AI 服务，可能需要数十秒；期间不会显示或伪造回答。
+        </p>
+        <p v-if="generateMessage" class="notice generation-success" role="status">{{ generateMessage }}</p>
+        <div v-if="generateError" class="notice notice-danger generation-error" role="alert">
+          <div>
+            <strong>生成失败 · {{ generateError.code }}：{{ generateError.message }}</strong>
+            <p v-if="detailText(generateError, 'fallback')">{{ detailText(generateError, 'fallback') }}</p>
+            <p v-if="generateAuditId !== null">失败审计 #{{ generateAuditId }}；历史记录保留了错误信息。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel chat-panel">
+        <div class="section-head">
+          <div>
+            <h2>用自然语言问数据</h2>
+            <p>AI 只能通过后端只读工具获取个人数据；没有证据时会明确说数据不足。</p>
+          </div>
+        </div>
+        <form class="chat-form" @submit.prevent="submitQuestion">
+          <label class="sr-label" for="ai-question">健康数据问题</label>
+          <textarea
+            id="ai-question"
+            v-model="question"
+            class="question-input"
+            rows="3"
+            maxlength="1000"
+            placeholder="例如：我的 30 天静息心率与个人基线相比怎么样？"
+            :disabled="asking"
+          />
+          <div class="chat-actions">
+            <span class="char-count">{{ questionLength }} / 1000</span>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              :disabled="!available || asking || !question.trim()"
+            >
+              {{ asking ? '正在请求模型…' : '发送问题' }}
+            </button>
+          </div>
+        </form>
+        <p v-if="!available" class="notice notice-warning">AI 当前不可用，问答按钮已禁用；非 AI 的趋势评估仍可正常使用。</p>
+
+        <div v-if="chatError" class="notice notice-danger chat-error" role="alert">
+          <div>
+            <strong>问答失败 · {{ chatError.code }}：{{ chatError.message }}</strong>
+            <p v-if="detailText(chatError, 'fallback')">{{ detailText(chatError, 'fallback') }}</p>
+            <p v-if="chatAuditId !== null">失败审计 #{{ chatAuditId }}。</p>
+          </div>
+        </div>
+
+        <div v-if="chatResult" class="chat-result">
+          <div class="chat-result-head">
+            <div>
+              <p class="section-kicker">LATEST ANSWER</p>
+              <h3>最近回答</h3>
+            </div>
+            <span class="chat-result-meta">{{ chatResult.model_id ?? '—' }} · {{ chatResult.prompt_version }}</span>
+          </div>
+          <div class="answer-text">{{ chatResult.text }}</div>
+          <p class="chat-result-meta">请求 ID {{ chatResult.request_id ?? '—' }} · 详情与数据依据见下方洞察 #{{ chatResult.insight_id }}</p>
+        </div>
+      </section>
+
+      <div class="ai-workspace">
+        <aside class="panel history-panel">
+          <div class="section-head">
+            <div>
+              <h2>洞察历史</h2>
+              <p>共 {{ totalInsights }} 条；包含失败请求的审计记录，均来自后端。</p>
+            </div>
+            <button type="button" class="btn btn-small" @click="refreshInsights">刷新</button>
+          </div>
+
+          <StatePanel v-if="listError" kind="error" :error="listError" action-label="重试" @retry="refreshInsights" />
+          <StatePanel
+            v-else-if="!insights.length"
+            kind="empty"
+            title="还没有 AI 洞察"
+            message="点击上方生成按钮，结果会写入后端审计并出现在这里。"
+          />
+          <div v-else class="history-list">
+            <button
+              v-for="item in insights"
+              :key="item.id"
+              type="button"
+              class="history-item"
+              :class="{ active: item.id === selectedId }"
+              :aria-pressed="item.id === selectedId"
+              @click="selectInsight(item.id)"
+            >
+              <div class="history-top">
+                <span class="history-type">{{ insightTypeLabel(item.insight_type) }} · #{{ item.id }}</span>
+                <StatusPill
+                  :text="insightStatusLabel(item.status)"
+                  :tone="item.status === 'success' ? 'positive' : item.status === 'failed' ? 'danger' : 'neutral'"
+                />
+              </div>
+              <p class="history-excerpt">{{ item.text || item.error_message || '（无文本）' }}</p>
+              <div class="history-foot">
+                <span>{{ formatDateTime(item.generated_at) }}</span>
+                <span v-if="item.metric">{{ metricName(item.metric) }}</span>
+                <span v-if="item.status === 'failed'">保留失败审计</span>
+              </div>
+            </button>
+          </div>
+        </aside>
+
+        <section class="panel detail-panel">
+          <StatePanel v-if="detailLoading" kind="loading" title="正在读取洞察详情" />
+          <StatePanel
+            v-else-if="detailError"
+            kind="error"
+            :error="detailError"
+            :action-label="selectedId !== null ? '重试' : ''"
+            @retry="retrySelected"
+          />
+          <InsightDetail v-else-if="selectedInsight" :detail="selectedInsight" />
+          <StatePanel
+            v-else
+            kind="empty"
+            title="选择一条洞察"
+            message="从左侧历史中选择一条记录，查看回答、模型错误和数据依据。"
+          />
+        </section>
+      </div>
+    </template>
+  </div>
+</template>
+
+<style scoped>
+.status-panel {
+  display: grid;
+  gap: 14px;
+  border-color: #d2e1f6;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(95, 145, 238, 0.1), transparent 38%),
+    #ffffff;
+}
+
+.status-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.ai-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #1f5ac5, #4d93ef);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  box-shadow: 0 7px 15px rgba(42, 95, 196, 0.22);
+}
+
+.status-copy {
+  min-width: 0;
+}
+
+.status-copy h2 {
+  color: #172f52;
+  font-size: 22px;
+}
+
+.privacy-note {
+  margin-top: 7px;
+  color: #62758f;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 13px;
+  border-top: 1px solid #e6edf8;
+}
+
+.status-grid div {
+  min-width: 0;
+}
+
+.status-grid span {
+  display: block;
+  color: #8090a4;
+  font-size: 11px;
+}
+
+.status-grid strong {
+  display: block;
+  margin-top: 4px;
+  color: #35577e;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.status-help,
+.status-fallback {
+  font-size: 12px;
+}
+
+.generator-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.generator-card {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  min-width: 0;
+  padding: 15px;
+  border: 1px solid #dce7f5;
+  border-radius: 14px;
+  background: #f9fcff;
+}
+
+.generator-kicker {
+  color: #6482b1;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.generator-card h3 {
+  color: #263f61;
+  font-size: 17px;
+}
+
+.generator-card p {
+  color: #6e7e95;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.generator-card .btn {
+  justify-self: start;
+  margin-top: 2px;
+}
+
+.generator-controls {
+  display: grid;
+  gap: 6px;
+}
+
+.generator-controls label {
+  color: #5a6d88;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.select-control {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 9px;
+  border: 1px solid #c7d7eb;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #1d3659;
+  font-size: 12px;
+}
+
+.generation-state {
+  margin-top: 12px;
+  color: #577297;
+  font-size: 12px;
+}
+
+.generation-success {
+  margin-top: 12px;
+  border-color: #b9dec9;
+  background: #effaf4;
+  color: #196145;
+}
+
+.generation-error,
+.chat-error {
+  margin-top: 12px;
+}
+
+.generation-error p,
+.chat-error p {
+  margin-top: 4px;
+}
+
+.chat-form {
+  display: grid;
+  gap: 8px;
+}
+
+.sr-label {
+  color: #536883;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.question-input {
+  width: 100%;
+  min-height: 92px;
+  padding: 11px 12px;
+  resize: vertical;
+  border: 1px solid #c9d8ec;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #1c3558;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.question-input:focus,
+.select-control:focus,
+.metric-select:focus {
+  outline: 2px solid rgba(38, 99, 212, 0.25);
+  outline-offset: 1px;
+  border-color: #5686de;
+}
+
+.chat-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.char-count {
+  color: #8a98aa;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-result {
+  margin-top: 15px;
+  padding: 14px 15px;
+  border: 1px solid #cddff7;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #f8fbff, #f2f8ff);
+}
+
+.chat-result-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+
+.chat-result-head h3 {
+  color: #263f61;
+  font-size: 16px;
+}
+
+.chat-result-meta {
+  color: #7b8ca3;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.answer-text {
+  margin: 9px 0 7px;
+  color: #2e4a70;
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ai-workspace {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.78fr) minmax(0, 1.42fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.history-panel,
+.detail-panel {
+  min-width: 0;
+}
+
+.history-list {
+  display: grid;
+  gap: 8px;
+  max-height: 780px;
+  overflow: auto;
+  padding-right: 2px;
+}
+
+.history-item {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #dce6f2;
+  border-radius: 12px;
+  background: #fbfdff;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.history-item:hover {
+  border-color: #a7c2e8;
+  background: #f4f9ff;
+}
+
+.history-item.active {
+  border-color: #4a80df;
+  background: #ffffff;
+  box-shadow: 0 0 0 2px rgba(74, 128, 223, 0.12);
+}
+
+.history-top,
+.history-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+
+.history-type {
+  color: #365276;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.history-excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 7px 0;
+  color: #6e7e95;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.history-foot {
+  justify-content: flex-start;
+  color: #8b99ac;
+  font-size: 10px;
+}
+
+.detail-panel {
+  min-height: 280px;
+}
+
+@media (max-width: 980px) {
+  .ai-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .history-list {
+    max-height: 360px;
+  }
+}
+
+@media (max-width: 760px) {
+  .status-grid,
+  .generator-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .status-head {
+    gap: 10px;
+  }
+
+  .chat-result-head {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .status-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
