@@ -1,0 +1,157 @@
+{
+  "source": "data/phi.db daily_metrics",
+  "as_of": "2026-12-16",
+  "items": [
+    {
+      "metric": "workout_count",
+      "year": 2024,
+      "statistic": "sum",
+      "sum": 50.0,
+      "mean": 1.16,
+      "median": 1.0,
+      "valid_days": 43,
+      "range_start": "2024-10-13",
+      "range_end": "2024-12-24",
+      "is_complete_year": false
+    },
+    {
+      "metric": "workout_count",
+      "year": 2025,
+      "statistic": "sum",
+      "sum": 11.0,
+      "mean": 1.1,
+      "median": 1.0,
+      "valid_days": 10,
+      "range_start": "2025-03-08",
+      "range_end": "2025-11-27",
+      "is_complete_year": false
+    },
+    {
+      "metric": "workout_count",
+      "year": 2026,
+      "statistic": "sum",
+      "sum": 4.0,
+      "mean": 1.33,
+      "median": 1.0,
+      "valid_days": 3,
+      "range_start": "2026-03-17",
+      "range_end": "2026-04-15",
+      "is_complete_year": false
+    },
+    {
+      "metric": "vo2max",
+      "year": 2024,
+      "statistic": "mean",
+      "sum": 1668.37,
+      "mean": 49.07,
+      "median": 49.09,
+      "valid_days": 34,
+      "range_start": "2024-10-13",
+      "range_end": "2024-12-31",
+      "is_complete_year": false
+    },
+    {
+      "metric": "vo2max",
+      "year": 2025,
+      "statistic": "mean",
+      "sum": 936.59,
+      "mean": 44.6,
+      "median": 48.3,
+      "valid_days": 21,
+      "range_start": "2025-01-15",
+      "range_end": "2025-12-16",
+      "is_complete_year": false
+    },
+    {
+      "metric": "vo2max",
+      "year": 2026,
+      "statistic": "mean",
+      "sum": 842.91,
+      "mean": 40.14,
+      "median": 40.9,
+      "valid_days": 21,
+      "range_start": "2026-01-07",
+      "range_end": "2026-12-15",
+      "is_complete_year": false
+    },
+    {
+      "metric": "resting_heart_rate",
+      "year": 2024,
+      "statistic": "mean",
+      "sum": 8687.67,
+      "mean": 61.18,
+      "median": 61.0,
+      "valid_days": 142,
+      "range_start": "2024-08-06",
+      "range_end": "2024-12-31",
+      "is_complete_year": false
+    },
+    {
+      "metric": "resting_heart_rate",
+      "year": 2025,
+      "statistic": "mean",
+      "sum": 21117.0,
+      "mean": 63.99,
+      "median": 63.0,
+      "valid_days": 330,
+      "range_start": "2025-01-01",
+      "range_end": "2025-12-31",
+      "is_complete_year": true
+    },
+    {
+      "metric": "resting_heart_rate",
+      "year": 2026,
+      "statistic": "mean",
+      "sum": 21920.5,
+      "mean": 64.28,
+      "median": 64.0,
+      "valid_days": 341,
+      "range_start": "2026-01-01",
+      "range_end": "2026-12-16",
+      "is_complete_year": false
+    },
+    {
+      "metric": "hrv_sdnn",
+      "year": 2024,
+      "statistic": "mean",
+      "sum": 5692.58,
+      "mean": 45.54,
+      "median": 44.45,
+      "valid_days": 125,
+      "range_start": "2024-08-29",
+      "range_end": "2024-12-31",
+      "is_complete_year": false
+    },
+    {
+      "metric": "hrv_sdnn",
+      "year": 2025,
+      "statistic": "mean",
+      "sum": 15284.7,
+      "mean": 43.42,
+      "median": 42.32,
+      "valid_days": 352,
+      "range_start": "2025-01-01",
+      "range_end": "2025-12-31",
+      "is_complete_year": true
+    },
+    {
+      "metric": "hrv_sdnn",
+      "year": 2026,
+      "statistic": "mean",
+      "sum": 14744.64,
+      "mean": 42.49,
+      "median": 41.13,
+      "valid_days": 347,
+      "range_start": "2026-01-01",
+      "range_end": "2026-12-16",
+      "is_complete_year": false
+    }
+  ],
+  "notes": [
+    "年度按 daily_metrics.local_date 的日历年分组；没有补 0。",
+    "workout_count 年度统计=sum；其余三个=对日均值求年度 mean（另附 median）。",
+    "2024 的各指标记录起于 2024-08-06 至 2024-10-13（不是完整自然年）；2026 截至 2026-12-16（也是不完整年度）。",
+    "V2.1 对照：workout_count 50→11→4 与实算一致；VO2max 均值 49.07→44.60→40.14（V2.1 49.0→40.1 对应 2024→2026）；HRV 均值 45.54→43.42→42.49（V2.1 45.6→42.4 约同）；静息心率均值 61.18→63.99→64.28（V2.1 的 2024 约 60.1 与 DB 实算 61.18 不一致，采用 DB 实算并说明）。",
+    "2024/2026 为不完整年度，年度对比不能写成同口径的全年变化；设备变化/导入范围可能影响结果。"
+  ]
+}
