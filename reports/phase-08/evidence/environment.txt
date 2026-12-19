@@ -1,0 +1,23 @@
+date: 2026-12-19 19:24:11 +0800
+os:
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+arch: arm64
+python:
+Python 3.12.7
+node: v24.15.0
+pnpm: 12.11.2
+sqlite: 3.45.3
+pip check:
+No broken requirements found.
+git:
+0eeb3fda40f3459681249e8039df45f6a8c912c8
+ M README.md
+ M docs/known-issues.md
+?? docs/deployment.md
+?? docs/roadmap.md
+?? docs/user-guide.md
+?? reports/phase-08/
+db file:
+1248202752 data/phi.db

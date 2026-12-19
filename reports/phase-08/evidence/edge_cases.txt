@@ -1,0 +1,35 @@
+PASS health endpoint 200/ok :: {'status': 200, 'body': {'status': 'ok', 'service': 'Personal Health Intelligence', 'version': '0.1.0', 'environment': 'development', 'time': '2026-12-19T11:07:41.290446Z'}}
+PASS empty DB metrics catalog still returns 24 definitions :: {'status': 200, 'total': 24}
+PASS empty DB series gives honest 404 (no fake chart data) :: {'status': 404, 'error': {'code': 'not_found', 'message': 'No daily data for metric: heart_rate', 'details': None}}
+PASS empty DB overview gives honest 404 (no fake assessment) :: {'status': 404, 'error': {'code': 'not_found', 'message': 'No assessment snapshot; run the assessment rebuild', 'details': None}}
+PASS 0-byte file rejected 400 invalid_package :: {'status': 400, 'error': {'code': 'invalid_package', 'message': 'XML file does not contain a HealthData root', 'details': None}}
+PASS non-ZIP bytes rejected 400 invalid_package :: {'status': 400, 'error': {'code': 'invalid_package', 'message': 'XML file does not contain a HealthData root', 'details': None}}
+PASS ZIP path traversal rejected 400 and no file escaped :: {'status': 400, 'error': {'code': 'invalid_package', 'message': "Unsafe ZIP member path: '../phi-p8-slip-probe.txt'", 'details': None}}
+PASS ZIP without HealthData rejected 400 invalid_package :: {'status': 400, 'error': {'code': 'invalid_package', 'message': 'Apple Health main XML (HealthData) not found', 'details': None}}
+PASS malformed XML rejected 422 import_failed with audit batch id :: {'status': 422, 'error': {'code': 'import_failed', 'message': 'Import failed: XMLSyntaxError: Premature end of data in tag Record line 2, line 3, column 1 (broken.xml, line 3)', 'details': {'batch_id': 1}}}
+PASS failed import batch retained as audit row with error summary :: {'batch': ('failed', 0, 0, 'XMLSyntaxError: Premature end of data in tag Record line 2, line 3, column 1 (broken.xml, line 3)')}
+PASS failed import cleaned all partial child rows :: {'health_samples': 0, 'workouts': 0, 'activity_summaries': 0, 'source_assets': 0}
+PASS rejected packages created no import batches except the audited failed XML :: {'import_batches': 1}
+PASS empty HealthData XML completes honestly with 0 records :: {'status': 201, 'batch': {'id': 2, 'status': 'completed', 'records_seen': 0, 'records_inserted': 0, 'records_failed': 0, 'records_skipped_nested': 0}}
+PASS empty import leaves no fabricated series :: {'status': 404}
+PASS valid ZIP upload 201 completed (3 samples, 1 XML asset) :: {'status': 201, 'batch': {'id': 3, 'status': 'completed', 'records_seen': 3, 'records_inserted': 3, 'records_skipped_duplicate': 0, 'workouts_inserted': 0, 'activity_summaries_inserted': 0}}
+PASS duplicate valid ZIP: 0 inserted, all duplicate, no pollution :: {'status': 201, 'batch': {'id': 4, 'status': 'completed', 'records_inserted': 0, 'records_skipped_duplicate': 3}, 'samples': 3}
+PASS analytics rebuild succeeds on tiny imported data (daily + baseline + assessment) :: {'returncode': 0, 'daily_total_rows': 3, 'assessment_total_rows': 120, 'stderr_tail': ''}
+PASS after tiny valid import + rebuild, series has real API point(s) :: {'status': 200, 'points': [{'local_date': '2026-12-01', 'value': 61.0, 'value_mean': 61.0, 'value_median': 61.0, 'value_min': 60.0, 'value_max': 62.0, 'value_sum': None, 'sample_count': 2, 'unit': 'count/min', 'algorithm_version': 'daily-v1', 'computed_at': '2026-12-19T11:07:41.710311'}]}
+PASS tiny data overview is honest insufficient_data, no fake stable claim :: {'status': 200, 'overall_trend_label': 'insufficient_data'}
+PASS AI status shows disabled and exposes no key field :: {'enabled': False, 'configured': False}
+PASS AI disabled chat returns 503 ai_disabled with fallback :: {'status': 503, 'error': {'code': 'ai_disabled', 'message': 'AI 功能未启用；非 AI 的每日指标、基线和趋势评估仍可正常查看。', 'details': {'fallback': 'AI 服务暂不可用；每日指标、个人基线与趋势评估仍可正常查看。', 'audit_insight_id': None, 'retry_after_seconds': None}}}
+PASS AI disabled generate returns 503 ai_disabled :: {'status': 503, 'error': {'code': 'ai_disabled', 'message': 'AI 功能未启用；非 AI 的每日指标、基线和趋势评估仍可正常查看。', 'details': {'fallback': 'AI 服务暂不可用；每日指标、个人基线与趋势评估仍可正常查看。', 'audit_insight_id': None, 'retry_after_seconds': None}}}
+PASS AI disabled calls create no health_insights rows :: {'before': 0, 'after': 0}
+PASS non-AI API still works while AI disabled :: {'status': 200}
+PASS unknown metric -> 404 not_found error object :: {'status': 404, 'error': {'code': 'not_found', 'message': 'Unknown metric: no_such_metric', 'details': None}}
+PASS trend window=all -> 400 (only 7/30/90/365 allowed) :: {'status': 400, 'error': {'code': 'http_error', 'message': 'Trend requires a 7/30/90/365-day window', 'details': None}}
+PASS overview invalid window -> 422 validation_error :: {'status': 422, 'error': {'code': 'validation_error', 'message': 'Request validation failed', 'details': [{'loc': ['query', 'window'], 'msg': "Input should be '7', '30', '90' or '365'", 'type': 'literal_error'}]}}
+PASS empty chat question -> 422 validation_error :: {'status': 422, 'error': {'code': 'validation_error', 'message': 'Request validation failed', 'details': [{'loc': ['body', 'question'], 'msg': 'String should have at least 1 character', 'type': 'string_too_short'}]}}
+PASS extra request field rejected 422 :: {'status': 422}
+PASS missing import batch -> 404 not_found :: {'status': 404, 'error': {'code': 'not_found', 'message': 'Import batch not found', 'details': None}}
+PASS imports limit over cap -> 422 :: {'status': 422}
+PASS unknown route -> 404 error object :: {'status': 404, 'error': {'code': 'not_found', 'message': 'Not Found', 'details': None}}
+PASS imports listing includes completed and failed audited batches :: {'total': 4, 'statuses': ['failed', 'completed', 'completed', 'completed']}
+{"ok": true, "passed": 33, "failed": 0}
+EXIT=0

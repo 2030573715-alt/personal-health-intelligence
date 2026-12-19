@@ -1,0 +1,15 @@
+--- connections to production DB (should be none) ---
+BACKUP_EXIT=0
+../data/backups/phi-phase8-pre-restore-20261219-191827.db
+real 10.70
+user 4.56
+sys 5.87
+-rw-r--r--@ 1 a1-6  staff   1.2G Dec 19 19:18 ../data/backups/phi-phase8-pre-restore-20261219-191827.db
+ok
+RESTORE_EXIT=0
+../data/phi.db
+real 23.81
+user 9.36
+sys 12.12
+ok
+0

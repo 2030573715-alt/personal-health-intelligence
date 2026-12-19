@@ -1,0 +1,22 @@
+{
+  "key_present_in_env": true,
+  "key_length": 49,
+  "findings": [],
+  "working_tree_files_scanned": 452,
+  "extra_artifact_files_scanned": 361,
+  "logs_scanned": 88,
+  "git_history_contains_key": false,
+  "db_tables_scanned": 2,
+  "db_findings": null,
+  "api_paths_checked": [
+    "/api/v1/ai/status",
+    "/api/v1/insights?limit=100",
+    "/api/v1/insights/11",
+    "/api/v1/insights/6",
+    "/api/v1/insights/5"
+  ],
+  "env_tracked": false,
+  "env_ignored": true,
+  "tracked_sensitive_files": [],
+  "ok": true
+}

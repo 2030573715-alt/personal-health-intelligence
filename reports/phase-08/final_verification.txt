@@ -1,0 +1,43 @@
+PHI Phase 8 — FINAL VERIFICATION
+date: 2026-12-19 (Asia/Shanghai)
+phase: 8 (full-chain testing and delivery)
+
+[fresh regression / final rerun]
+backend pytest: 131 passed, 1 warning in 5.14s (exit 0)  -> evidence/final_pytest.txt
+frontend test: 8 files / 29 tests passed (exit 0)        -> evidence/final_frontend_test.txt
+frontend type-check: vue-tsc --noEmit passed (exit 0)    -> evidence/final_frontend_typecheck.txt
+frontend build: passed, 451ms, only ECharts chunk warning (exit 0) -> evidence/final_frontend_build.txt
+alembic current/check: e44b06870772 (head) / No new upgrade operations detected. (exit 0) -> evidence/final_alembic.txt
+compileall: exit 0 (no output) -> evidence/final_compileall.txt
+pip check: No broken requirements found. (exit 0) -> evidence/final_pipcheck.txt
+markdown links: 274 checked, 0 missing -> evidence/final_links.txt
+git diff --cached --check: exit 0 (after staging; evidence/final_diff_check.txt)
+
+[Phase 8 script results]
+api_e2e_checks: ok=True passed=50 failed=0 -> evidence/api_e2e.txt/json
+edge_api_checks: ok=True passed=33 failed=0 -> evidence/edge_cases.txt/json
+independent_verification: ok=True checks=2926 mismatches=0 -> evidence/independent_verification.txt/json
+  dates=7 daily_rows=125 dimensions=5
+  baselines=96 metric_trends=96 dimension_trends=20 overall=4
+browser_smoke: 31 PASS, 0 FAIL, EXCEPTIONS [], CONSOLE_ERRORS [] -> evidence/browser_smoke.txt
+sensitive_scan: ok=True findings=0 tracked_files_scanned=452 artifact_files_scanned=361 logs_scanned=88
+
+[key measured numbers]
+clean ZIP import: records_seen=1950277 records_inserted=1950277 failed=0 time=460.03s
+duplicate full ZIP import: records_seen=1950277 records_inserted=0 skipped_duplicate=1950277 time=351.52s
+analytics rebuild: daily=14896 baselines=96 (80 sufficient / 16 insufficient) assessments=120 time=7.15s
+backup clean: 11.11s; restore clean: 25.75s; backup prod: 10.70s; restore prod: 23.81s
+AI live clean: health_qa 200 success id=1 (validation passed, E1-E6); weekly_summary 503 ai_model_busy id=2; metric_trend 503 ai_model_busy id=3
+AI evidence: prod 3 success 0 problems; clean 1 success 0 problems
+
+[database state at final verification]
+data/phi.db: health_samples=1950277, workouts=65, activity_summaries=857, source_assets=55, import_batches=2, daily_metrics=14896, health_baselines=96, health_assessments=120, health_insights=11
+  integrity_check=ok; health_insights_status={'failed': 8, 'success': 3}; metric_labels={'declining': 4, 'fluctuating': 16, 'improving': 8, 'insufficient_data': 29, 'stable': 39}
+/tmp/phi-phase8/db/clean.db: health_samples=1950277, workouts=65, activity_summaries=857, source_assets=55, import_batches=2, daily_metrics=14896, health_baselines=96, health_assessments=120, health_insights=3
+  integrity_check=ok; health_insights_status={'failed': 2, 'success': 1}; metric_labels={'declining': 4, 'fluctuating': 16, 'improving': 8, 'insufficient_data': 29, 'stable': 39}
+
+[git hygiene]
+.env ignored and not tracked; no *.db/*.sqlite/*.gpx/raw export/backup/dist/node_modules/.venv tracked; see evidence/sensitive_scan.json
+staged forbidden files: none (checked .env/.db/.sqlite/.gpx/export/backup/dist/node_modules/.venv)
+
+G8 self-review: PASS (see reports/phase-08/self_review.md); awaiting user review. No V2.1/V2.5 work started.

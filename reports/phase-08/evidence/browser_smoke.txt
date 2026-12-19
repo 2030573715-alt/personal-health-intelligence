@@ -1,0 +1,74 @@
+desktop/dashboard-30 {"url":"http://127.0.0.1:5173/#/dashboard?window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1418,"loading":false,"errorText":false,"hasCanvas":false,"hasGap":false,"hasInsufficient":true}
+PASS desktop dashboard loaded with coverage :: {"url":"http://127.0.0.1:5173/#/dashboard?window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1418,"loading":false,"errorText":false,"hasCanvas":false,"hasGap":false,"hasInsufficient":true}
+PASS dashboard coverage numbers equal API overview 30d :: {"quality30":"指标覆盖\n75%\n指标总数\n24\n数据充分\n18\n数据不足\n6\n值得关注\n4\n\n覆盖为当前窗口数据充分的指标占比；数据不足指标不生成趋势结论。","api":{"total_metrics":24,"sufficient_metrics":18,"insufficient_metrics":6,"attention_metrics":4,"dimension_status_counts":{"attention":3,"insufficient_data":1,"stable":1}}}
+PASS dashboard shows real overall status and period
+SHOT dashboard-desktop
+dashboard-window-switch {"url":"http://127.0.0.1:5173/#/dashboard?window=7","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1429,"loading":false,"errorText":false,"hasCanvas":false,"hasGap":false,"hasInsufficient":true}
+PASS dashboard window switch updates URL to window=7
+PASS dashboard window switch reloads real 7-day data
+desktop/trends-heart-30 {"url":"http://127.0.0.1:5173/#/trends?metric=heart_rate&window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1097,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true}
+PASS heart_rate 30d trend has real ECharts canvas :: {"url":"http://127.0.0.1:5173/#/trends?metric=heart_rate&window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1097,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true}
+PASS trend page shows API coverage/valid days :: {"valid_days":30}
+SHOT trends-heart-30-desktop
+trends-vo2max-30 {"url":"http://127.0.0.1:5173/#/trends?metric=vo2max&window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1097,"loading":false,"errorText":false,"hasCanvas":false,"hasGap":true,"hasInsufficient":true,"api_sufficient":false,"api_valid_days":5}
+PASS vo2max 30d insufficient hides chart and shows gap :: {"api_sufficient":false,"api_valid_days":5}
+SHOT trends-vo2max-30-insufficient-desktop
+assessment-heart-30 {"url":"http://127.0.0.1:5173/#/assessment/heart?window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":975,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":false,"members":3}
+PASS heart dimension has 3 member cards and real chart :: {"api_members":3}
+SHOT assessment-heart-30-desktop
+PASS heart dimension window switch updates URL + period :: {"url":"http://127.0.0.1:5173/#/assessment/heart?window=7&metric=hrv_sdnn","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":971,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":false}
+assessment-sleep-30-partial {"url":"http://127.0.0.1:5173/#/assessment/sleep?window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1153,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true}
+PASS sleep partial warning present and sufficient member chart works :: {"url":"http://127.0.0.1:5173/#/assessment/sleep?window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1153,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true}
+SHOT assessment-sleep-30-partial-desktop
+desktop/assessment-fitness-30 {"url":"http://127.0.0.1:5173/#/assessment/fitness?window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1092,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true,"members":5,"api_members":5}
+PASS fitness dimension loads 5 real member cards without errors/overflow :: {"url":"http://127.0.0.1:5173/#/assessment/fitness?window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1092,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true}
+SHOT assessment-fitness-30-desktop
+desktop/assessment-activity-30 {"url":"http://127.0.0.1:5173/#/assessment/activity?window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":924,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":false,"members":4,"api_members":4}
+PASS activity dimension loads 4 real member cards without errors/overflow :: {"url":"http://127.0.0.1:5173/#/assessment/activity?window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":924,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":false}
+desktop/assessment-vitality-30 {"url":"http://127.0.0.1:5173/#/assessment/vitality?window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1168,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true,"members":6,"api_members":6}
+PASS vitality dimension loads 6 real member cards without errors/overflow :: {"url":"http://127.0.0.1:5173/#/assessment/vitality?window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1168,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true}
+profile {"url":"http://127.0.0.1:5173/#/profile","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":3083,"loading":false,"errorText":false,"hasCanvas":false,"hasGap":false,"hasInsufficient":false,"metricRows":24,"importRows":2}
+PASS profile shows 24 metrics, 2 import batches (original + duplicate), imports marker and backend health :: {"metricRows":24,"importRows":2}
+SHOT profile-desktop
+ai {"url":"http://127.0.0.1:5173/#/ai","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":3457,"loading":false,"errorText":false,"hasCanvas":false,"hasGap":false,"hasInsufficient":true,"historyCount":3}
+PASS AI page shows 3 real history rows and no auto model call :: {"historyCount":3,"before":3}
+ai-health-qa-success {"hasAnswer":true,"evidencePills":6,"hasValidation":true,"hasBasis":true,"textExcerpt":"摘要\n过去30天心率和睡眠均保持稳定，心率略高，睡眠略长。 [E1][E2][E5][E6]\n\n观察到的数据\n- 当前30天心率中位数为75.37次/分，较参考"}
+PASS AI health_qa success detail shows answer, 6 evidence ids and validation passed :: {"hasAnswer":true,"evidencePills":6,"hasValidation":true,"hasBasis":true,"textExcerpt":"摘要\n过去30天心率和睡眠均保持稳定，心率略高，睡眠略长。 [E1][E2][E5][E6]\n\n观察到的数据\n- 当前30天心率中位数为75.37次/分，较参考"}
+SHOT ai-health-qa-success-desktop
+ai-failed-history {"hasErrorCode":true,"hasAnswer":false,"hasAuditId":true}
+PASS AI failed history shows model error code and no fabricated answer :: {}
+SHOT ai-failed-history-desktop
+PASS AI page load caused no extra model call (insights total unchanged after UI) :: {}
+PASS unknown route renders 404 page :: {"url":"http://127.0.0.1:5173/#/does-not-exist","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":335,"loading":false,"errorText":false,"hasCanvas":false,"hasGap":false,"hasInsufficient":false}
+SHOT not-found-desktop
+mobile/dashboard {"url":"http://127.0.0.1:5173/#/dashboard?window=30","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":1414,"loading":false,"errorText":false,"hasCanvas":false,"hasGap":false,"hasInsufficient":true}
+PASS mobile dashboard: no horizontal overflow and loaded :: {"scrollWidth":390,"innerWidth":390}
+mobile/trends {"url":"http://127.0.0.1:5173/#/trends?metric=heart_rate&window=30","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":1093,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true}
+PASS mobile trends: no horizontal overflow and loaded :: {"scrollWidth":390,"innerWidth":390}
+mobile/heart {"url":"http://127.0.0.1:5173/#/assessment/heart?window=30","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":971,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":false}
+PASS mobile heart: no horizontal overflow and loaded :: {"scrollWidth":390,"innerWidth":390}
+mobile/sleep {"url":"http://127.0.0.1:5173/#/assessment/sleep?window=30","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":1149,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true}
+PASS mobile sleep: no horizontal overflow and loaded :: {"scrollWidth":390,"innerWidth":390}
+mobile/fitness {"url":"http://127.0.0.1:5173/#/assessment/fitness?window=30","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":1088,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true}
+PASS mobile fitness: no horizontal overflow and loaded :: {"scrollWidth":390,"innerWidth":390}
+mobile/activity {"url":"http://127.0.0.1:5173/#/assessment/activity?window=30","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":920,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":false}
+PASS mobile activity: no horizontal overflow and loaded :: {"scrollWidth":390,"innerWidth":390}
+mobile/vitality {"url":"http://127.0.0.1:5173/#/assessment/vitality?window=30","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":1164,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true}
+PASS mobile vitality: no horizontal overflow and loaded :: {"scrollWidth":390,"innerWidth":390}
+mobile/ai {"url":"http://127.0.0.1:5173/#/ai","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":3453,"loading":false,"errorText":false,"hasCanvas":false,"hasGap":false,"hasInsufficient":true}
+PASS mobile ai: no horizontal overflow and loaded :: {"scrollWidth":390,"innerWidth":390}
+mobile/profile {"url":"http://127.0.0.1:5173/#/profile","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":3079,"loading":false,"errorText":false,"hasCanvas":false,"hasGap":false,"hasInsufficient":false}
+PASS mobile profile: no horizontal overflow and loaded :: {"scrollWidth":390,"innerWidth":390}
+SHOT dashboard-mobile
+mobile-drawer-open {"open":true,"backdrop":true,"overflow":"hidden"}
+PASS mobile drawer opens with backdrop and locked body scroll :: {}
+SHOT dashboard-mobile-drawer
+mobile-nav-to-sleep {"url":"http://127.0.0.1:5173/#/assessment/sleep","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":1149,"loading":false,"errorText":false,"hasCanvas":true,"hasGap":false,"hasInsufficient":true,"sidebarOpen":false,"hasSleep":true}
+PASS mobile drawer navigation closes drawer and loads sleep :: {}
+SHOT assessment-sleep-mobile
+SHOT ai-mobile
+EXCEPTIONS []
+CONSOLE_ERRORS []
+FAILURES []
+FINAL {"exceptions":0,"consoleMessages":0,"failures":0}
+EXIT=0

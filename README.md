@@ -1,11 +1,11 @@
 # Personal Health Intelligence (PHI)
 
-个人健康智能分析系统 V2.0，按 V2.0《个人健康系统初步构建》分阶段构建。当前完成到 **Phase 7：Web 前端**。
+个人健康智能分析系统 V2.0，按 V2.0《个人健康系统初步构建》分阶段构建。当前完成到 **Phase 8：全链路测试与交付**。
 
 - 项目根：`personal-health-intelligence/`
-- 当前阶段：Phase 7（已完成，待审核；Web 前端）
+- 当前阶段：Phase 8（已完成，G8 自审核通过，待审核；V2.0 MVP）
 - 首期数据源：Apple Health 导出包；原始数据**不复制进仓库**
-- AI：默认关闭；本地 `.env` 已配置后端 Key 与 `glm-4.7-flash`，真实 `metric_trend` live smoke 已成功；Key 不入库、不写前端/日志
+- AI：默认关闭；本地 `.env` 已配置后端 Key 与 `glm-4.7-flash`；真实 `metric_trend`、`weekly_summary`、`health_qa` 均有成功审计；Key 不入库、不写前端/日志
 
 ## 当前已完成
 
@@ -29,15 +29,16 @@
 - Phase 5 API：`/api/v1/metrics/{metric}/trend`、`/api/v1/assessments/overview`、`/api/v1/assessments/{dimension}`
 - Phase 5 测试：后端共 **79 条**（新增 15 条；含 Phase 1–4 回归）
 - Phase 6 AI：智谱 OpenAI 兼容 Chat Completions 接入、超时/重试/限流/额度降级、六个只读健康工具、周报/趋势解释/问答、结构化 JSON 校验、数值 grounding、数据不足强制说明、医疗/因果禁词、PII scrub、request/usage/tool 审计
-- Phase 6 当前：本地 `.env` 已启用 AI（后端 `glm-4.7-flash`）；真实 `metric_trend` 请求 201 成功（`health_insights` id 5/6）；weekly_summary/health_qa live 在测试时段受 provider 1305 访问量限制；`health_insights` 当前 10 行（2 success + 8 failed 审计）
+- Phase 6 当前：本地 `.env` 已启用 AI（后端 `glm-4.7-flash`）；真实 `metric_trend` 请求 201 成功（`health_insights` id 5/6）；Phase 8 临时库真实 `health_qa` 成功（id 1）；正式库已有 weekly_summary 成功 id 11。正式库 `health_insights` 当前 11 行（3 success + 8 failed 审计）
 - Phase 6 测试：后端共 **131 条**（新增 52 条：Phase 6 原 49 + live 修复 3；含 Phase 1–5 回归）；mock transport/fake provider 覆盖全部流程；真实智谱 metric_trend live smoke 通过
 - Phase 7 Web：hash 路由 + 响应式侧栏；Dashboard、五个专项评估、长期趋势（ECharts）、AI 洞察与对话、健康档案与 Apple Health 导入（真实 API / FormData）；data/window switches、404、loading/empty/error/no-permission
 - Phase 7 真实验收：headless Chrome 在 1440px/390px 跑通所有主要路由（无横向溢出、无 console error/exception）；真实 window/metric 切换、数据不足隐藏趋势图、AI 失败审计详情和状态 smoke 均验证
-- Phase 7 测试：前端 **29 条通过**（新增 24 条）；`pnpm type-check` + `pnpm build` 通过；后端 131 条回归通过；真实调用页面加载不触发模型（`health_insights` 仍 10 行）
-- 待解决问题：`docs/known-issues.md`（Phase 6 遗留 5 项，用户确认不阻塞 P7；P7 未重测 weekly/health_qa live）
+- Phase 7 测试：前端 **29 条通过**（新增 24 条）；`pnpm type-check` + `pnpm build` 通过；后端 131 条回归通过；真实调用页面加载不触发模型
+- Phase 8 全链路：全新临时库从原始导出 ZIP 完整导入（1,950,277 样本、42 类、9 来源、65 运动、857 ActivitySummary、55 资产）、独立 XML 抽样重算 7 日期 × 当日全部指标（125 行）+ 96 基线 + 120 评估全部一致（2,926 检查、0 mismatch）、重复导入幂等、坏/空文件与 AI 降级、备份恢复、重启完整性、1440/390 浏览器 smoke、敏感数据扫描均通过
+- 待解决问题：`docs/known-issues.md`（P6-KI-01 已关闭、P6-KI-04 计数核对；P6-KI-02/03/05 与 P8-KI-01..06 保留，不阻塞 G8；详见文档）
 - 当前本地 `data/phi.db` 约 1.2 GB（含真实导入数据；Git 忽略，仅本地）
 
-> Phase 7 已完成 Web 前端并停在 G7 自检；未进入 Phase 8。AI 遗留问题保留到后续测试窗口；未生成 0–100 健康分、未做医学诊断。
+> Phase 8 已完成全链路测试与交付，G8 自审核通过，等待用户审核；V2.0 MVP 全部交付项已实现，未生成 0–100 健康分、未做医学诊断。
 
 ## 目录
 
@@ -52,7 +53,7 @@ backend/
     models/          # SQLAlchemy 模型
     repositories/    # Repository/DAO
     schemas/         # Pydantic schema
-  tests/             # Phase 1/2/3/4/5/6 测试（Phase 7 只改前端）
+  tests/             # Phase 1–6 后端回归测试（Phase 7 只改前端；Phase 8 另见 reports/phase-08/scripts）
 frontend/
   src/
     api/             # typed API client 与真实接口
@@ -72,6 +73,7 @@ reports/phase-04/    # Phase 4 自审核、质量报告与证据
 reports/phase-05/    # Phase 5 自审核、质量报告与证据
 reports/phase-06/    # Phase 6 自审核、AI 验证与降级证据
 reports/phase-07/    # Phase 7 自审核、浏览器 smoke、截图
+reports/phase-08/    # Phase 8 全链路、独立验证、边界、备份恢复、截图与脚本
 ```
 
 ## 环境要求
@@ -215,6 +217,18 @@ cd backend
 - 文档：[Phase 7 Web 架构](docs/architecture/phase-7-web.md)、[Phase 7 前端决策](docs/decisions/0007-phase-7-ui.md)、[Phase 7 质量报告](reports/phase-07/quality_report.md)、[Phase 7 自审核](reports/phase-07/self_review.md)。
 - 读取前端页面：`http://127.0.0.1:5173/`（开发态 `pnpm dev`；Vite 将 `/api` 代理到 `127.0.0.1:8000`）。生产构建在 `frontend/dist/`，由 `pnpm build` 生成。
 
+## 全链路测试与交付（Phase 8）
+
+- 原始包完整导入：只读原始 `~/Downloads/apple_health_export` 打成的 38 MB ZIP（`导出.xml` 879,201,496 bytes、CDA/ECG/GPX 共 55 文件）在全新迁移的临时库完整导入，**1,950,277** 条 `health_samples`、42 类、9 个来源、65 workouts、857 activity_summaries、55 source_assets；`records_seen=1,950,277, records_inserted=1,950,277, records_failed=0`；导入 460.03s；随后 rebuild 7.15s → 14,896 daily / 96 baseline / 120 assessment（与正式库业务 digest 完全一致）。
+- 独立验证：[scripts/independent_verification.py](reports/phase-08/scripts/independent_verification.py) **不 import 应用分析代码**，流式读取原始 `导出.xml`，独立重算 7 个日期（2024-10-20、2025-11-15、2026-03-15、2026-04-12、2026-04-15、2026-12-10、2026-12-16）× 当日全部指标共 125 行（覆盖 heart/sleep/fitness/activity/vitality 五维），并独立重算 96 基线、96 metric 评估、20 维度 + 4 overall；**2,926 项检查、0 mismatch**。
+- 重复导入同一 ZIP：`records_inserted=0`、`records_skipped_duplicate=1,950,277`、workouts/summaries/assets 0 新增；仅新增第二条 completed 导入批次审计；业务行数、daily/baseline/assessment digest 与标签分布不变（随后 rebuild 仍一致）；耗时 351.5s。
+- 错误/空数据/降级：空文件、伪装 ZIP、路径穿越 ZIP、无 HealthData ZIP、损坏 XML、空 HealthData 均有结构化错误或诚实 0 条完成；失败批次清理无残留；AI 关闭返回 503 `ai_disabled` + fallback；API 404/400/422 错误格式、网页小包上传与重复上传均验证（33 项边界检查通过）。
+- AI：临时库真实 `health_qa` HTTP 200 成功（审计 id 1、validation 三项通过、6 个工具调用 E1–E6）；紧随其后的 weekly_summary/metric_trend 各 1 次返回 503 `ai_model_busy`（审计 id 2/3，无伪造答案）；正式库已有真实 weekly_summary id 11 与 metric_trend id 5/6 成功。证据链脚本核对成功洞察的 evidence id、validation、usage、data_gaps 与原始 XML 最小化；正式库 11 条 = 3 success + 8 failed，临时库 3 条 = 1 success + 2 failed。
+- 备份恢复：clean 库在线 backup（11.1s）→ 人为删除 297 daily / 4 baseline / 3 insights → restore（25.8s）→ 计数与 digest 全恢复、`integrity_check=ok`、外键 0 违例；重启后端后 API 数据正常。正式库在线备份到（Git 忽略）`data/backups/phi-phase8-pre-restore-20261219-191827.db` 后实际 restore（23.8s），前后 counts/digests 完全一致。
+- 浏览器（1440 + 390）：31 项检查通过——Dashboard 数字等于 API、window/metric 切换、五维页面、数据不足隐藏图、AI 成功/失败证据详情、24 指标档案 + 2 导入批次、移动抽屉；无 console error / exception / 横向溢出。生产构建 `pnpm build` + `pnpm preview` 的 Dashboard 也加载真实 API 数据（VITE_API_BASE_URL）。
+- 敏感数据扫描：真实 API Key 未出现在 452 个 tracked 文件、361 个 docs/reports/dist 文件、88 个 Phase 8 日志、git history、DB 文本字段或 API 响应；`.env` 已忽略且未跟踪；无 DB/原始数据/备份/构建产物被跟踪。
+- 文档：[部署指南](docs/deployment.md)、[用户操作指南](docs/user-guide.md)、[V2.1/V2.5 路线](docs/roadmap.md)、[Phase 8 质量报告](reports/phase-08/quality_report.md)、[Phase 8 自审核](reports/phase-08/self_review.md)、[独立验证报告](reports/phase-08/independent_verification.md)、[备份恢复报告](reports/phase-08/backup_restore_report.md)。
+
 ## 前端启动
 
 ```bash
@@ -228,18 +242,18 @@ pnpm dev
 ## 测试与构建
 
 ```bash
-# 后端（Phase 1–6；Phase 7 只改前端）
+# 后端（Phase 1–8；Phase 8 未改后端业务代码）
 cd backend
 .venv/bin/pytest
 
-# 前端（Phase 7）
+# 前端（Phase 7 实现；Phase 8 回归）
 cd frontend
 pnpm test
 pnpm type-check
 pnpm build
 ```
 
-说明：`backend/requirements.txt` 为运行时依赖，`requirements-dev.txt` 额外包含测试依赖，`requirements.lock.txt` 为当前环境的完整 `pip freeze`。Phase 3 新增 `lxml==6.2.1`（流式 XML 解析），其余依赖未变；Phase 4 和 Phase 5 没有新增依赖；Phase 6 将 `httpx==0.29.0` 从测试依赖提升为运行时依赖（已安装，lock 已有），并新增 AI 配置项（不包含 Key）。Phase 7 无新增依赖：复用已有 Vue/TypeScript/Vite/ECharts/Element Plus；视图懒加载；移除了不必要的 Element Plus 全局插件注册，保留 HealthStatus 的按需导入。
+说明：`backend/requirements.txt` 为运行时依赖，`requirements-dev.txt` 额外包含测试依赖，`requirements.lock.txt` 为当前环境的完整 `pip freeze`。Phase 3 新增 `lxml==6.2.1`（流式 XML 解析），其余依赖未变；Phase 4 和 Phase 5 没有新增依赖；Phase 6 将 `httpx==0.29.0` 从测试依赖提升为运行时依赖（已安装，lock 已有），并新增 AI 配置项（不包含 Key）。Phase 7 无新增依赖：复用已有 Vue/TypeScript/Vite/ECharts/Element Plus；视图懒加载；移除了不必要的 Element Plus 全局插件注册，保留 HealthStatus 的按需导入。Phase 8 无运行时代码改动、无新增依赖、无 schema 迁移；新增 `reports/phase-08/scripts/` 验证脚本与交付文档。
 
 ## 项目约束
 
@@ -248,7 +262,7 @@ pnpm build
 - 健康指标由后端确定性计算；AI 不计算指标，也不作诊断。
 - 默认只监听 `127.0.0.1`；在鉴权设计完成前不暴露公网。
 - Apple Watch Series 5 / Series 11 统一分析、保留 source/device 追溯；导入已完成，合并/汇总规则在 Phase 4 实现，趋势规则在 Phase 5 实现。
-- 当前阶段不实现 HealthKit/iOS App；Phase 7 前端不做用户登录/权限系统，但已处理 API 401/403 的 UI 状态。
+- 当前阶段不实现 HealthKit/iOS App；V2.0 前端不做用户登录/权限系统（仅本机 loopback），但已处理 API 401/403 的 UI 状态。
 
 ## 相关文档
 
@@ -263,9 +277,13 @@ pnpm build
 - [Phase 6 自审核](reports/phase-06/self_review.md)
 - [Phase 6 真实 live 验证 addendum](reports/phase-06/live_validation_addendum.md)
 - [Phase 7 自审核](reports/phase-07/self_review.md)
+- [Phase 8 自审核](reports/phase-08/self_review.md)
+- [部署指南](docs/deployment.md)
+- [用户操作指南](docs/user-guide.md)
+- [V2.1/V2.5 后续路线](docs/roadmap.md)
 - [Phase 7 Web 架构](docs/architecture/phase-7-web.md)
 - [Phase 7 前端决策](docs/decisions/0007-phase-7-ui.md)
-- [Phase 6 待解决问题（不阻塞 P7）](docs/known-issues.md)
+- [已知问题与 Phase 8 核对](docs/known-issues.md)
 - [Phase 3 实际导入报告](reports/phase-03/import_report.md)
 - [Apple Health 导入说明](docs/import/apple-health.md)
 - [Phase 1 架构说明](docs/architecture/phase-1-skeleton.md)

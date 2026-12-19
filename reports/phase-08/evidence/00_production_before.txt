@@ -1,0 +1,20 @@
+2026-12-19T18:54:56+0800
+-- table counts --
+health_samples|1950277
+workouts|65
+activity_summaries|857
+source_assets|55
+import_batches|2
+daily_metrics|14896
+health_baselines|96
+health_assessments|120
+health_insights|11
+sync_state|0
+-- distinct sample types/sources --
+42
+9
+-- insight status --
+failed|8
+success|3
+-- db size --
+1248202752

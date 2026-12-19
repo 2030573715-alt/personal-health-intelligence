@@ -1,0 +1,279 @@
+{
+  "base": "http://127.0.0.1:8000",
+  "attempts": [
+    {
+      "name": "health_qa",
+      "path": "/api/v1/ai/chat",
+      "payload": {
+        "question": "过去 30 天我的心率和睡眠有什么变化？哪些指标数据不足？"
+      },
+      "http_status": 200,
+      "elapsed_seconds": 11.79,
+      "response_keys": [
+        "insight_id",
+        "model_id",
+        "prompt_version",
+        "request_id",
+        "structured_answer",
+        "text",
+        "usage"
+      ],
+      "ok": true,
+      "insight_id": 1,
+      "prompt_version": "health-qa-v1",
+      "usage": {
+        "prompt_tokens": 9864,
+        "completion_tokens": 521,
+        "total_tokens": 10385
+      },
+      "request_id": "b4d21482-d08d-4b3c-9f5e-b7496ef522f1",
+      "detail_http_status": 200,
+      "detail": {
+        "id": 1,
+        "status": "success",
+        "insight_type": "health_qa",
+        "metric": null,
+        "prompt_version": "health-qa-v1",
+        "model_id": "glm-4.7-flash",
+        "error_message": null,
+        "validation": {
+          "output_schema": "passed",
+          "numeric_grounding": "passed",
+          "safety": "passed",
+          "data_gaps_required": false,
+          "data_gaps_present": false
+        },
+        "tool_calls": [
+          {
+            "name": "get_metric_summary",
+            "evidence_id": "E1",
+            "ok": true
+          },
+          {
+            "name": "get_metric_summary",
+            "evidence_id": "E2",
+            "ok": true
+          },
+          {
+            "name": "get_data_coverage",
+            "evidence_id": "E3",
+            "ok": true
+          },
+          {
+            "name": "get_data_coverage",
+            "evidence_id": "E4",
+            "ok": true
+          },
+          {
+            "name": "compare_periods",
+            "evidence_id": "E5",
+            "ok": true
+          },
+          {
+            "name": "compare_periods",
+            "evidence_id": "E6",
+            "ok": true
+          }
+        ],
+        "evidence_ids": [
+          "E1",
+          "E2",
+          "E3",
+          "E4",
+          "E5",
+          "E6"
+        ],
+        "answer_counts": {
+          "summary": 2,
+          "observations": 3,
+          "interpretation": 2,
+          "suggestions": 3,
+          "data_gaps": 0
+        },
+        "data_gaps": [],
+        "usage": {
+          "prompt_tokens": 9864,
+          "completion_tokens": 521,
+          "total_tokens": 10385
+        },
+        "finish_reasons": [
+          "tool_calls",
+          "tool_calls",
+          "stop"
+        ],
+        "provider_request_ids": [
+          "2026121919133005b7ae1d60d74bc8",
+          "20261219191332628c84040f3543e6",
+          "20261219191333a9a2586a786a4588"
+        ],
+        "request_id": "b4d21482-d08d-4b3c-9f5e-b7496ef522f1",
+        "text_excerpt": "摘要\n过去30天心率和睡眠均保持稳定，心率略高，睡眠略长。 [E1][E2][E5][E6]\n\n观察到的数据\n- 当前30天心率中位数为75.37次/分，较参考期中位数74.26次/分增加1.12次/分，趋势标签为稳定。 [E1][E5]\n- 当前30天睡眠总时长中位数为401.51分钟，较参考期中位数382.43分钟增加19.08分钟，趋势标签为稳定。 [E2][E6]\n- 过去30天心率和睡眠的每日数据覆盖率均为100%，样本量充足。 [E3][E4]\n\n可能解释（统计描述，不推断因果）\n- 心率中位数小幅上升，可能与近期活动量或压力变化有关。 [E1]\n- 睡眠总时长中位数小幅增加，但仍",
+        "request_status": "success"
+      }
+    },
+    {
+      "name": "weekly_summary",
+      "path": "/api/v1/ai/insights/generate",
+      "payload": {
+        "kind": "weekly_summary"
+      },
+      "http_status": 503,
+      "elapsed_seconds": 0.2,
+      "response_keys": [
+        "error"
+      ],
+      "ok": false,
+      "error": {
+        "code": "ai_model_busy",
+        "message": "AI 模型当前访问量较大，请稍后重试；当前仍可查看每日指标、基线和趋势评估。",
+        "details": {
+          "fallback": "AI 服务暂不可用；每日指标、个人基线与趋势评估仍可正常查看。",
+          "audit_insight_id": 2,
+          "retry_after_seconds": null
+        }
+      },
+      "audit_insight_id": 2,
+      "audit_http_status": 200,
+      "detail": {
+        "id": 2,
+        "status": "failed",
+        "insight_type": "weekly_summary",
+        "metric": null,
+        "prompt_version": "weekly-summary-v1",
+        "model_id": "glm-4.7-flash",
+        "error_message": "AI 模型当前访问量较大，请稍后重试；当前仍可查看每日指标、基线和趋势评估。",
+        "validation": null,
+        "tool_calls": [
+          {
+            "name": "get_health_assessment",
+            "evidence_id": "E1",
+            "ok": true
+          }
+        ],
+        "evidence_ids": [
+          "E1"
+        ],
+        "answer_counts": {
+          "summary": false,
+          "observations": false,
+          "interpretation": false,
+          "suggestions": false,
+          "data_gaps": false
+        },
+        "data_gaps": null,
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "finish_reasons": [],
+        "provider_request_ids": [],
+        "request_id": "ede951f6-c4fd-4536-b132-70977f47fd45",
+        "text_excerpt": "",
+        "request_status": "failed"
+      }
+    },
+    {
+      "name": "metric_trend",
+      "path": "/api/v1/ai/insights/generate",
+      "payload": {
+        "kind": "metric_trend",
+        "metric": "heart_rate",
+        "window": "30"
+      },
+      "http_status": 503,
+      "elapsed_seconds": 0.21,
+      "response_keys": [
+        "error"
+      ],
+      "ok": false,
+      "error": {
+        "code": "ai_model_busy",
+        "message": "AI 模型当前访问量较大，请稍后重试；当前仍可查看每日指标、基线和趋势评估。",
+        "details": {
+          "fallback": "AI 服务暂不可用；每日指标、个人基线与趋势评估仍可正常查看。",
+          "audit_insight_id": 3,
+          "retry_after_seconds": null
+        }
+      },
+      "audit_insight_id": 3,
+      "audit_http_status": 200,
+      "detail": {
+        "id": 3,
+        "status": "failed",
+        "insight_type": "metric_trend",
+        "metric": "heart_rate",
+        "prompt_version": "metric-trend-v1",
+        "model_id": "glm-4.7-flash",
+        "error_message": "AI 模型当前访问量较大，请稍后重试；当前仍可查看每日指标、基线和趋势评估。",
+        "validation": null,
+        "tool_calls": [
+          {
+            "name": "get_metric_summary",
+            "evidence_id": "E1",
+            "ok": true
+          },
+          {
+            "name": "get_data_coverage",
+            "evidence_id": "E2",
+            "ok": true
+          }
+        ],
+        "evidence_ids": [
+          "E1",
+          "E2"
+        ],
+        "answer_counts": {
+          "summary": false,
+          "observations": false,
+          "interpretation": false,
+          "suggestions": false,
+          "data_gaps": false
+        },
+        "data_gaps": null,
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0,
+          "total_tokens": 0
+        },
+        "finish_reasons": [],
+        "provider_request_ids": [],
+        "request_id": "4d2596b4-13ca-42a2-9206-4af2d08863f7",
+        "text_excerpt": "",
+        "request_status": "failed"
+      }
+    }
+  ],
+  "ai_status": {
+    "enabled": true,
+    "configured": true,
+    "model_id": "glm-4.7-flash",
+    "prompt_versions": {
+      "weekly_summary": "weekly-summary-v1",
+      "metric_trend": "metric-trend-v1",
+      "health_qa": "health-qa-v1"
+    },
+    "fallback_message": "AI 可用；请求仅在用户主动触发时发送。",
+    "privacy_notice": "仅发送完成请求所需的后端结构化健康摘要；不发送原始 XML、ECG、GPS 或设备唯一标识。"
+  },
+  "insights_before": 0,
+  "insights_after_total": 3,
+  "new_insights": [
+    {
+      "id": 3,
+      "insight_type": "metric_trend",
+      "status": "failed"
+    },
+    {
+      "id": 2,
+      "insight_type": "weekly_summary",
+      "status": "failed"
+    },
+    {
+      "id": 1,
+      "insight_type": "health_qa",
+      "status": "success"
+    }
+  ],
+  "ok": true
+}

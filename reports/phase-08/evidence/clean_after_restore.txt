@@ -1,0 +1,28 @@
+{
+  "database": "/tmp/phi-phase8/db/clean.db",
+  "counts": {
+    "health_samples": 1950277,
+    "workouts": 65,
+    "activity_summaries": 857,
+    "source_assets": 55,
+    "import_batches": 2,
+    "daily_metrics": 14896,
+    "health_baselines": 96,
+    "health_assessments": 120,
+    "health_insights": 3,
+    "sync_state": 0
+  },
+  "distinct_source_hash": 1950277,
+  "distinct_sample_types": 42,
+  "distinct_sources": 9,
+  "daily_digest": "06d11a1e82817902d04b30fad1ff0bed757e75bd63edbcd1c7692ef6dfc7dc5a",
+  "baseline_digest": "1f2de143efcebf0b0bd91eee42eb085e575f0d8fb25d17e4bcf4ac9da64902dc",
+  "assessment_digest": "e7bc3134baf88236f24ee47424e847d2e32fd68c8f6d56db1ea7d3f6b3c0edcf",
+  "assessment_labels": {
+    "declining": 4,
+    "fluctuating": 16,
+    "improving": 8,
+    "insufficient_data": 29,
+    "stable": 39
+  }
+}

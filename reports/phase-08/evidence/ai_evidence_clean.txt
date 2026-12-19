@@ -1,0 +1,2 @@
+insight 1 health_qa None: evidence=['E1', 'E2', 'E3', 'E4', 'E5', 'E6'] claims=12 gaps=0 problems=0
+{"successful_insights": 1, "failures": [], "failed": 0}

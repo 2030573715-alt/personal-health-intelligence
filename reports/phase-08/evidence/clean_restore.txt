@@ -1,0 +1,12 @@
+--- after simulated loss ---
+daily_metrics|14599
+health_insights|0
+health_baselines|92
+/tmp/phi-phase8/db/clean.db
+real 25.75
+user 9.41
+sys 12.92
+RESTORE_EXIT=0
+ok
+ok
+0

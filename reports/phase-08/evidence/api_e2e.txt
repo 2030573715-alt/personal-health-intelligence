@@ -1,0 +1,52 @@
+PASS system health ok :: {'status': 'ok'}
+PASS 24 registered metrics :: {'total': 24}
+PASS all 24 metrics available in clean import :: {'available': 24, 'valid_days_sum': 14896}
+PASS heart_rate availability matches DB (847 days, latest 2026-12-16) :: {'valid_days': 847, 'latest_date': '2026-12-16'}
+PASS 24 metrics expose direction and minimum_valid_days
+PASS heart_rate 30d series equals DB points :: {'valid_days': 30, 'points': 30, 'date_range': ['2026-11-17', '2026-12-16']}
+PASS vo2max 30d is honestly insufficient with no zero-filled points :: {'valid_days': 5, 'minimum': 20, 'sufficient': False}
+PASS all-history series starts at real first daily date and matches DB count :: {'start': '2023-05-29', 'valid_days': 1057}
+PASS future end_date clamps to latest data, not future empty dates :: {'end_date': '2026-12-16'}
+PASS unknown metric 404 does not leak internal error :: {'status': 404}
+PASS heart_rate baselines expose 30/90/365/all and match DB 30d values :: {'windows': ['30', '90', '365', 'all'], '30d': [75.37462040409635, 73.79721997261107, 77.43612118980474]}
+PASS overview 7d: 24 metrics, 5 dimensions, period ends 2026-12-16 :: {'overall_status': 'attention', 'overall_trend_label': 'declining', 'period_start': '2026-12-10'}
+PASS overview 30d: 24 metrics, 5 dimensions, period ends 2026-12-16 :: {'overall_status': 'attention', 'overall_trend_label': 'fluctuating', 'period_start': '2026-11-17'}
+PASS overview 90d: 24 metrics, 5 dimensions, period ends 2026-12-16 :: {'overall_status': 'attention', 'overall_trend_label': 'declining', 'period_start': '2026-09-18'}
+PASS overview 365d: 24 metrics, 5 dimensions, period ends 2026-12-16 :: {'overall_status': 'attention', 'overall_trend_label': 'fluctuating', 'period_start': '2025-12-17'}
+PASS overview 7d overall trend label equals DB :: {'api': 'declining', 'db': 'declining'}
+PASS overview 30d overall trend label equals DB :: {'api': 'fluctuating', 'db': 'fluctuating'}
+PASS overview 90d overall trend label equals DB :: {'api': 'declining', 'db': 'declining'}
+PASS overview 365d overall trend label equals DB :: {'api': 'fluctuating', 'db': 'fluctuating'}
+PASS dimension heart 7d: 3 members and status present :: {'trend_label': 'fluctuating', 'data_sufficiency': 'sufficient'}
+PASS dimension sleep 7d: 6 members and status present :: {'trend_label': 'declining', 'data_sufficiency': 'partial'}
+PASS dimension fitness 7d: 5 members and status present :: {'trend_label': 'insufficient_data', 'data_sufficiency': 'partial'}
+PASS dimension activity 7d: 4 members and status present :: {'trend_label': 'declining', 'data_sufficiency': 'sufficient'}
+PASS dimension vitality 7d: 6 members and status present :: {'trend_label': 'insufficient_data', 'data_sufficiency': 'partial'}
+PASS dimension heart 30d: 3 members and status present :: {'trend_label': 'fluctuating', 'data_sufficiency': 'sufficient'}
+PASS dimension sleep 30d: 6 members and status present :: {'trend_label': 'fluctuating', 'data_sufficiency': 'partial'}
+PASS dimension fitness 30d: 5 members and status present :: {'trend_label': 'insufficient_data', 'data_sufficiency': 'partial'}
+PASS dimension activity 30d: 4 members and status present :: {'trend_label': 'stable', 'data_sufficiency': 'sufficient'}
+PASS dimension vitality 30d: 6 members and status present :: {'trend_label': 'fluctuating', 'data_sufficiency': 'partial'}
+PASS dimension heart 90d: 3 members and status present :: {'trend_label': 'declining', 'data_sufficiency': 'sufficient'}
+PASS dimension sleep 90d: 6 members and status present :: {'trend_label': 'fluctuating', 'data_sufficiency': 'partial'}
+PASS dimension fitness 90d: 5 members and status present :: {'trend_label': 'insufficient_data', 'data_sufficiency': 'partial'}
+PASS dimension activity 90d: 4 members and status present :: {'trend_label': 'improving', 'data_sufficiency': 'sufficient'}
+PASS dimension vitality 90d: 6 members and status present :: {'trend_label': 'declining', 'data_sufficiency': 'partial'}
+PASS dimension heart 365d: 3 members and status present :: {'trend_label': 'fluctuating', 'data_sufficiency': 'sufficient'}
+PASS dimension sleep 365d: 6 members and status present :: {'trend_label': 'fluctuating', 'data_sufficiency': 'sufficient'}
+PASS dimension fitness 365d: 5 members and status present :: {'trend_label': 'insufficient_data', 'data_sufficiency': 'partial'}
+PASS dimension activity 365d: 4 members and status present :: {'trend_label': 'fluctuating', 'data_sufficiency': 'sufficient'}
+PASS dimension vitality 365d: 6 members and status present :: {'trend_label': 'fluctuating', 'data_sufficiency': 'partial'}
+PASS overall detail returns 24 member assessments
+PASS metric trend row equals overview row and carries evidence :: {'label': 'stable', 'deviation': -0.8738186754211016}
+PASS vo2max 30d trend stays insufficient_data (no direction conclusion) :: {'label': 'insufficient_data'}
+PASS trend window all rejected with structured validation error :: {'status': 422}
+PASS import API sees exactly the one clean-room ZIP batch :: {'total': 1, 'id': 1, 'file_name': 'apple_health_export_p8.zip'}
+PASS import batch counts: 1,950,277 inserted, 0 dup/failed, 65 workouts, 857 summaries :: {'records_seen': 1950277, 'records_inserted': 1950277, 'records_skipped_duplicate': 0, 'records_skipped_nested': 3, 'records_failed': 0, 'workouts_inserted': 65, 'activity_summaries_inserted': 857}
+PASS batch summary shows 42 types, 9 sources, 55 source assets, 3 skipped nested :: {'record_type_counts': 42, 'source_counts': 9, 'source_assets_seen': 55}
+PASS DB matches batch totals exactly :: {'health_samples': 1950277, 'daily_metrics': 14896}
+PASS source asset inventory = 1 healthkit_xml + 1 cda + 11 ecg + 42 gpx :: {'cda_xml': 1, 'ecg_csv': 11, 'gpx': 42, 'healthkit_xml': 1}
+PASS AI status has enabled/configured booleans and no credential field :: {'enabled': True, 'configured': True, 'model_id': 'glm-4.7-flash'}
+PASS insights endpoint is reachable before any new AI use :: {'total': 0}
+{"ok": true, "passed": 50, "failed": 0}
+EXIT=0

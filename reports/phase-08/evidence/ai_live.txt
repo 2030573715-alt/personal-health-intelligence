@@ -1,0 +1,6 @@
+AI status: {'enabled': True, 'configured': True, 'model_id': 'glm-4.7-flash'}
+health_qa 200 elapsed 11.79 ok True error None
+weekly_summary 503 elapsed 0.2 ok False error ai_model_busy
+metric_trend 503 elapsed 0.21 ok False error ai_model_busy
+{"ok": true, "insights_before": 0, "insights_after_total": 3, "attempt_results": {"health_qa": true, "weekly_summary": false, "metric_trend": false}}
+EXIT=0

@@ -1,0 +1,14 @@
+clean DB restore (after full import + duplicate + AI live)
+before -> simulated loss -> after restore counts for affected tables:
+  daily_metrics: 14896 -> 14599 -> 14896
+  health_baselines: 96 -> 92 -> 96
+  health_insights: 3 -> 0 -> 3
+all counts restored 1:1: True
+all digests restored 1:1: True
+production before -> after actual restore counts equal: True
+production before -> after actual restore digests equal: True
+production counts: {"health_samples": 1950277, "workouts": 65, "activity_summaries": 857, "source_assets": 55, "import_batches": 2, "daily_metrics": 14896, "health_baselines": 96, "health_assessments": 120, "health_insights": 11, "sync_state": 0}
+clean DB final counts: {"health_samples": 1950277, "workouts": 65, "activity_summaries": 857, "source_assets": 55, "import_batches": 2, "daily_metrics": 14896, "health_baselines": 96, "health_assessments": 120, "health_insights": 3, "sync_state": 0}
+clean backup size (bytes): 1248141312
+production backup path: ../data/backups/phi-phase8-pre-restore-20261219-191827.db
+clean backup: /tmp/phi-phase8/backups/clean-full-p8.db (1,248,141,312 bytes)

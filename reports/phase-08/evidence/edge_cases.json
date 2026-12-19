@@ -1,0 +1,408 @@
+{
+  "ok": true,
+  "passed": 33,
+  "failed": [],
+  "checks": [
+    {
+      "name": "health endpoint 200/ok",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "status": "ok",
+          "service": "Personal Health Intelligence",
+          "version": "0.1.0",
+          "environment": "development",
+          "time": "2026-12-19T11:07:41.290446Z"
+        }
+      }
+    },
+    {
+      "name": "empty DB metrics catalog still returns 24 definitions",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "total": 24
+      }
+    },
+    {
+      "name": "empty DB series gives honest 404 (no fake chart data)",
+      "ok": true,
+      "detail": {
+        "status": 404,
+        "error": {
+          "code": "not_found",
+          "message": "No daily data for metric: heart_rate",
+          "details": null
+        }
+      }
+    },
+    {
+      "name": "empty DB overview gives honest 404 (no fake assessment)",
+      "ok": true,
+      "detail": {
+        "status": 404,
+        "error": {
+          "code": "not_found",
+          "message": "No assessment snapshot; run the assessment rebuild",
+          "details": null
+        }
+      }
+    },
+    {
+      "name": "0-byte file rejected 400 invalid_package",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "error": {
+          "code": "invalid_package",
+          "message": "XML file does not contain a HealthData root",
+          "details": null
+        }
+      }
+    },
+    {
+      "name": "non-ZIP bytes rejected 400 invalid_package",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "error": {
+          "code": "invalid_package",
+          "message": "XML file does not contain a HealthData root",
+          "details": null
+        }
+      }
+    },
+    {
+      "name": "ZIP path traversal rejected 400 and no file escaped",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "error": {
+          "code": "invalid_package",
+          "message": "Unsafe ZIP member path: '../phi-p8-slip-probe.txt'",
+          "details": null
+        }
+      }
+    },
+    {
+      "name": "ZIP without HealthData rejected 400 invalid_package",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "error": {
+          "code": "invalid_package",
+          "message": "Apple Health main XML (HealthData) not found",
+          "details": null
+        }
+      }
+    },
+    {
+      "name": "malformed XML rejected 422 import_failed with audit batch id",
+      "ok": true,
+      "detail": {
+        "status": 422,
+        "error": {
+          "code": "import_failed",
+          "message": "Import failed: XMLSyntaxError: Premature end of data in tag Record line 2, line 3, column 1 (broken.xml, line 3)",
+          "details": {
+            "batch_id": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "failed import batch retained as audit row with error summary",
+      "ok": true,
+      "detail": {
+        "batch": [
+          "failed",
+          0,
+          0,
+          "XMLSyntaxError: Premature end of data in tag Record line 2, line 3, column 1 (broken.xml, line 3)"
+        ]
+      }
+    },
+    {
+      "name": "failed import cleaned all partial child rows",
+      "ok": true,
+      "detail": {
+        "health_samples": 0,
+        "workouts": 0,
+        "activity_summaries": 0,
+        "source_assets": 0
+      }
+    },
+    {
+      "name": "rejected packages created no import batches except the audited failed XML",
+      "ok": true,
+      "detail": {
+        "import_batches": 1
+      }
+    },
+    {
+      "name": "empty HealthData XML completes honestly with 0 records",
+      "ok": true,
+      "detail": {
+        "status": 201,
+        "batch": {
+          "id": 2,
+          "status": "completed",
+          "records_seen": 0,
+          "records_inserted": 0,
+          "records_failed": 0,
+          "records_skipped_nested": 0
+        }
+      }
+    },
+    {
+      "name": "empty import leaves no fabricated series",
+      "ok": true,
+      "detail": {
+        "status": 404
+      }
+    },
+    {
+      "name": "valid ZIP upload 201 completed (3 samples, 1 XML asset)",
+      "ok": true,
+      "detail": {
+        "status": 201,
+        "batch": {
+          "id": 3,
+          "status": "completed",
+          "records_seen": 3,
+          "records_inserted": 3,
+          "records_skipped_duplicate": 0,
+          "workouts_inserted": 0,
+          "activity_summaries_inserted": 0
+        }
+      }
+    },
+    {
+      "name": "duplicate valid ZIP: 0 inserted, all duplicate, no pollution",
+      "ok": true,
+      "detail": {
+        "status": 201,
+        "batch": {
+          "id": 4,
+          "status": "completed",
+          "records_inserted": 0,
+          "records_skipped_duplicate": 3
+        },
+        "samples": 3
+      }
+    },
+    {
+      "name": "analytics rebuild succeeds on tiny imported data (daily + baseline + assessment)",
+      "ok": true,
+      "detail": {
+        "returncode": 0,
+        "daily_total_rows": 3,
+        "assessment_total_rows": 120,
+        "stderr_tail": ""
+      }
+    },
+    {
+      "name": "after tiny valid import + rebuild, series has real API point(s)",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "points": [
+          {
+            "local_date": "2026-12-01",
+            "value": 61.0,
+            "value_mean": 61.0,
+            "value_median": 61.0,
+            "value_min": 60.0,
+            "value_max": 62.0,
+            "value_sum": null,
+            "sample_count": 2,
+            "unit": "count/min",
+            "algorithm_version": "daily-v1",
+            "computed_at": "2026-12-19T11:07:41.710311"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tiny data overview is honest insufficient_data, no fake stable claim",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "overall_trend_label": "insufficient_data"
+      }
+    },
+    {
+      "name": "AI status shows disabled and exposes no key field",
+      "ok": true,
+      "detail": {
+        "enabled": false,
+        "configured": false
+      }
+    },
+    {
+      "name": "AI disabled chat returns 503 ai_disabled with fallback",
+      "ok": true,
+      "detail": {
+        "status": 503,
+        "error": {
+          "code": "ai_disabled",
+          "message": "AI 功能未启用；非 AI 的每日指标、基线和趋势评估仍可正常查看。",
+          "details": {
+            "fallback": "AI 服务暂不可用；每日指标、个人基线与趋势评估仍可正常查看。",
+            "audit_insight_id": null,
+            "retry_after_seconds": null
+          }
+        }
+      }
+    },
+    {
+      "name": "AI disabled generate returns 503 ai_disabled",
+      "ok": true,
+      "detail": {
+        "status": 503,
+        "error": {
+          "code": "ai_disabled",
+          "message": "AI 功能未启用；非 AI 的每日指标、基线和趋势评估仍可正常查看。",
+          "details": {
+            "fallback": "AI 服务暂不可用；每日指标、个人基线与趋势评估仍可正常查看。",
+            "audit_insight_id": null,
+            "retry_after_seconds": null
+          }
+        }
+      }
+    },
+    {
+      "name": "AI disabled calls create no health_insights rows",
+      "ok": true,
+      "detail": {
+        "before": 0,
+        "after": 0
+      }
+    },
+    {
+      "name": "non-AI API still works while AI disabled",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "unknown metric -> 404 not_found error object",
+      "ok": true,
+      "detail": {
+        "status": 404,
+        "error": {
+          "code": "not_found",
+          "message": "Unknown metric: no_such_metric",
+          "details": null
+        }
+      }
+    },
+    {
+      "name": "trend window=all -> 400 (only 7/30/90/365 allowed)",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "error": {
+          "code": "http_error",
+          "message": "Trend requires a 7/30/90/365-day window",
+          "details": null
+        }
+      }
+    },
+    {
+      "name": "overview invalid window -> 422 validation_error",
+      "ok": true,
+      "detail": {
+        "status": 422,
+        "error": {
+          "code": "validation_error",
+          "message": "Request validation failed",
+          "details": [
+            {
+              "loc": [
+                "query",
+                "window"
+              ],
+              "msg": "Input should be '7', '30', '90' or '365'",
+              "type": "literal_error"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "empty chat question -> 422 validation_error",
+      "ok": true,
+      "detail": {
+        "status": 422,
+        "error": {
+          "code": "validation_error",
+          "message": "Request validation failed",
+          "details": [
+            {
+              "loc": [
+                "body",
+                "question"
+              ],
+              "msg": "String should have at least 1 character",
+              "type": "string_too_short"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "extra request field rejected 422",
+      "ok": true,
+      "detail": {
+        "status": 422
+      }
+    },
+    {
+      "name": "missing import batch -> 404 not_found",
+      "ok": true,
+      "detail": {
+        "status": 404,
+        "error": {
+          "code": "not_found",
+          "message": "Import batch not found",
+          "details": null
+        }
+      }
+    },
+    {
+      "name": "imports limit over cap -> 422",
+      "ok": true,
+      "detail": {
+        "status": 422
+      }
+    },
+    {
+      "name": "unknown route -> 404 error object",
+      "ok": true,
+      "detail": {
+        "status": 404,
+        "error": {
+          "code": "not_found",
+          "message": "Not Found",
+          "details": null
+        }
+      }
+    },
+    {
+      "name": "imports listing includes completed and failed audited batches",
+      "ok": true,
+      "detail": {
+        "total": 4,
+        "statuses": [
+          "failed",
+          "completed",
+          "completed",
+          "completed"
+        ]
+      }
+    }
+  ]
+}

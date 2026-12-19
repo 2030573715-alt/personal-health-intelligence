@@ -1,0 +1,57 @@
+scanning raw XML ...
+raw records: 1,950,277
+recomputing baselines ...
+recomputing trend assessments ...
+{
+  "ok": false,
+  "checks": 2926,
+  "mismatch_count": 14,
+  "raw_and_db_counts": {
+    "raw_top_level_records": 1950277,
+    "raw_nested_records": 3,
+    "raw_distinct_sample_types": 42,
+    "raw_distinct_sources": 9,
+    "raw_workouts": 65,
+    "raw_activity_summaries": 857,
+    "db_health_samples": 1950277,
+    "db_distinct_types": 42,
+    "db_distinct_sources": 9,
+    "db_workouts": 65,
+    "db_activity_summaries": 857,
+    "expected_daily_rows": 125
+  },
+  "baselines": {
+    "rows_checked": 96,
+    "insufficient_rows": 16
+  },
+  "trends": {
+    "metric_rows_checked": 96,
+    "dimension_rows_checked": 20,
+    "overall_rows_checked": 4,
+    "metric_labels_from_oracle": {
+      "stable": 39,
+      "fluctuating": 16,
+      "declining": 4,
+      "improving": 8,
+      "insufficient_data": 29
+    },
+    "evidence_numeric_checks": 1152
+  },
+  "minute_bucket_count": 1915
+}
+FIRST MISMATCHES:
+ - daily 2024-10-20 steps value_sum: expected 10337.617, got 7676.505
+ - daily 2024-10-20 steps sample_count: expected 292, got 143
+ - daily 2025-11-15 steps value_sum: expected 5582.817, got 5058.163
+ - daily 2025-11-15 steps sample_count: expected 97, got 94
+ - daily 2026-03-15 steps value_sum: expected 12384.713, got 10610.889
+ - daily 2026-03-15 steps sample_count: expected 84, got 69
+ - daily 2026-04-12 steps value_sum: expected 9339.926, got 8708.699
+ - daily 2026-04-12 steps sample_count: expected 376, got 370
+ - daily 2026-04-15 steps value_sum: expected 7653.226, got 7048.819
+ - daily 2026-04-15 steps sample_count: expected 52, got 48
+ - daily 2026-12-10 steps value_sum: expected 8877.463, got 8171.262
+ - daily 2026-12-10 steps sample_count: expected 94, got 82
+ - daily 2026-12-16 steps value_sum: expected 11019.054, got 9540.775
+ - daily 2026-12-16 steps sample_count: expected 68, got 57
+EXIT=1

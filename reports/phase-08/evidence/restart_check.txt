@@ -1,0 +1,37 @@
+{"status":"ok","service":"Personal Health Intelligence","version":"0.1.0","environment":"development","time":"2026-12-19T11:18:11.582518Z"}
+{
+  "imports": {
+    "total": 2,
+    "statuses": [
+      "completed",
+      "completed"
+    ]
+  },
+  "insights": {
+    "total": 3,
+    "ids": [
+      [
+        3,
+        "failed"
+      ],
+      [
+        2,
+        "failed"
+      ],
+      [
+        1,
+        "success"
+      ]
+    ]
+  },
+  "overview": {
+    "overall_status": "attention",
+    "overall_trend_label": "fluctuating",
+    "period_end": "2026-12-16"
+  },
+  "heart": {
+    "valid_days": 30,
+    "points": 30,
+    "sufficient": true
+  }
+}

@@ -1,0 +1,8 @@
+duplicate import: batch 2 (same ZIP), full records_seen=1,950,277
+records_inserted=0 records_skipped_duplicate=1950277 records_skipped_nested=3 records_failed=0
+workouts_inserted=0 activity_summaries_inserted=0
+count differences before->after:
+{"import_batches": [1, 2]}
+digests equal before vs after: True
+digests equal before vs after duplicate+rebuild: True
+assessment labels: {"declining": 4, "fluctuating": 16, "improving": 8, "insufficient_data": 29, "stable": 39}

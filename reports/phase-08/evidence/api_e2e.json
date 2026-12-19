@@ -1,0 +1,422 @@
+{
+  "ok": true,
+  "passed": 50,
+  "failed": [],
+  "checks": [
+    {
+      "name": "system health ok",
+      "ok": true,
+      "detail": {
+        "status": "ok"
+      }
+    },
+    {
+      "name": "24 registered metrics",
+      "ok": true,
+      "detail": {
+        "total": 24
+      }
+    },
+    {
+      "name": "all 24 metrics available in clean import",
+      "ok": true,
+      "detail": {
+        "available": 24,
+        "valid_days_sum": 14896
+      }
+    },
+    {
+      "name": "heart_rate availability matches DB (847 days, latest 2026-12-16)",
+      "ok": true,
+      "detail": {
+        "valid_days": 847,
+        "latest_date": "2026-12-16"
+      }
+    },
+    {
+      "name": "24 metrics expose direction and minimum_valid_days",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "heart_rate 30d series equals DB points",
+      "ok": true,
+      "detail": {
+        "valid_days": 30,
+        "points": 30,
+        "date_range": [
+          "2026-11-17",
+          "2026-12-16"
+        ]
+      }
+    },
+    {
+      "name": "vo2max 30d is honestly insufficient with no zero-filled points",
+      "ok": true,
+      "detail": {
+        "valid_days": 5,
+        "minimum": 20,
+        "sufficient": false
+      }
+    },
+    {
+      "name": "all-history series starts at real first daily date and matches DB count",
+      "ok": true,
+      "detail": {
+        "start": "2023-05-29",
+        "valid_days": 1057
+      }
+    },
+    {
+      "name": "future end_date clamps to latest data, not future empty dates",
+      "ok": true,
+      "detail": {
+        "end_date": "2026-12-16"
+      }
+    },
+    {
+      "name": "unknown metric 404 does not leak internal error",
+      "ok": true,
+      "detail": {
+        "status": 404
+      }
+    },
+    {
+      "name": "heart_rate baselines expose 30/90/365/all and match DB 30d values",
+      "ok": true,
+      "detail": {
+        "windows": [
+          "30",
+          "90",
+          "365",
+          "all"
+        ],
+        "30d": [
+          75.37462040409635,
+          73.79721997261107,
+          77.43612118980474
+        ]
+      }
+    },
+    {
+      "name": "overview 7d: 24 metrics, 5 dimensions, period ends 2026-12-16",
+      "ok": true,
+      "detail": {
+        "overall_status": "attention",
+        "overall_trend_label": "declining",
+        "period_start": "2026-12-10"
+      }
+    },
+    {
+      "name": "overview 30d: 24 metrics, 5 dimensions, period ends 2026-12-16",
+      "ok": true,
+      "detail": {
+        "overall_status": "attention",
+        "overall_trend_label": "fluctuating",
+        "period_start": "2026-11-17"
+      }
+    },
+    {
+      "name": "overview 90d: 24 metrics, 5 dimensions, period ends 2026-12-16",
+      "ok": true,
+      "detail": {
+        "overall_status": "attention",
+        "overall_trend_label": "declining",
+        "period_start": "2026-09-18"
+      }
+    },
+    {
+      "name": "overview 365d: 24 metrics, 5 dimensions, period ends 2026-12-16",
+      "ok": true,
+      "detail": {
+        "overall_status": "attention",
+        "overall_trend_label": "fluctuating",
+        "period_start": "2025-12-17"
+      }
+    },
+    {
+      "name": "overview 7d overall trend label equals DB",
+      "ok": true,
+      "detail": {
+        "api": "declining",
+        "db": "declining"
+      }
+    },
+    {
+      "name": "overview 30d overall trend label equals DB",
+      "ok": true,
+      "detail": {
+        "api": "fluctuating",
+        "db": "fluctuating"
+      }
+    },
+    {
+      "name": "overview 90d overall trend label equals DB",
+      "ok": true,
+      "detail": {
+        "api": "declining",
+        "db": "declining"
+      }
+    },
+    {
+      "name": "overview 365d overall trend label equals DB",
+      "ok": true,
+      "detail": {
+        "api": "fluctuating",
+        "db": "fluctuating"
+      }
+    },
+    {
+      "name": "dimension heart 7d: 3 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "fluctuating",
+        "data_sufficiency": "sufficient"
+      }
+    },
+    {
+      "name": "dimension sleep 7d: 6 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "declining",
+        "data_sufficiency": "partial"
+      }
+    },
+    {
+      "name": "dimension fitness 7d: 5 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "insufficient_data",
+        "data_sufficiency": "partial"
+      }
+    },
+    {
+      "name": "dimension activity 7d: 4 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "declining",
+        "data_sufficiency": "sufficient"
+      }
+    },
+    {
+      "name": "dimension vitality 7d: 6 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "insufficient_data",
+        "data_sufficiency": "partial"
+      }
+    },
+    {
+      "name": "dimension heart 30d: 3 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "fluctuating",
+        "data_sufficiency": "sufficient"
+      }
+    },
+    {
+      "name": "dimension sleep 30d: 6 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "fluctuating",
+        "data_sufficiency": "partial"
+      }
+    },
+    {
+      "name": "dimension fitness 30d: 5 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "insufficient_data",
+        "data_sufficiency": "partial"
+      }
+    },
+    {
+      "name": "dimension activity 30d: 4 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "stable",
+        "data_sufficiency": "sufficient"
+      }
+    },
+    {
+      "name": "dimension vitality 30d: 6 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "fluctuating",
+        "data_sufficiency": "partial"
+      }
+    },
+    {
+      "name": "dimension heart 90d: 3 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "declining",
+        "data_sufficiency": "sufficient"
+      }
+    },
+    {
+      "name": "dimension sleep 90d: 6 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "fluctuating",
+        "data_sufficiency": "partial"
+      }
+    },
+    {
+      "name": "dimension fitness 90d: 5 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "insufficient_data",
+        "data_sufficiency": "partial"
+      }
+    },
+    {
+      "name": "dimension activity 90d: 4 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "improving",
+        "data_sufficiency": "sufficient"
+      }
+    },
+    {
+      "name": "dimension vitality 90d: 6 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "declining",
+        "data_sufficiency": "partial"
+      }
+    },
+    {
+      "name": "dimension heart 365d: 3 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "fluctuating",
+        "data_sufficiency": "sufficient"
+      }
+    },
+    {
+      "name": "dimension sleep 365d: 6 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "fluctuating",
+        "data_sufficiency": "sufficient"
+      }
+    },
+    {
+      "name": "dimension fitness 365d: 5 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "insufficient_data",
+        "data_sufficiency": "partial"
+      }
+    },
+    {
+      "name": "dimension activity 365d: 4 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "fluctuating",
+        "data_sufficiency": "sufficient"
+      }
+    },
+    {
+      "name": "dimension vitality 365d: 6 members and status present",
+      "ok": true,
+      "detail": {
+        "trend_label": "fluctuating",
+        "data_sufficiency": "partial"
+      }
+    },
+    {
+      "name": "overall detail returns 24 member assessments",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "metric trend row equals overview row and carries evidence",
+      "ok": true,
+      "detail": {
+        "label": "stable",
+        "deviation": -0.8738186754211016
+      }
+    },
+    {
+      "name": "vo2max 30d trend stays insufficient_data (no direction conclusion)",
+      "ok": true,
+      "detail": {
+        "label": "insufficient_data"
+      }
+    },
+    {
+      "name": "trend window all rejected with structured validation error",
+      "ok": true,
+      "detail": {
+        "status": 422
+      }
+    },
+    {
+      "name": "import API sees exactly the one clean-room ZIP batch",
+      "ok": true,
+      "detail": {
+        "total": 1,
+        "id": 1,
+        "file_name": "apple_health_export_p8.zip"
+      }
+    },
+    {
+      "name": "import batch counts: 1,950,277 inserted, 0 dup/failed, 65 workouts, 857 summaries",
+      "ok": true,
+      "detail": {
+        "records_seen": 1950277,
+        "records_inserted": 1950277,
+        "records_skipped_duplicate": 0,
+        "records_skipped_nested": 3,
+        "records_failed": 0,
+        "workouts_inserted": 65,
+        "activity_summaries_inserted": 857
+      }
+    },
+    {
+      "name": "batch summary shows 42 types, 9 sources, 55 source assets, 3 skipped nested",
+      "ok": true,
+      "detail": {
+        "record_type_counts": 42,
+        "source_counts": 9,
+        "source_assets_seen": 55
+      }
+    },
+    {
+      "name": "DB matches batch totals exactly",
+      "ok": true,
+      "detail": {
+        "health_samples": 1950277,
+        "daily_metrics": 14896
+      }
+    },
+    {
+      "name": "source asset inventory = 1 healthkit_xml + 1 cda + 11 ecg + 42 gpx",
+      "ok": true,
+      "detail": {
+        "cda_xml": 1,
+        "ecg_csv": 11,
+        "gpx": 42,
+        "healthkit_xml": 1
+      }
+    },
+    {
+      "name": "AI status has enabled/configured booleans and no credential field",
+      "ok": true,
+      "detail": {
+        "enabled": true,
+        "configured": true,
+        "model_id": "glm-4.7-flash"
+      }
+    },
+    {
+      "name": "insights endpoint is reachable before any new AI use",
+      "ok": true,
+      "detail": {
+        "total": 0
+      }
+    }
+  ]
+}

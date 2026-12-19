@@ -1,0 +1,4 @@
+insight 5 metric_trend heart_rate: evidence=['E1', 'E2'] claims=8 gaps=0 problems=0
+insight 6 metric_trend heart_rate: evidence=['E1', 'E2'] claims=9 gaps=0 problems=0
+insight 11 weekly_summary None: evidence=['E1'] claims=7 gaps=3 problems=0
+{"successful_insights": 3, "failures": [], "failed": 0}

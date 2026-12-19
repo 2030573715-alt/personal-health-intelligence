@@ -1,0 +1,4 @@
+real 25.75
+user 9.41
+sys 12.92
+RESTORE_EXIT=0

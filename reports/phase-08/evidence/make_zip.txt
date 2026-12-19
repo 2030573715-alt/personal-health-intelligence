@@ -1,0 +1,8 @@
+files 55
+zipped 10 / 55 9.1
+zipped 20 / 55 9.1
+zipped 30 / 55 9.2
+zipped 40 / 55 9.2
+zipped 50 / 55 9.3
+zipped 55 / 55 9.3
+{"zip_path": "/tmp/phi-phase8/raw/apple_health_export_p8.zip", "zip_size": 39806487, "sha256": "b1fcc793c2922ab885485e9dfebff80491eb85b8c9de08ba8ae00cd00cef498d", "input_files": 55, "elapsed_seconds": 9.3}

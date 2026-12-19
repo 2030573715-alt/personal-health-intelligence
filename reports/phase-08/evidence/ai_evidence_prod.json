@@ -1,0 +1,121 @@
+{
+  "db": "data/phi.db",
+  "successful_insights": 3,
+  "failures": [],
+  "items": [
+    {
+      "id": 5,
+      "insight_type": "metric_trend",
+      "metric": "heart_rate",
+      "status": "success",
+      "prompt_version": "metric-trend-v1",
+      "model_id": "glm-4.7-flash",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "tool_calls": [
+        {
+          "name": "get_metric_summary",
+          "evidence_id": "E1",
+          "ok": true
+        },
+        {
+          "name": "get_data_coverage",
+          "evidence_id": "E2",
+          "ok": true
+        }
+      ],
+      "claim_evidence_count": 8,
+      "validation": {
+        "output_schema": "passed",
+        "numeric_grounding": "passed",
+        "safety": "passed",
+        "data_gaps_required": false,
+        "data_gaps_present": false
+      },
+      "data_gap_count": 0,
+      "usage": {
+        "prompt_tokens": 2804,
+        "completion_tokens": 444,
+        "total_tokens": 3248
+      },
+      "request_id": "6c1a8833-56bf-4cfa-96e1-8e12c790f530",
+      "problems": []
+    },
+    {
+      "id": 6,
+      "insight_type": "metric_trend",
+      "metric": "heart_rate",
+      "status": "success",
+      "prompt_version": "metric-trend-v1",
+      "model_id": "glm-4.7-flash",
+      "evidence_ids": [
+        "E1",
+        "E2"
+      ],
+      "tool_calls": [
+        {
+          "name": "get_metric_summary",
+          "evidence_id": "E1",
+          "ok": true
+        },
+        {
+          "name": "get_data_coverage",
+          "evidence_id": "E2",
+          "ok": true
+        }
+      ],
+      "claim_evidence_count": 9,
+      "validation": {
+        "output_schema": "passed",
+        "numeric_grounding": "passed",
+        "safety": "passed",
+        "data_gaps_required": false,
+        "data_gaps_present": false
+      },
+      "data_gap_count": 0,
+      "usage": {
+        "prompt_tokens": 2804,
+        "completion_tokens": 416,
+        "total_tokens": 3220
+      },
+      "request_id": "841f1ef8-d4da-4407-9327-ca42fbe06fc0",
+      "problems": []
+    },
+    {
+      "id": 11,
+      "insight_type": "weekly_summary",
+      "metric": null,
+      "status": "success",
+      "prompt_version": "weekly-summary-v1",
+      "model_id": "glm-4.7-flash",
+      "evidence_ids": [
+        "E1"
+      ],
+      "tool_calls": [
+        {
+          "name": "get_health_assessment",
+          "evidence_id": "E1",
+          "ok": true
+        }
+      ],
+      "claim_evidence_count": 7,
+      "validation": {
+        "output_schema": "passed",
+        "numeric_grounding": "passed",
+        "safety": "passed",
+        "data_gaps_required": true,
+        "data_gaps_present": true
+      },
+      "data_gap_count": 3,
+      "usage": {
+        "prompt_tokens": 3928,
+        "completion_tokens": 550,
+        "total_tokens": 4478
+      },
+      "request_id": "3e3e56f1-64b0-4ebc-8eea-8d7ca270325c",
+      "problems": []
+    }
+  ]
+}

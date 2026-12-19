@@ -1,0 +1,320 @@
+{
+  "status": "completed",
+  "elapsed_seconds": 5.59,
+  "daily_total_rows": 14896,
+  "daily_per_metric": {
+    "active_energy": 1058,
+    "environmental_audio": 829,
+    "exercise_time": 857,
+    "headphone_audio": 660,
+    "heart_rate": 847,
+    "hrv_sdnn": 824,
+    "oxygen_saturation": 110,
+    "respiratory_rate": 823,
+    "resting_heart_rate": 813,
+    "sleep_awake": 780,
+    "sleep_core": 811,
+    "sleep_deep": 809,
+    "sleep_inbed": 708,
+    "sleep_rem": 808,
+    "sleep_total": 831,
+    "sleeping_breathing_disturbances": 39,
+    "stand_hours": 857,
+    "steps": 1057,
+    "vo2max": 76,
+    "walking_speed": 1041,
+    "workout_count": 56,
+    "workout_distance": 56,
+    "workout_duration": 56,
+    "wrist_temperature": 90
+  },
+  "baseline_total_rows": 96,
+  "baseline_sufficient_rows": 80,
+  "baseline_insufficient_rows": 16,
+  "baseline_per_metric": {
+    "heart_rate": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "resting_heart_rate": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "hrv_sdnn": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "sleep_total": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "steps": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "active_energy": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "exercise_time": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "workout_count": {
+      "total": 4,
+      "sufficient": 1,
+      "insufficient": 3
+    },
+    "workout_duration": {
+      "total": 4,
+      "sufficient": 1,
+      "insufficient": 3
+    },
+    "workout_distance": {
+      "total": 4,
+      "sufficient": 1,
+      "insufficient": 3
+    },
+    "vo2max": {
+      "total": 4,
+      "sufficient": 1,
+      "insufficient": 3
+    },
+    "oxygen_saturation": {
+      "total": 4,
+      "sufficient": 3,
+      "insufficient": 1
+    },
+    "sleep_core": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "sleep_deep": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "sleep_rem": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "sleep_awake": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "sleep_inbed": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "stand_hours": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "respiratory_rate": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "walking_speed": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "environmental_audio": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "headphone_audio": {
+      "total": 4,
+      "sufficient": 4,
+      "insufficient": 0
+    },
+    "wrist_temperature": {
+      "total": 4,
+      "sufficient": 3,
+      "insufficient": 1
+    },
+    "sleeping_breathing_disturbances": {
+      "total": 4,
+      "sufficient": 2,
+      "insufficient": 2
+    }
+  },
+  "assessment_total_rows": 120,
+  "assessment_metric_rows": 96,
+  "assessment_dimension_rows": 20,
+  "assessment_overall_rows": 4,
+  "assessment_per_window": {
+    "7": {
+      "metric_rows": 24,
+      "dimension_rows": 5,
+      "overall_rows": 1,
+      "label_counts": {
+        "stable": 12,
+        "fluctuating": 1,
+        "declining": 2,
+        "improving": 1,
+        "insufficient_data": 8
+      },
+      "overall_label": "declining",
+      "overall_status": "attention",
+      "top_changes": [
+        {
+          "metric": "sleep_total",
+          "label": "declining",
+          "deviation": -0.4234379320615112,
+          "current_period_value": 362.583,
+          "reference_period_value": 439.45,
+          "unit": "min"
+        },
+        {
+          "metric": "walking_speed",
+          "label": "declining",
+          "deviation": 0.3787908285217648,
+          "current_period_value": 4.452979591836734,
+          "reference_period_value": 4.634470588235295,
+          "unit": "km/h"
+        },
+        {
+          "metric": "hrv_sdnn",
+          "label": "fluctuating",
+          "deviation": -0.457995981585518,
+          "current_period_value": 38.3139,
+          "reference_period_value": 48.749433333333336,
+          "unit": "ms"
+        }
+      ]
+    },
+    "30": {
+      "metric_rows": 24,
+      "dimension_rows": 5,
+      "overall_rows": 1,
+      "label_counts": {
+        "stable": 14,
+        "fluctuating": 4,
+        "insufficient_data": 6
+      },
+      "overall_label": "fluctuating",
+      "overall_status": "attention",
+      "top_changes": [
+        {
+          "metric": "sleep_deep",
+          "label": "fluctuating",
+          "deviation": 0.33147351282051274,
+          "current_period_value": 65.7915,
+          "reference_period_value": 66.5415,
+          "unit": "min"
+        },
+        {
+          "metric": "sleep_rem",
+          "label": "fluctuating",
+          "deviation": 0.30430930232558145,
+          "current_period_value": 105.2,
+          "reference_period_value": 91.4,
+          "unit": "min"
+        },
+        {
+          "metric": "hrv_sdnn",
+          "label": "fluctuating",
+          "deviation": -0.296380748368852,
+          "current_period_value": 39.79706,
+          "reference_period_value": 39.562625,
+          "unit": "ms"
+        }
+      ]
+    },
+    "90": {
+      "metric_rows": 24,
+      "dimension_rows": 5,
+      "overall_rows": 1,
+      "label_counts": {
+        "improving": 5,
+        "declining": 2,
+        "fluctuating": 3,
+        "insufficient_data": 8,
+        "stable": 6
+      },
+      "overall_label": "declining",
+      "overall_status": "attention",
+      "top_changes": [
+        {
+          "metric": "resting_heart_rate",
+          "label": "declining",
+          "deviation": 0.843125,
+          "current_period_value": 67.0,
+          "reference_period_value": 60.0,
+          "unit": "count/min"
+        },
+        {
+          "metric": "environmental_audio",
+          "label": "declining",
+          "deviation": 0.7782351605688763,
+          "current_period_value": 61.42513124655268,
+          "reference_period_value": 47.551531259426845,
+          "unit": "dBASPL"
+        },
+        {
+          "metric": "hrv_sdnn",
+          "label": "fluctuating",
+          "deviation": -0.36349219215480105,
+          "current_period_value": 39.42257,
+          "reference_period_value": 44.38211,
+          "unit": "ms"
+        }
+      ]
+    },
+    "365": {
+      "metric_rows": 24,
+      "dimension_rows": 5,
+      "overall_rows": 1,
+      "label_counts": {
+        "stable": 7,
+        "fluctuating": 8,
+        "insufficient_data": 7,
+        "improving": 2
+      },
+      "overall_label": "fluctuating",
+      "overall_status": "attention",
+      "top_changes": [
+        {
+          "metric": "environmental_audio",
+          "label": "fluctuating",
+          "deviation": -1.8371487996238223,
+          "current_period_value": 47.0190354767184,
+          "reference_period_value": 57.08181470588235,
+          "unit": "dBASPL"
+        },
+        {
+          "metric": "sleep_inbed",
+          "label": "fluctuating",
+          "deviation": 0.25831914893617025,
+          "current_period_value": 415.5,
+          "reference_period_value": 401.0,
+          "unit": "min"
+        },
+        {
+          "metric": "steps",
+          "label": "fluctuating",
+          "deviation": -0.19248254555499503,
+          "current_period_value": 6443.262,
+          "reference_period_value": 8429.23,
+          "unit": "count"
+        }
+      ]
+    }
+  }
+}
+EXIT=0

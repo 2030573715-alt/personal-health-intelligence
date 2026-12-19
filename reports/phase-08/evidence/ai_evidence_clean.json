@@ -1,0 +1,71 @@
+{
+  "db": "/tmp/phi-phase8/db/clean.db",
+  "successful_insights": 1,
+  "failures": [],
+  "items": [
+    {
+      "id": 1,
+      "insight_type": "health_qa",
+      "metric": null,
+      "status": "success",
+      "prompt_version": "health-qa-v1",
+      "model_id": "glm-4.7-flash",
+      "evidence_ids": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6"
+      ],
+      "tool_calls": [
+        {
+          "name": "get_metric_summary",
+          "evidence_id": "E1",
+          "ok": true
+        },
+        {
+          "name": "get_metric_summary",
+          "evidence_id": "E2",
+          "ok": true
+        },
+        {
+          "name": "get_data_coverage",
+          "evidence_id": "E3",
+          "ok": true
+        },
+        {
+          "name": "get_data_coverage",
+          "evidence_id": "E4",
+          "ok": true
+        },
+        {
+          "name": "compare_periods",
+          "evidence_id": "E5",
+          "ok": true
+        },
+        {
+          "name": "compare_periods",
+          "evidence_id": "E6",
+          "ok": true
+        }
+      ],
+      "claim_evidence_count": 12,
+      "validation": {
+        "output_schema": "passed",
+        "numeric_grounding": "passed",
+        "safety": "passed",
+        "data_gaps_required": false,
+        "data_gaps_present": false
+      },
+      "data_gap_count": 0,
+      "usage": {
+        "prompt_tokens": 9864,
+        "completion_tokens": 521,
+        "total_tokens": 10385
+      },
+      "request_id": "b4d21482-d08d-4b3c-9f5e-b7496ef522f1",
+      "problems": []
+    }
+  ]
+}
