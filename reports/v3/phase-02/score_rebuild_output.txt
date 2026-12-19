@@ -1,0 +1,20 @@
+{
+  "status": "completed",
+  "elapsed_seconds": 0.25,
+  "scoring": {
+    "run_id": 1,
+    "evaluation_date": "2026-12-16",
+    "overall_score": 68.99,
+    "overall_rating": "一般",
+    "valid_dimension_count": 4,
+    "status": "sufficient",
+    "dimension_scores": {
+      "recovery": 65.42,
+      "exercise": 81.26,
+      "behavior": 62.53,
+      "stress": 59.39
+    },
+    "factor_count": 26,
+    "included_factor_count": 16
+  }
+}

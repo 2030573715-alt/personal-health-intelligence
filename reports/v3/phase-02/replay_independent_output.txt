@@ -1,0 +1,180 @@
+{
+  "run_id": 1,
+  "evaluation_date": "2026-12-16",
+  "factor_checks": [
+    {
+      "factor": "sleep_total",
+      "current_median": 401.5085,
+      "baseline_median": 393.467,
+      "independent_score": 7.31,
+      "stored_score": 7.31,
+      "stored_rating": "比较健康",
+      "match": true
+    },
+    {
+      "factor": "hrv_sdnn",
+      "current_median": 39.7971,
+      "baseline_median": 40.7615,
+      "independent_score": 5.5,
+      "stored_score": 5.5,
+      "stored_rating": "一般",
+      "match": true
+    },
+    {
+      "factor": "resting_heart_rate",
+      "current_median": 67.5,
+      "baseline_median": 65.0,
+      "independent_score": 3.75,
+      "stored_score": 3.75,
+      "stored_rating": "不太理想",
+      "match": true
+    },
+    {
+      "factor": "respiratory_rate",
+      "current_median": 15.4701,
+      "baseline_median": 15.5152,
+      "independent_score": 10,
+      "stored_score": 10.0,
+      "stored_rating": "状态很好",
+      "match": true
+    },
+    {
+      "factor": "wrist_temperature",
+      "current_median": 36.1196,
+      "baseline_median": 35.9851,
+      "independent_score": 8.83,
+      "stored_score": 8.83,
+      "stored_rating": "比较健康",
+      "match": true
+    },
+    {
+      "factor": "steps",
+      "current_median": 8353.9145,
+      "baseline_median": 6616.483,
+      "independent_score": 7.75,
+      "stored_score": 7.75,
+      "stored_rating": "比较健康",
+      "match": true
+    },
+    {
+      "factor": "exercise_time",
+      "current_median": 24.0,
+      "baseline_median": 13.0,
+      "independent_score": 9.21,
+      "stored_score": 9.21,
+      "stored_rating": "状态很好",
+      "match": true
+    },
+    {
+      "factor": "active_energy",
+      "current_median": 423.564,
+      "baseline_median": 357.2355,
+      "independent_score": 8.05,
+      "stored_score": 8.05,
+      "stored_rating": "比较健康",
+      "match": true
+    },
+    {
+      "factor": "walking_speed",
+      "current_median": 4.451,
+      "baseline_median": 4.4408,
+      "independent_score": 6.15,
+      "stored_score": 6.15,
+      "stored_rating": "一般",
+      "match": true
+    },
+    {
+      "factor": "stand_hours",
+      "current_median": 14.0,
+      "baseline_median": 13.0,
+      "independent_score": 8.7,
+      "stored_score": 8.7,
+      "stored_rating": "比较健康",
+      "match": true
+    },
+    {
+      "factor": "environmental_audio",
+      "current_median": 63.176,
+      "baseline_median": 60.0468,
+      "independent_score": 3.42,
+      "stored_score": 3.42,
+      "stored_rating": "不太理想",
+      "match": true
+    },
+    {
+      "factor": "headphone_audio",
+      "current_median": 54.252,
+      "baseline_median": 56.9343,
+      "independent_score": 9.18,
+      "stored_score": 9.18,
+      "stored_rating": "状态很好",
+      "match": true
+    },
+    {
+      "factor": "sleep_regularity",
+      "current_median": 67.25,
+      "baseline_median": 54.0,
+      "independent_score": 4.59,
+      "stored_score": 4.59,
+      "match": true,
+      "baseline_nights": 88,
+      "current_nights": 30,
+      "kind": "raw_sleep_cluster_derived"
+    },
+    {
+      "factor": "stress_autonomic",
+      "independent_score": 4.62,
+      "stored_score": 4.62,
+      "match": true,
+      "kind": "composite_mean"
+    },
+    {
+      "factor": "stress_sleep",
+      "independent_score": 5.95,
+      "stored_score": 5.95,
+      "match": true,
+      "kind": "composite_mean"
+    },
+    {
+      "factor": "stress_activity",
+      "independent_score": 7.9,
+      "stored_score": 7.9,
+      "match": true,
+      "kind": "composite_mean"
+    }
+  ],
+  "dimension_checks": [
+    {
+      "dimension": "recovery",
+      "independent_score": 65.42,
+      "stored_score": 65.42,
+      "match": true
+    },
+    {
+      "dimension": "exercise",
+      "independent_score": 81.26,
+      "stored_score": 81.26,
+      "match": true
+    },
+    {
+      "dimension": "behavior",
+      "independent_score": 62.53,
+      "stored_score": 62.53,
+      "match": true
+    },
+    {
+      "dimension": "stress",
+      "independent_score": 59.39,
+      "stored_score": 59.39,
+      "match": true
+    }
+  ],
+  "mismatches": [],
+  "overall": {
+    "independent_score": 68.99,
+    "stored_score": 68.99,
+    "valid_dimension_weight": 1.0,
+    "match": true
+  },
+  "ok": true
+}

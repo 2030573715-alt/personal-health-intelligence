@@ -180,7 +180,8 @@
           "basis": "与静息心率/HRV 可能重复加权；V3.0.0 只展示整体心率，不进入评分。",
           "reason_code": "display_only_avoid_duplicate_weighting"
         }
-      ]
+      ],
+      "minimum_valid_factors": 1
     },
     {
       "key": "exercise",
@@ -315,7 +316,8 @@
           "basis": "样本稀疏（约76个日值）；V3.0 明确定义为展示项，不强行评分。",
           "reason_code": "display_only_sparse"
         }
-      ]
+      ],
+      "minimum_valid_factors": 1
     },
     {
       "key": "behavior",
@@ -419,7 +421,8 @@
           "basis": "原始 BasalEnergyBurned 存在但尚未进入 daily_metrics；V3.0 初始状态默认展示，含义确认后再评分。",
           "reason_code": "display_only_daily_metric_not_frozen"
         }
-      ]
+      ],
+      "minimum_valid_factors": 1
     },
     {
       "key": "stress",
@@ -496,7 +499,9 @@
           "reason_code": "subjective_checkins_disabled_by_default",
           "enabled_by_default": false
         }
-      ]
+      ],
+      "minimum_valid_factors": 2
     }
-  ]
+  ],
+  "change_summary": "Initial V3.0.0 four-dimension config: recovery/exercise/behavior/stress weights 40/30/20/10; 26 factors; clinical anchor only sleep_total; display-only items excluded from score"
 }

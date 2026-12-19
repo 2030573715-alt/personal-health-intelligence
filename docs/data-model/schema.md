@@ -309,6 +309,88 @@ Workout 运动记录；支持运动次数/时长/距离/心率等运动分析。
 - INDEX `ix_workouts_import_batch_id`: import_batch_id
 - INDEX `ix_workouts_type_start`: workout_activity_type, start_time_utc
 
+
+### `scoring_rule_versions`
+
+V3.0 新增：版本化评分规则配置（`rules_v3_0.json`）快照。V2 表语义不变。
+
+| 列 | 类型 | 可为空 | 说明 |
+|---|---|---|---|
+| `id` | `INTEGER` | 否 | PK |
+| `rule_version` | `VARCHAR(80)` | 否 | 如 `factor-rules-3.0.0` |
+| `algorithm_version` | `VARCHAR(40)` | 否 | 如 `3.0.0` |
+| `config_json` | `JSON` | 否 | 当次规则配置快照 |
+| `config_path` | `VARCHAR(500)` | 否 | 规则文件路径 |
+| `effective_from` | `DATE` | 否 | 生效日期 |
+| `change_summary` | `VARCHAR(1000)` | 是 | 变更说明 |
+| `created_at` | `DATETIME` | 否 | default=utcnow() |
+
+### `assessment_runs`
+
+V3.0 新增：一次四维评分快照。最新 run 供 V3 API 读取，旧 `rule_version` run 可保留。
+
+| 列 | 类型 | 可为空 | 说明 |
+|---|---|---|---|
+| `id` | `INTEGER` | 否 | PK |
+| `evaluation_date` | `DATE` | 否 | 评估数据截至日 |
+| `period_start` | `DATE` | 否 | 当前窗口开始 |
+| `period_end` | `DATE` | 否 | 当前窗口结束 |
+| `algorithm_version` | `VARCHAR(40)` | 否 | 3.0.0 |
+| `rule_version` | `VARCHAR(80)` | 否 | factor-rules-3.0.0 |
+| `overall_score` | `FLOAT` | 是 | 0–100；不足时为 NULL |
+| `overall_rating` | `VARCHAR(40)` | 是 | 五档中文评级 |
+| `valid_dimension_count` | `INTEGER` | 否 | 有效维度数 |
+| `valid_dimension_weight` | `FLOAT` | 否 | 有效维度权重和 |
+| `status` | `VARCHAR(30)` | 否 | sufficient/partial/insufficient_data |
+| `data_coverage` | `FLOAT` | 是 | 有效维度加权数据覆盖 |
+| `summary_json` | `JSON` | 否 | 结论、缺失维度、caveats |
+| `created_at` | `DATETIME` | 否 | default=utcnow() |
+
+### `dimension_assessments`
+
+V3.0 新增：四维中的一维。
+
+| 列 | 类型 | 可为空 | 说明 |
+|---|---|---|---|
+| `id` | `INTEGER` | 否 | PK |
+| `assessment_run_id` | `INTEGER` | 否 | FK → assessment_runs.id (CASCADE) |
+| `dimension_key` | `VARCHAR(40)` | 否 | recovery/exercise/behavior/stress |
+| `score` | `FLOAT` | 是 | 0–100；NULL=数据不足 |
+| `rating` | `VARCHAR(40)` | 是 | 五档中文评级 |
+| `status` | `VARCHAR(30)` | 否 | sufficient/partial/insufficient_data |
+| `dimension_weight` | `FLOAT` | 否 | 0.4/0.3/0.2/0.1 |
+| `factor_weight_coverage` | `FLOAT` | 否 | 有效参与权重/计划权重 |
+| `data_coverage` | `FLOAT` | 否 | 有效因子覆盖率按权重平均 |
+| `valid_factor_count` | `INTEGER` | 否 | 有效因子数 |
+| `missing_factor_count` | `INTEGER` | 否 | 缺失/未纳入的评分因子数 |
+| `explanation_json` | `JSON` | 否 | 摘要、缺失因子、caveats |
+| `created_at` | `DATETIME` | 否 | default=utcnow() |
+
+### `factor_assessments`
+
+V3.0 新增：一个因子（含 display_only 与排除原因）。
+
+| 列 | 类型 | 可为空 | 说明 |
+|---|---|---|---|
+| `id` | `INTEGER` | 否 | PK |
+| `assessment_run_id` | `INTEGER` | 否 | FK → assessment_runs.id (CASCADE) |
+| `dimension_key` | `VARCHAR(40)` | 否 | 所属维度 |
+| `factor_key` | `VARCHAR(80)` | 否 | 配置内唯一 key |
+| `score` | `FLOAT` | 是 | 0–10；NULL=不评分 |
+| `rating` | `VARCHAR(40)` | 是 | 五档中文评级 |
+| `current_value` | `FLOAT` | 是 | 当前 30 天中位/派生值 |
+| `unit` | `VARCHAR(40)` | 是 | 单位 |
+| `baseline_json` | `JSON` | 否 | 个人基线/派生基线 |
+| `anchors_json` | `JSON` | 否 | 评分锚点 |
+| `coverage_json` | `JSON` | 否 | 有效天/应有天/覆盖 |
+| `included_in_dimension` | `BOOLEAN` | 否 | 是否进入维度分 |
+| `exclusion_reason` | `VARCHAR(80)` | 是 | 数据不足/display_only 等 |
+| `explanation_code` | `VARCHAR(80)` | 是 | 解释规则 code |
+| `rule_version` | `VARCHAR(80)` | 否 | factor-rules-3.0.0 |
+| `explanation_json` | `JSON` | 否 | 中文解释/对比/依据 |
+| `created_at` | `DATETIME` | 否 | default=utcnow() |
+
+
 ## 3. 不在本阶段实现
 
 - 不导入 Apple Health XML；不产生 `health_samples`/`workouts`/`activity_summaries` 的真实行。

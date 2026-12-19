@@ -10,6 +10,12 @@ from app.models.import_batch import ImportBatch
 from app.models.source_asset import SourceAsset
 from app.models.sync_state import SyncState
 from app.models.workout import Workout
+from app.models.v3_assessment import (
+    AssessmentRun,
+    DimensionAssessment,
+    FactorAssessment,
+    ScoringRuleVersion,
+)
 
 __all__ = [
     "ActivitySummary",
@@ -22,4 +28,8 @@ __all__ = [
     "SourceAsset",
     "SyncState",
     "Workout",
+    "AssessmentRun",
+    "DimensionAssessment",
+    "FactorAssessment",
+    "ScoringRuleVersion",
 ]

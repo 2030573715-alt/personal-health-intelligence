@@ -8,12 +8,16 @@ from tests.helpers import downgrade_database, upgrade_database
 
 EXPECTED_TABLES = {
     "activity_summaries",
+    "assessment_runs",
     "daily_metrics",
+    "dimension_assessments",
+    "factor_assessments",
     "health_assessments",
     "health_baselines",
     "health_insights",
     "health_samples",
     "import_batches",
+    "scoring_rule_versions",
     "source_assets",
     "sync_state",
     "workouts",

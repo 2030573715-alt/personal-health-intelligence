@@ -6,12 +6,12 @@
 <!-- V3-KNOWN-ISSUES:START -->
 ## V3.0 升级活跃问题（每 Phase 更新）
 
-> 更新时间：2026-12-20；当前阶段：V3.0 Phase 1 完成（G1 通过）→ Phase 2。
+> 更新时间：2026-12-20；当前阶段：V3.0 Phase 2 完成（G2 通过）→ Phase 3。
 > 进度见 [reports/v3/PROGRESS.md](../reports/v3/PROGRESS.md)；V2 已关闭/历史问题保留在本文件下半部分。
 
 | ID | 发现阶段 | 问题 | 状态 | 影响 | 处理/关闭条件 |
 |---|---|---|---|---|---|
-| V3-KI-01 | Phase 0 | 尚未有 V3 四维评分配置、评分引擎、V3 表与 V3 API；旧五维不能代表 V3 | 部分关闭：Phase 1 配置/规范已冻结（G1 通过）；引擎与 API 待 Phase 2 | V3 首页尚未可用；短期保留 V2 UI | Phase 2 实现并回放通过 G2；配置测试 4 passed |
+| V3-KI-01 | Phase 0 | V3 四维评分/引擎/API 尚未实现 | **已关闭（Phase 2）**：评分引擎 + 4 表 + V3 API 已实现；回放总分 68.99/一般；独立 16/16 因子、4/4 维、overall 一致；143 backend tests passed | V3 前端切换仍待 Phase 4–7（见 V3-KI-03/KI-06） | — |
 | V3-KI-02 | Phase 0 | V2.1 参考数字与 DB 实算有差异：步数日均 7,763.1 而 V2.1 约 7,550；resting_heart_rate 2024 mean 61.18 而 V2.1 写 61.2→64.2（2024 写 60.1）；2024 起始不完整 | 开放（需 Phase 3 报告解释，不能照抄旧数） | 年度趋势文案/评分不得直接引用未复算数字 | Phase 3 `annual_trends_validation.md`/`dedup_audit` 注明范围/口径/样本数，以 DB 为准 |
 | V3-KI-03 | Phase 0 | V2 五维 UI/API 与 V3 四维并存；旧 `health_assessments` 语义与 V3 不兼容 | 开放（设计内） | 旧页面若继续当 V3 会误导 | V3 新 `/api/v1/v3/*` 与四维 UI；旧五维保留 legacy 回归，不作为 V3 数据源；G4 前完成导航切换 |
 | V3-KI-04 | Phase 0 | `sleep_inbed` 只到 2026-08-29（708 天）；`sleep_total` 按醒来日汇总全部 Asleep 段可能包含日间睡眠（观察到 13–14h 的夜晚含午后段） | 开放（数据口径/质量） | 睡眠阶段/作息规律性评分需降级或改用受控规则；旧结论不可高置信 | Phase 1 冻结口径；评分中睡眠时长用已定义 daily_total 并标注；Phase 3/后续核对原始睡眠分段；不补零/不伪造 |

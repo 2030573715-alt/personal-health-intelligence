@@ -8,6 +8,7 @@ import time
 from app.analytics.assessments import rebuild_assessments
 from app.analytics.baselines import rebuild_baselines
 from app.analytics.daily_metrics import rebuild_daily_metrics
+from app.analytics.scoring.engine import rebuild_scoring
 from app.db.session import session_scope
 
 
@@ -16,6 +17,7 @@ def _build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("rebuild", help="rebuild daily_metrics, health_baselines and health_assessments")
     sub.add_parser("assess", help="rebuild trend assessments and dimension summaries only")
+    sub.add_parser("score", help="rebuild the V3.0 four-dimension scoring snapshot")
     return parser
 
 
@@ -38,6 +40,7 @@ def main(argv: list[str] | None = None) -> int:
                 daily = rebuild_daily_metrics(session)
                 baselines = rebuild_baselines(session)
                 assessments = rebuild_assessments(session)
+                scoring = rebuild_scoring(session)
             payload = {
                 "status": "completed",
                 "elapsed_seconds": round(time.time() - started, 2),
@@ -48,6 +51,7 @@ def main(argv: list[str] | None = None) -> int:
                 "baseline_insufficient_rows": baselines.insufficient_rows,
                 "baseline_per_metric": baselines.per_metric,
                 **_assessment_payload(assessments),
+                "scoring": scoring,
             }
         elif args.command == "assess":
             with session_scope() as session:
@@ -56,6 +60,14 @@ def main(argv: list[str] | None = None) -> int:
                 "status": "completed",
                 "elapsed_seconds": round(time.time() - started, 2),
                 **_assessment_payload(assessments),
+            }
+        elif args.command == "score":
+            with session_scope() as session:
+                scoring = rebuild_scoring(session)
+            payload = {
+                "status": "completed",
+                "elapsed_seconds": round(time.time() - started, 2),
+                "scoring": scoring,
             }
         else:
             return 2
