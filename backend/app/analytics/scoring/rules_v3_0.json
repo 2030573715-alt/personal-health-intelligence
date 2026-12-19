@@ -1,0 +1,502 @@
+{
+  "algorithm_version": "3.0.0",
+  "rule_version": "factor-rules-3.0.0",
+  "effective_from": "2026-12-20",
+  "description": "PHI V3.0 four-dimension personal health scoring rules. Product reference anchors, not clinical standards.",
+  "current_window_days": 30,
+  "baseline_window_days": 90,
+  "baseline_fallback_window_days": 180,
+  "minimum_valid_days_default": 21,
+  "rating_bounds": [
+    {
+      "min": 0,
+      "max_exclusive": 3,
+      "label": "明显异常",
+      "key": "critically_low"
+    },
+    {
+      "min": 3,
+      "max_exclusive": 5,
+      "label": "不太理想",
+      "key": "low"
+    },
+    {
+      "min": 5,
+      "max_exclusive": 7,
+      "label": "一般",
+      "key": "fair"
+    },
+    {
+      "min": 7,
+      "max_exclusive": 9,
+      "label": "比较健康",
+      "key": "healthy"
+    },
+    {
+      "min": 9,
+      "max_inclusive": 10,
+      "label": "状态很好",
+      "key": "very_good"
+    }
+  ],
+  "caveats": [
+    "评分用于个人长期观察与信息组织，不是临床量表、医学诊断或疾病预测。",
+    "分数越高只表示在本规则下更接近参考目标或个人常态，不表示越低越差或越高越好的普适结论。"
+  ],
+  "dimensions": [
+    {
+      "key": "recovery",
+      "label": "基础生命体征与恢复",
+      "short_label": "恢复",
+      "weight": 0.4,
+      "description": "心率、HRV、呼吸、睡眠、腕温等恢复相关信号。",
+      "factors": [
+        {
+          "key": "sleep_total",
+          "name": "睡眠总时长",
+          "weight": 3,
+          "unit": "min",
+          "metric": "sleep_total",
+          "method": "clinical_anchor",
+          "direction": "toward_target",
+          "minimum_valid_days": 21,
+          "explanation": "睡眠总时长当前 30 天中位数相对参考锚点（4.5h=0 / 7.5h=10）的位置。",
+          "basis": "V3.0 初始参考锚点：4.5h=0 分、7.5h=10 分，线性插值，高于满分锚点按 10 分封顶。这是产品内的参考映射，不是适用于所有个体的临床标准。",
+          "anchors": {
+            "zero": 270,
+            "full": 450
+          },
+          "min_scale": 0
+        },
+        {
+          "key": "hrv_sdnn",
+          "name": "HRV（SDNN）",
+          "weight": 3,
+          "unit": "ms",
+          "metric": "hrv_sdnn",
+          "method": "personal_baseline",
+          "direction": "higher_is_better",
+          "minimum_valid_days": 21,
+          "explanation": "本期 HRV 中位数相对个人基线的位置；仅在个人基线内解释，不作临床诊断。",
+          "basis": "只用 HKQuantityTypeIdentifierHeartRateVariabilitySDNN；以当前周期之前的个人基线为中心与稳健尺度，比较本期中位数。",
+          "anchors": {
+            "full_z": 1.0,
+            "zero_z": -1.5
+          },
+          "min_scale": 1.0
+        },
+        {
+          "key": "resting_heart_rate",
+          "name": "静息心率",
+          "weight": 3,
+          "unit": "count/min",
+          "metric": "resting_heart_rate",
+          "method": "personal_baseline",
+          "direction": "lower_is_better",
+          "minimum_valid_days": 21,
+          "explanation": "本期静息心率中位数相对个人基线的位置；偏离过小或过大都按个人常态解释。",
+          "basis": "个人基线锚点；方向是相对个人常态的偏离，不把‘越低越好’当作普适规则。",
+          "anchors": {
+            "full_z": 1.0,
+            "zero_z": 1.5
+          },
+          "min_scale": 1.0
+        },
+        {
+          "key": "respiratory_rate",
+          "name": "呼吸频率",
+          "weight": 2,
+          "unit": "count/min",
+          "metric": "respiratory_rate",
+          "method": "personal_baseline",
+          "direction": "two_sided",
+          "minimum_valid_days": 21,
+          "explanation": "本期呼吸频率中位数与个人基线常态带的偏离。",
+          "basis": "个人基线两侧常态带；不预设越高或越低越好；单日变化不触发强结论，使用 30 天中位数。",
+          "anchors": {
+            "full_band_z": 0.5,
+            "zero_band_z": 2.0
+          },
+          "min_scale": 0.5
+        },
+        {
+          "key": "sleep_structure",
+          "name": "睡眠阶段结构",
+          "weight": 2,
+          "unit": "min",
+          "metric": null,
+          "method": "display_only",
+          "direction": "context_dependent",
+          "minimum_valid_days": 21,
+          "explanation": "睡眠阶段结构仅展示，不进入 V3.0.0 维度评分。",
+          "basis": "睡眠阶段（深睡/REM/核心/清醒）已有日指标；V3.0.0 尚未确认阶段口径和评分公式，先展示不评分。",
+          "reason_code": "display_only_rule_not_frozen"
+        },
+        {
+          "key": "oxygen_saturation",
+          "name": "血氧（SpO₂）",
+          "weight": 1,
+          "unit": "%",
+          "metric": "oxygen_saturation",
+          "method": "display_only",
+          "direction": "toward_target",
+          "minimum_valid_days": 30,
+          "explanation": "血氧当前仅展示，不将单次血氧值写成诊断，也不进入评分。",
+          "basis": "V3.0 给出 90%=0、98%=10 的候选参考映射，但默认低权重、需采样质量核验；V3.0.0 不启用评分，只展示趋势与覆盖。",
+          "candidate_anchors": {
+            "zero": 90,
+            "full": 98
+          },
+          "reason_code": "candidate_anchor_not_activated_v3_0_0"
+        },
+        {
+          "key": "wrist_temperature",
+          "name": "睡眠腕温",
+          "weight": 1,
+          "unit": "°C",
+          "metric": "wrist_temperature",
+          "method": "personal_baseline",
+          "direction": "two_sided",
+          "minimum_valid_days": 21,
+          "explanation": "本期睡眠腕温中位数相对个人基线常态带的偏离；旧设备期没有腕温，不做跨阶段比较。",
+          "basis": "个人常态带；数据只从 S11 阶段开始（2026-08-30 起），只在同阶段内比较，须标注可比性。",
+          "anchors": {
+            "full_band_z": 0.5,
+            "zero_band_z": 2.0
+          },
+          "min_scale": 0.1,
+          "source_note": "S11 wrist-temperature only from 2026-08-30; compare within that phase."
+        },
+        {
+          "key": "heart_rate",
+          "name": "整体心率",
+          "weight": 1,
+          "unit": "count/min",
+          "metric": "heart_rate",
+          "method": "display_only",
+          "direction": "context_dependent",
+          "minimum_valid_days": 21,
+          "explanation": "整体心率仅展示，避免与静息心率重复加权。",
+          "basis": "与静息心率/HRV 可能重复加权；V3.0.0 只展示整体心率，不进入评分。",
+          "reason_code": "display_only_avoid_duplicate_weighting"
+        }
+      ]
+    },
+    {
+      "key": "exercise",
+      "label": "运动与体能",
+      "short_label": "运动",
+      "weight": 0.3,
+      "description": "去重步数、锻炼时长、活动能量、运动频率与步行速度。",
+      "factors": [
+        {
+          "key": "steps",
+          "name": "去重后步数",
+          "weight": 3,
+          "unit": "count",
+          "metric": "steps",
+          "method": "personal_baseline",
+          "direction": "higher_is_better",
+          "minimum_valid_days": 21,
+          "explanation": "本期去重步数中位数相对个人基线的位置。",
+          "basis": "使用 daily-v1 的按分钟来源优先级去重步数（Watch > iPhone > 其他，不直接相加）；以个人基线为锚点。",
+          "min_scale": 100.0,
+          "anchors": {
+            "full_z": 1.0,
+            "zero_z": -1.5
+          }
+        },
+        {
+          "key": "exercise_time",
+          "name": "锻炼时长",
+          "weight": 3,
+          "unit": "min",
+          "metric": "exercise_time",
+          "method": "personal_baseline",
+          "direction": "higher_is_better",
+          "minimum_valid_days": 21,
+          "explanation": "本期锻炼时长中位数相对个人基线的位置。",
+          "basis": "使用 daily_metrics.exercise_time（Apple Exercise Time 优先、无摘要时原始回退）；至少 12 个正锻炼分钟的有效运动日。",
+          "min_scale": 5.0,
+          "anchors": {
+            "full_z": 1.0,
+            "zero_z": -1.5
+          },
+          "minimum_positive_days": 12
+        },
+        {
+          "key": "workout_count",
+          "name": "运动频率",
+          "weight": 2,
+          "unit": "次/日",
+          "metric": "workout_count",
+          "method": "personal_baseline",
+          "direction": "higher_is_better",
+          "minimum_valid_days": 21,
+          "explanation": "本期运动频率相对个人基线的位置；最近没有 workout 记录时不生成频率结论。",
+          "basis": "有效 workout 记录按本地开始日期汇总；至少 8 个有效周数据；没有 workout 记录的日期不补 0，不推断为 0 次。",
+          "min_scale": 0.25,
+          "anchors": {
+            "full_z": 1.0,
+            "zero_z": -1.5
+          },
+          "minimum_valid_weeks": 8
+        },
+        {
+          "key": "active_energy",
+          "name": "活动能量",
+          "weight": 2,
+          "unit": "kcal",
+          "metric": "active_energy",
+          "method": "personal_baseline",
+          "direction": "higher_is_better",
+          "minimum_valid_days": 21,
+          "explanation": "本期活动能量中位数相对个人基线的位置（仅相对观察，不是‘越多越好’的医学结论）。",
+          "basis": "ActivitySummary 的 active_energy_kcal 优先；个人基线锚点；不把消耗高低直接等同健康好坏。",
+          "min_scale": 10.0,
+          "anchors": {
+            "full_z": 1.0,
+            "zero_z": -1.5
+          }
+        },
+        {
+          "key": "heart_rate_intensity",
+          "name": "心率区间/运动强度",
+          "weight": 2,
+          "unit": "count/min",
+          "metric": null,
+          "method": "display_only",
+          "direction": "context_dependent",
+          "minimum_valid_days": 12,
+          "explanation": "运动强度仅展示项，不进入 V3.0.0 评分。",
+          "basis": "需要可靠的 workout 心率区间统计；V3.0.0 未验证区间计算，先不评分。",
+          "reason_code": "display_only_rule_not_verified"
+        },
+        {
+          "key": "walking_speed",
+          "name": "步行速度",
+          "weight": 1,
+          "unit": "km/h",
+          "metric": "walking_speed",
+          "method": "personal_baseline",
+          "direction": "higher_is_better",
+          "minimum_valid_days": 21,
+          "explanation": "本期步行速度中位数相对个人基线的位置。",
+          "basis": "使用 walking_speed 日指标（iPhone 优先）；个人基线锚点；不同记录类型不直接混算。",
+          "min_scale": 0.1,
+          "anchors": {
+            "full_z": 1.0,
+            "zero_z": -1.5
+          }
+        },
+        {
+          "key": "floors_climbed",
+          "name": "爬楼层数",
+          "weight": 1,
+          "unit": "count",
+          "metric": null,
+          "method": "display_only",
+          "direction": "higher_is_better",
+          "minimum_valid_days": 21,
+          "explanation": "爬楼层数为展示候选，不进入 V3.0.0 评分。",
+          "basis": "原始 FlightsClimbed 存在但 V3.0.0 daily engine 尚未冻结其日汇总/评分公式；先展示/后续处理。",
+          "reason_code": "display_only_daily_metric_not_frozen"
+        },
+        {
+          "key": "vo2max",
+          "name": "最大摄氧量（VO₂ Max）",
+          "weight": 0,
+          "unit": "mL/min·kg",
+          "metric": "vo2max",
+          "method": "display_only",
+          "direction": "higher_is_better",
+          "minimum_valid_days": 20,
+          "explanation": "VO₂ Max 仅展示趋势，不参与评分。",
+          "basis": "样本稀疏（约76个日值）；V3.0 明确定义为展示项，不强行评分。",
+          "reason_code": "display_only_sparse"
+        }
+      ]
+    },
+    {
+      "key": "behavior",
+      "label": "日常行为与生活环境",
+      "short_label": "行为",
+      "weight": 0.2,
+      "description": "作息规律性、站立行为与环境声音暴露。",
+      "factors": [
+        {
+          "key": "sleep_regularity",
+          "name": "作息规律性",
+          "weight": 3,
+          "unit": "min",
+          "metric": null,
+          "method": "personal_baseline",
+          "direction": "lower_is_better",
+          "minimum_valid_days": 21,
+          "explanation": "本期主要睡眠的入睡/醒来时间相对个人基线中位的平均偏离（分钟）；数值越低表示作息越规律。",
+          "basis": "从原始睡眠段识别每晚主要睡眠簇（Watch 优先、相邻段间隔≤3h、取最长簇），以入睡/醒来相对个人基线中位的平均绝对偏离（分钟）为当前值；越低越规律。",
+          "min_scale": 10.0,
+          "anchors": {
+            "full_z": 1.0,
+            "zero_z": 1.5
+          },
+          "value_source": "sleep_schedule_irregularity"
+        },
+        {
+          "key": "stand_hours",
+          "name": "站立行为",
+          "weight": 2,
+          "unit": "h",
+          "metric": "stand_hours",
+          "method": "personal_baseline",
+          "direction": "higher_is_better",
+          "minimum_valid_days": 21,
+          "explanation": "本期站立小时（h）中位数相对个人基线的位置。",
+          "basis": "使用 ActivitySummary 的 standHours（小时，不是站立分钟）；个人基线。",
+          "min_scale": 0.5,
+          "anchors": {
+            "full_z": 1.0,
+            "zero_z": -1.5
+          }
+        },
+        {
+          "key": "environmental_audio",
+          "name": "环境噪声暴露",
+          "weight": 1,
+          "unit": "dBASPL",
+          "metric": "environmental_audio",
+          "method": "personal_baseline",
+          "direction": "lower_is_better",
+          "minimum_valid_days": 21,
+          "explanation": "本期环境音量日均中位数相对个人基线的位置；仅环境暴露观察。",
+          "basis": "使用 environmental_audio 日均 dBASPL（已有单位/采样口径：日平均值）；个人基线低暴露为较好；不是听力诊断。",
+          "min_scale": 1.0,
+          "anchors": {
+            "full_z": 1.0,
+            "zero_z": 1.5
+          }
+        },
+        {
+          "key": "headphone_audio",
+          "name": "耳机声音暴露",
+          "weight": 1,
+          "unit": "dBASPL",
+          "metric": "headphone_audio",
+          "method": "personal_baseline",
+          "direction": "lower_is_better",
+          "minimum_valid_days": 21,
+          "explanation": "本期耳机音量日均中位数相对个人基线的位置；仅暴露观察。",
+          "basis": "使用 headphone_audio 日均 dBASPL；个人基线低暴露为较好；不构成听力诊断。",
+          "min_scale": 1.0,
+          "anchors": {
+            "full_z": 1.0,
+            "zero_z": 1.5
+          }
+        },
+        {
+          "key": "daylight",
+          "name": "日照时间",
+          "weight": 1,
+          "unit": "min",
+          "metric": null,
+          "method": "display_only",
+          "direction": "context_dependent",
+          "minimum_valid_days": 21,
+          "explanation": "日照时间默认仅展示，不进入 V3.0.0 评分。",
+          "basis": "原始 TimeInDaylight 存在但 V3.0.0 未从 daily engine 发布；按 V3.0 初始状态默认展示。",
+          "reason_code": "display_only_daily_metric_not_frozen"
+        },
+        {
+          "key": "basal_energy",
+          "name": "基础能量消耗",
+          "weight": 1,
+          "unit": "kcal",
+          "metric": null,
+          "method": "display_only",
+          "direction": "context_dependent",
+          "minimum_valid_days": 30,
+          "explanation": "基础能量消耗暂只展示，不进入评分。",
+          "basis": "原始 BasalEnergyBurned 存在但尚未进入 daily_metrics；V3.0 初始状态默认展示，含义确认后再评分。",
+          "reason_code": "display_only_daily_metric_not_frozen"
+        }
+      ]
+    },
+    {
+      "key": "stress",
+      "label": "心理与压力状态",
+      "short_label": "压力",
+      "weight": 0.1,
+      "description": "基于 HRV、静息心率、睡眠和活动信号的辅助观察视角，不是直接心理测量。",
+      "factors": [
+        {
+          "key": "stress_autonomic",
+          "name": "HRV + 静息心率组合",
+          "weight": 3,
+          "unit": "分",
+          "metric": null,
+          "method": "inferred_composite",
+          "direction": "context_dependent",
+          "minimum_valid_days": 21,
+          "explanation": "HRV 与静息心率因子分的平均，作为压力相关生理信号的辅助推断。",
+          "basis": "复用恢复维度的 HRV 与静息心率因子分；两者都必须具备有效数据，不能由单一指标独立得出高压力结论。",
+          "sources": [
+            "hrv_sdnn",
+            "resting_heart_rate"
+          ],
+          "aggregation": "mean_of_source_scores",
+          "require_all_sources": true
+        },
+        {
+          "key": "stress_sleep",
+          "name": "睡眠恢复信号",
+          "weight": 3,
+          "unit": "分",
+          "metric": null,
+          "method": "inferred_composite",
+          "direction": "context_dependent",
+          "minimum_valid_days": 21,
+          "explanation": "睡眠总时长与作息规律性因子分的平均，作为睡眠恢复辅助信号。",
+          "basis": "复用睡眠总时长与作息规律性因子分；复用信号只作为辅助观察视角。",
+          "sources": [
+            "sleep_total",
+            "sleep_regularity"
+          ],
+          "aggregation": "mean_of_source_scores",
+          "require_all_sources": true
+        },
+        {
+          "key": "stress_activity",
+          "name": "活动变化信号",
+          "weight": 2,
+          "unit": "分",
+          "metric": null,
+          "method": "inferred_composite",
+          "direction": "context_dependent",
+          "minimum_valid_days": 21,
+          "explanation": "步数与活动能量因子分的平均，作为活动变化辅助信号。",
+          "basis": "复用去重步数与活动能量因子分；只表示活动量相对个人基线的变化。",
+          "sources": [
+            "steps",
+            "active_energy"
+          ],
+          "aggregation": "mean_of_source_scores",
+          "require_all_sources": true
+        },
+        {
+          "key": "subjective_stress",
+          "name": "主观压力/情绪打卡",
+          "weight": 2,
+          "unit": "score",
+          "metric": null,
+          "method": "display_only",
+          "direction": "context_dependent",
+          "minimum_valid_days": 7,
+          "explanation": "主观压力/情绪打卡默认关闭且当前无记录，不进入评分。",
+          "basis": "V3.0 预留主观打卡（压力/情绪/精力），默认关闭；当前没有用户自报记录，不能自动生成/回填。",
+          "reason_code": "subjective_checkins_disabled_by_default",
+          "enabled_by_default": false
+        }
+      ]
+    }
+  ]
+}
