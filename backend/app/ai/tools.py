@@ -28,6 +28,7 @@ from app.analytics.assessments import (
     latest_snapshot,
 )
 from app.analytics.queries import get_series
+from app.analytics.scoring.v3_service import build_dimension, build_overview
 from app.analytics.metrics import METRICS
 from app.models.health_insight import HealthInsight
 
@@ -39,6 +40,7 @@ TOOL_NAMES = (
     "get_data_coverage",
     "get_recent_insights",
     "list_metrics",
+    "get_v3_scoring",
 )
 # Keys deliberately never copied into an AI-visible tool result.
 SENSITIVE_KEYS = {
@@ -98,6 +100,11 @@ class HealthAssessmentArgs(BaseModel):
         if value != OVERALL_DIMENSION_CODE and value not in DIMENSION_BY_CODE:
             raise ValueError("unknown dimension")
         return value
+
+
+class V3ScoringArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    dimension: Literal["overall", "recovery", "exercise", "behavior", "stress"] = "overall"
 
 
 class RecentInsightsArgs(BaseModel):
@@ -173,6 +180,15 @@ class HealthToolRegistry:
                 _metric_window_schema("Coverage and sufficiency of a metric window."),
             ),
             _tool(
+                "get_v3_scoring",
+                "Read the V3.0 four-dimension score snapshot (recovery/exercise/behavior/stress or overall), including scores, ratings, coverage, valid weights, exclusion reasons and explanations. Never calculate scores yourself.",
+                {
+                    "type": "object",
+                    "properties": {"dimension": {"type": "string", "enum": ["overall", "recovery", "exercise", "behavior", "stress"], "default": "overall"}},
+                    "additionalProperties": False,
+                },
+            ),
+            _tool(
                 "get_recent_insights",
                 "Read the most recent successful AI insights (no raw health records).",
                 {
@@ -211,6 +227,9 @@ class HealthToolRegistry:
             elif name == "get_health_assessment":
                 args = HealthAssessmentArgs.model_validate(raw_arguments)
                 result = self.get_health_assessment(args.dimension, args.window)
+            elif name == "get_v3_scoring":
+                args = V3ScoringArgs.model_validate(raw_arguments)
+                result = self.get_v3_scoring(args.dimension)
             elif name == "get_recent_insights":
                 args = RecentInsightsArgs.model_validate(raw_arguments)
                 result = self.get_recent_insights(args.limit)
@@ -454,6 +473,52 @@ class HealthToolRegistry:
             "minimum_valid_days": series.minimum_valid_days,
             "sufficient": series.sufficient,
         }
+
+    def get_v3_scoring(self, dimension: str = "overall") -> dict:
+        overview = build_overview(self.session)
+        if overview is None:
+            return {"found": False, "message": "No V3.0 score snapshot is available; run analytics rebuild first."}
+        evaluation = overview["evaluation"]
+
+        def compact_evaluation(ev: dict) -> dict:
+            return {
+                "evaluation_date": str(ev.get("evaluation_date", "")),
+                "period_start": str(ev.get("period_start", "")), "period_end": str(ev.get("period_end", "")),
+                "algorithm_version": ev.get("algorithm_version"), "rule_version": ev.get("rule_version"),
+                "overall_score": ev.get("overall_score"), "overall_rating": ev.get("overall_rating"),
+                "overall_status": ev.get("overall_status"), "valid_dimension_count": ev.get("valid_dimension_count"),
+                "valid_dimension_weight": ev.get("valid_dimension_weight"),
+                "data_coverage": ev.get("data_coverage"), "headline_base": ev.get("headline_base", ""),
+                "missing_dimensions": ev.get("missing_dimensions", []), "caveats": ev.get("caveats", []),
+            }
+
+        dimensions = [
+            {key: d.get(key) for key in ("dimension_key", "label", "short_label", "score", "rating", "status", "weight",
+                                         "factor_weight_coverage", "data_coverage", "valid_factor_count",
+                                         "missing_factor_count", "summary")}
+            for d in overview["dimensions"]
+        ]
+        base = {"found": True, "evaluation": compact_evaluation(evaluation), "dimensions": dimensions}
+        if dimension == "overall":
+            return base
+        detail = build_dimension(self.session, dimension)
+        if detail is None:
+            return {"found": False, "message": "Unknown V3.0 dimension."}
+        factors = []
+        for f in detail["factors"]:
+            explanation = f.get("explanation") or {}
+            factors.append({
+                "factor_key": f.get("factor_key"), "factor_name": f.get("factor_name"),
+                "weight": f.get("weight"), "unit": f.get("unit"), "method": f.get("method"),
+                "direction": f.get("direction"), "score": f.get("score"), "rating": f.get("rating"),
+                "current_value": f.get("current_value"), "baseline": f.get("baseline"),
+                "anchors": f.get("anchors"), "coverage": f.get("coverage"), "comparison": f.get("comparison"),
+                "included_in_dimension": f.get("included_in_dimension"), "exclusion_reason": f.get("exclusion_reason"),
+                "explanation": explanation.get("summary", ""),
+            })
+        base["dimension"] = next((d for d in dimensions if d.get("dimension_key") == dimension), None)
+        base["factors"] = factors
+        return base
 
     def get_recent_insights(self, limit: int) -> dict:
         rows = list(

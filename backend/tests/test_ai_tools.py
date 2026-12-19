@@ -12,6 +12,7 @@ from app.ai.tools import (
     assert_safe_payload,
 )
 from app.analytics.assessments import rebuild_assessments
+from app.analytics.scoring.engine import rebuild_scoring
 from tests.analytics_fixtures import add_daily_value
 
 END = date(2026, 12, 31)
@@ -24,6 +25,7 @@ def make_registry(session_factory) -> HealthToolRegistry:
             add_daily_value(session, "heart_rate", start + timedelta(days=offset), 60.0)
         session.flush()
         rebuild_assessments(session, end_date=END)
+        rebuild_scoring(session)
         session.commit()
         return HealthToolRegistry(session)
 
@@ -31,7 +33,7 @@ def make_registry(session_factory) -> HealthToolRegistry:
 def test_tool_allowlist_is_exactly_the_read_only_contract() -> None:
     assert set(TOOL_NAMES) == {
         "get_metric_summary", "compare_periods", "get_health_assessment",
-        "get_data_coverage", "get_recent_insights", "list_metrics",
+        "get_data_coverage", "get_recent_insights", "list_metrics", "get_v3_scoring",
     }
     assert "execute_sql" not in TOOL_NAMES
     assert "read_file" not in TOOL_NAMES
@@ -156,3 +158,19 @@ def test_recent_insights_tool_only_returns_successful_saved_rows(session_factory
     result = registry.call("get_recent_insights", {"limit": 5})
     assert len(result["insights"]) == 1
     assert result["insights"][0]["text"] == "previous summary"
+
+
+def test_get_v3_scoring_exposes_four_dimension_scores_not_raw_data(session_factory) -> None:
+    registry = make_registry(session_factory)
+    result = registry.call("get_v3_scoring", {"dimension": "overall"})
+    assert result["found"] is True
+    assert len(result["dimensions"]) == 4
+    assert "overall_score" in result["evaluation"]
+    assert "overall_rating" in result["evaluation"]
+    assert result["evaluation"]["algorithm_version"] == "3.0.0"
+    detail = registry.call("get_v3_scoring", {"dimension": "recovery"})
+    assert detail["found"] is True and len(detail["factors"]) == 8
+    assert detail["factors"][0]["factor_key"] == "sleep_total"
+    assert "score" in detail["factors"][0] and "included_in_dimension" in detail["factors"][0]
+    with pytest.raises(ToolError):
+        registry.call("get_v3_scoring", {"dimension": "not_a_dimension"})

@@ -1,55 +1,62 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue'
 
-import { DIMENSIONS, DIMENSION_BY_CODE, isDimensionCode } from './constants'
+import { V3_DIMENSIONS as DIMENSIONS, V3_DIMENSION_BY_KEY as DIMENSION_BY_CODE, isV3DimensionKey as isDimensionCode } from './v3Constants'
 import { buildHash, useRoute } from './router'
 const AiView = defineAsyncComponent(() => import('./views/AiView.vue'))
-const DashboardView = defineAsyncComponent(() => import('./views/DashboardView.vue'))
-const DimensionView = defineAsyncComponent(() => import('./views/DimensionView.vue'))
+const CurrentStatusView = defineAsyncComponent(() => import('./views/CurrentStatusView.vue'))
+const DimensionDetailView = defineAsyncComponent(() => import('./views/DimensionDetailView.vue'))
+const FactorDetailView = defineAsyncComponent(() => import('./views/FactorDetailView.vue'))
+const LongevityView = defineAsyncComponent(() => import('./views/LongevityView.vue'))
+const MetricDetailView = defineAsyncComponent(() => import('./views/MetricDetailView.vue'))
 const ProfileView = defineAsyncComponent(() => import('./views/ProfileView.vue'))
-const TrendsView = defineAsyncComponent(() => import('./views/TrendsView.vue'))
 
 const route = useRoute()
 const mobileNavOpen = ref(false)
 
 const mainNav = [
-  { path: '/dashboard', label: '健康总览', glyph: '总', description: '整体状态与数据质量' },
-  { path: '/trends', label: '长期趋势', glyph: '势', description: '指标与时间窗口' },
-  { path: '/ai', label: 'AI 洞察与对话', glyph: 'AI', description: '证据、校验与问答' },
-  { path: '/profile', label: '健康档案与导入', glyph: '档', description: '数据档案与导入批次' },
+  { path: '/dashboard', label: '当前状态', glyph: '态', description: '总分、四瓣花与重点变化' },
+  { path: '/longevity', label: '长期趋势', glyph: '势', description: '按类别组织的指标卡片墙' },
+  { path: '/ai', label: 'AI 洞察', glyph: 'AI', description: '证据、校验与问答' },
+  { path: '/profile', label: '健康档案', glyph: '档', description: '覆盖、设备与导入' },
 ] as const
 
 const currentView = computed<Component | null>(() => {
   const path = route.value.path
-  if (path === '/' || path === '/dashboard') return DashboardView
-  if (path === '/trends') return TrendsView
+  if (path === '/' || path === '/dashboard') return CurrentStatusView
+  if (path === '/longevity' || path === '/trends') return LongevityView
   if (path === '/ai') return AiView
   if (path === '/profile') return ProfileView
   if (path.startsWith('/assessment/')) {
     const code = path.split('/')[2] ?? ''
-    return isDimensionCode(code) ? DimensionView : null
+    return isDimensionCode(code) ? DimensionDetailView : null
   }
+  if (path.startsWith('/factor/')) return FactorDetailView
+  if (path.startsWith('/metric/')) return MetricDetailView
   return null
 })
 
 const currentTitle = computed(() => {
   const path = route.value.path
-  if (path === '/' || path === '/dashboard') return '健康总览'
-  if (path === '/trends') return '长期趋势'
-  if (path === '/ai') return 'AI 洞察与对话'
-  if (path === '/profile') return '健康档案与数据导入'
+  if (path === '/' || path === '/dashboard') return '当前状态'
+  if (path === '/longevity' || path === '/trends') return '长期趋势'
+  if (path === '/ai') return 'AI 洞察'
+  if (path === '/profile') return '健康档案'
   if (path.startsWith('/assessment/')) {
     const code = path.split('/')[2] ?? ''
-    return isDimensionCode(code) ? DIMENSION_BY_CODE[code].label : '专项评估'
+    return isDimensionCode(code) ? DIMENSION_BY_CODE[code].label : '评估维度'
   }
+  if (path.startsWith('/factor/')) return '因子解释'
+  if (path.startsWith('/metric/')) return '指标下钻'
   return '页面未找到'
 })
 
 const currentContext = computed(() => {
-  if (route.value.path.startsWith('/assessment/')) return '五维专项评估'
-  if (route.value.path === '/trends') return '指标长期趋势'
-  if (route.value.path === '/ai') return '后端 AI 服务'
-  if (route.value.path === '/profile') return '本地数据与导入'
+  if (route.value.path.startsWith('/assessment/')) return '四维评估'
+  if (route.value.path.startsWith('/factor/') || route.value.path.startsWith('/metric/')) return '从结论到证据'
+  if (route.value.path === '/longevity' || route.value.path === '/trends') return '长期趋势卡片墙'
+  if (route.value.path === '/ai') return '后端 AI 证据'
+  if (route.value.path === '/profile') return '本地数据、覆盖与设备'
   return 'Personal Health Intelligence'
 })
 
@@ -119,26 +126,26 @@ onBeforeUnmount(() => {
         </a>
       </nav>
 
-      <nav class="nav-group" aria-label="五维评估导航">
-        <p class="nav-heading">五维评估</p>
+      <nav class="nav-group" aria-label="四维评估导航">
+        <p class="nav-heading">四维评估</p>
         <a
           v-for="dimension in DIMENSIONS"
-          :key="dimension.code"
+          :key="dimension.key"
           class="nav-link nav-link-sub"
-          :class="{ active: route.path === `/assessment/${dimension.code}` }"
-          :href="buildHash(`/assessment/${dimension.code}`)"
-          :aria-current="route.path === `/assessment/${dimension.code}` ? 'page' : undefined"
+          :class="{ active: route.path === `/assessment/${dimension.key}` }"
+          :href="buildHash(`/assessment/${dimension.key}`)"
+          :aria-current="route.path === `/assessment/${dimension.key}` ? 'page' : undefined"
           :title="dimension.description"
           @click="closeNav"
         >
           <span class="nav-glyph nav-glyph-dimension" aria-hidden="true">{{ dimension.glyph }}</span>
-          <span class="nav-label">{{ dimension.shortLabel }}</span>
+          <span class="nav-label">{{ dimension.short }}</span>
         </a>
       </nav>
 
       <div class="sidebar-footer">
-        <span class="phase-badge">PHASE 7</span>
-        <p>分阶段构建 · 仅统计趋势，不作医疗诊断</p>
+        <span class="phase-badge">V3.0</span>
+        <p>四维评估 · 先结论后证据 · 不作医疗诊断</p>
       </div>
     </aside>
 

@@ -1,0 +1,59 @@
+PASS dashboard headline arrives
+desktop/dashboard {"url":"http://127.0.0.1:5173/#/dashboard","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1427,"loading":false,"errorText":false,"hasCanvas":false}
+PASS dashboard loaded, 4 flower petals, real values, no overflow :: {"url":"http://127.0.0.1:5173/#/dashboard","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1427,"loading":false,"errorText":false,"hasCanvas":false}
+SHOT dashboard-desktop
+flower->recovery {"url":"http://127.0.0.1:5173/#/assessment/recovery","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":2560,"loading":false,"errorText":false,"hasCanvas":false}
+PASS clicking a petal navigates to the correct V3 dimension :: "http://127.0.0.1:5173/#/assessment/recovery"
+PASS recovery dimension loaded with 8 factor cards and caveats :: 8
+SHOT dimension-recovery-desktop
+desktop/dimension/exercise {"url":"http://127.0.0.1:5173/#/assessment/exercise","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":2378,"loading":false,"errorText":false,"hasCanvas":false}
+PASS exercise dimension is accessible :: {"url":"http://127.0.0.1:5173/#/assessment/exercise","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":2378,"loading":false,"errorText":false,"hasCanvas":false}
+desktop/dimension/behavior {"url":"http://127.0.0.1:5173/#/assessment/behavior","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":2023,"loading":false,"errorText":false,"hasCanvas":false}
+PASS behavior dimension is accessible :: {"url":"http://127.0.0.1:5173/#/assessment/behavior","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":2023,"loading":false,"errorText":false,"hasCanvas":false}
+desktop/dimension/stress {"url":"http://127.0.0.1:5173/#/assessment/stress","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1925,"loading":false,"errorText":false,"hasCanvas":false}
+PASS stress dimension is accessible :: {"url":"http://127.0.0.1:5173/#/assessment/stress","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1925,"loading":false,"errorText":false,"hasCanvas":false}
+PASS stress shows auxiliary-inference disclaimer and disabled subjective switch
+SHOT dimension-stress-desktop
+metric/hrv_sdnn {"url":"http://127.0.0.1:5173/#/metric/hrv_sdnn?window=90","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":908,"loading":false,"errorText":false,"hasCanvas":true}
+PASS metric drilldown has real ECharts chart and window tabs :: {"url":"http://127.0.0.1:5173/#/metric/hrv_sdnn?window=90","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":908,"loading":false,"errorText":false,"hasCanvas":true}
+SHOT metric-hrv-desktop
+PASS metric window switch updates URL :: "http://127.0.0.1:5173/#/metric/hrv_sdnn?window=7"
+PASS sparse vo2max 30d hides chart and shows data-insufficient message :: {"url":"http://127.0.0.1:5173/#/metric/vo2max?window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":763,"loading":false,"errorText":false,"hasCanvas":false}
+SHOT metric-vo2max-insufficient-desktop
+longevity {"url":"http://127.0.0.1:5173/#/longevity?window=90","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":3378,"loading":false,"errorText":false,"hasCanvas":false}
+PASS longevity groups cards and annual table are present :: 24
+SHOT longevity-desktop
+PASS longevity window 365 switch works :: "http://127.0.0.1:5173/#/longevity?window=365"
+PASS longevity all-history window works
+PASS AI page loads without auto generation
+ai {"url":"http://127.0.0.1:5173/#/ai","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":5707,"loading":false,"errorText":false,"hasCanvas":false}
+PASS AI page shows V3 boundary note :: {"url":"http://127.0.0.1:5173/#/ai","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":5707,"loading":false,"errorText":false,"hasCanvas":false}
+PASS health record shows V3 coverage/devices summary
+SHOT profile-desktop
+PASS derived factor page loads :: {"url":"http://127.0.0.1:5173/#/factor/behavior/sleep_regularity","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":803,"loading":false,"errorText":false,"hasCanvas":false}
+PASS 404 renders
+mobile/dashboard {"url":"http://127.0.0.1:5173/#/dashboard","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":1423,"loading":false,"errorText":false,"hasCanvas":false}
+PASS mobile dashboard: no horizontal overflow :: {"scrollWidth":390,"innerWidth":390}
+mobile/longevity {"url":"http://127.0.0.1:5173/#/longevity?window=90","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":3374,"loading":false,"errorText":false,"hasCanvas":false}
+PASS mobile longevity: no horizontal overflow :: {"scrollWidth":390,"innerWidth":390}
+mobile/recovery {"url":"http://127.0.0.1:5173/#/assessment/recovery","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":2556,"loading":false,"errorText":false,"hasCanvas":false}
+PASS mobile recovery: no horizontal overflow :: {"scrollWidth":390,"innerWidth":390}
+mobile/stress {"url":"http://127.0.0.1:5173/#/assessment/stress","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":1921,"loading":false,"errorText":false,"hasCanvas":false}
+PASS mobile stress: no horizontal overflow :: {"scrollWidth":390,"innerWidth":390}
+mobile/metric {"url":"http://127.0.0.1:5173/#/metric/hrv_sdnn?window=90","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":904,"loading":false,"errorText":false,"hasCanvas":true}
+PASS mobile metric: no horizontal overflow :: {"scrollWidth":390,"innerWidth":390}
+mobile/ai {"url":"http://127.0.0.1:5173/#/ai","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":5703,"loading":false,"errorText":false,"hasCanvas":false}
+PASS mobile ai: no horizontal overflow :: {"scrollWidth":390,"innerWidth":390}
+mobile/profile {"url":"http://127.0.0.1:5173/#/profile","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":4608,"loading":false,"errorText":false,"hasCanvas":false}
+PASS mobile profile: no horizontal overflow :: {"scrollWidth":390,"innerWidth":390}
+SHOT dashboard-mobile
+PASS mobile flower petals are still 4 and within viewport
+PASS mobile tap on petal navigates :: "http://127.0.0.1:5173/#/assessment/exercise"
+theme {"dark":true,"reduced":true,"bg":"#0c111a","glass":"rgba(23, 32, 47, 0.66)","transition":"1e-05s"}
+PASS dark theme tokens applied to page :: {"dark":true,"reduced":true,"bg":"#0c111a","glass":"rgba(23, 32, 47, 0.66)","transition":"1e-05s"}
+PASS reduced-motion media takes effect :: {"dark":true,"reduced":true,"bg":"#0c111a","glass":"rgba(23, 32, 47, 0.66)","transition":"1e-05s"}
+SHOT dashboard-dark-desktop
+EXCEPTIONS []
+CONSOLE_ERRORS []
+FAILURES []
+FINAL {"failures":0,"exceptions":0,"consoleErrors":0}

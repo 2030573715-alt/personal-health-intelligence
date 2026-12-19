@@ -4,6 +4,7 @@ import { computed, onMounted, ref } from 'vue'
 import HealthStatus from '../components/HealthStatus.vue'
 import PageHeading from '../components/PageHeading.vue'
 import StatePanel from '../components/StatePanel.vue'
+import V3RecordSummary from '../components/V3RecordSummary.vue'
 import StatusPill from '../components/StatusPill.vue'
 import { asApiError, type ApiError } from '../api/client'
 import { fetchMetrics } from '../api/healthData'
@@ -137,8 +138,8 @@ onMounted(() => {
 <template>
   <div class="view-stack">
     <PageHeading
-      eyebrow="PROFILE & DATA"
-      title="健康档案与数据导入"
+      eyebrow="V3.0 · HEALTH RECORD"
+      title="健康档案"
       description="查看数据档案、指标覆盖和导入历史，并把新的 Apple Health ZIP/XML 交给后端导入。档案只展示本地已有数据，不填写虚构的个人资料。"
     />
 
@@ -146,6 +147,8 @@ onMounted(() => {
     <StatePanel v-else-if="error" kind="error" :error="error" action-label="重新加载" @retry="loadData" />
 
     <template v-else>
+      <V3RecordSummary />
+
       <section class="panel profile-hero">
         <div class="profile-copy">
           <p class="section-kicker">LOCAL HEALTH PROFILE</p>

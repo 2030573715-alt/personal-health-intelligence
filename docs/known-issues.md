@@ -1,24 +1,27 @@
 # 待解决问题 / 已知限制
 
-> 更新时间：2026-12-20（V3.0 Phase 0 审计；V2 记录见下文）
+> 更新时间：2026-12-20（V3.0 Phase 0–8 完成；V2 记录见下文）
 > 本文记录 V2.0 MVP 仍未关闭或按设计保留的事项。没有隐瞒失败尝试；关闭项保留历史记录。
 
 <!-- V3-KNOWN-ISSUES:START -->
-## V3.0 升级活跃问题（每 Phase 更新）
+## V3.0 升级活跃问题（每 Phase 更新，最终状态）
 
-> 更新时间：2026-12-20；当前阶段：V3.0 Phase 3 完成（G3 通过）→ Phase 4。
+> 更新时间：2026-12-20；V3.0 Phase 0–8 全部完成（自审核 G0–G8 通过，等待用户审核）。
 > 进度见 [reports/v3/PROGRESS.md](../reports/v3/PROGRESS.md)；V2 已关闭/历史问题保留在本文件下半部分。
 
-| ID | 发现阶段 | 问题 | 状态 | 影响 | 处理/关闭条件 |
+| ID | 发现阶段 | 问题 | 最终状态 | 影响 | 处理/关闭条件 |
 |---|---|---|---|---|---|
-| V3-KI-01 | Phase 0 | V3 四维评分/引擎/API 尚未实现 | **已关闭（Phase 2）**：评分引擎 + 4 表 + V3 API 已实现；回放总分 68.99/一般；独立 16/16 因子、4/4 维、overall 一致；143 backend tests passed | V3 前端切换仍待 Phase 4–7（见 V3-KI-03/KI-06） | — |
-| V3-KI-02 | Phase 0 | V2.1 参考数字与 DB 实算差异（步数约 7,550 vs 实际日均 7,763.1；RHR 2024 60.1 vs 61.18；2024/2026 不完整年度） | **已解释并关闭（Phase 3）**：`annual_trends_validation.md` + `dedup_validation.md` 披露范围/口径/样本；以 DB 实算为准，未照抄旧数字；年度 API 标 `is_complete_year` | 无（后续文档不得引用旧 60.1/7,550） | — |
-| V3-KI-03 | Phase 0 | V2 五维 UI/API 与 V3 四维并存；旧 `health_assessments` 语义与 V3 不兼容 | 开放（设计内） | 旧页面若继续当 V3 会误导 | V3 新 `/api/v1/v3/*` 与四维 UI；旧五维保留 legacy 回归，不作为 V3 数据源；G4 前完成导航切换 |
-| V3-KI-04 | Phase 0 | `sleep_inbed` 只到 2026-08-29（708 天）；`sleep_total` 按醒来日汇总全部 Asleep 段可能包含日间睡眠（观察到 13–14h 的夜晚含午后段） | 开放（数据口径/质量） | 睡眠阶段/作息规律性评分需降级或改用受控规则；旧结论不可高置信 | Phase 1 冻结口径；评分中睡眠时长用已定义 daily_total 并标注；Phase 3/后续核对原始睡眠分段；不补零/不伪造 |
-| V3-KI-05 | Phase 0 | 最近 90 天 `workout_count` 无 daily 记录（最后 workout 2026-04-15）；SpO2/腕温仅始于 2026-08；VO2max 仅 76 天 | 开放（稀疏/缺失） | 相关因子/长期趋势必须显示数据不足、不可比，不能当 0 分或 0 次 | 评分配置把 `workout_count` 处理为数据不足退出；VO2max 只展示；稀疏指标只条件/展示 |
-| V3-KI-06 | Phase 0 | 现有 AI evidence builder/工具基于 V2 五维与旧指标，不含 V3 因子分/总分/覆盖率 | 开放（计划 Phase 7） | Phase 7 前不能把旧 AI 输出当 V3 评分解释 | Phase 7 改为 V3 结构化证据 + 新工具，验证 AI 不算分、不泄漏；保留旧 API 回归 |
-| V3-KI-07 | Phase 0 | 当前 V2 步数按时钟/来源规则去重，但无稳定 sync ID 的多数记录、同组多记录 55,217 分钟未逐条判定 | **已核验，规则保留（Phase 3）**；待判定标记为 V3-KI-08；有审计脚本、样例、全量复算 0 mismatch | 若将来改规则需升 daily-v1 版本并全量回放；原数据不动 | 新规则要过重叠/回归验证 |
-| V3-KI-08 | Phase 3 | 同来源组内 >1 条记录同分钟的 55,217 个分钟桶属待判定（目前按同组相加，未删除） | 开放（数据质量审计标记） | 可能仍有少量同组重复；不能声称完全逐条确证 | 后续用元数据/同步 ID 做细粒度审计；改动需升 daily-v1 版本 |
+| V3-KI-01 | Phase 0 | 无 V3 四维配置/引擎/API | **已关闭（P2）**：四维评分引擎、4 表迁移、V3 API；回放 overall 68.99/一般；独立 16/16 因子、4/4 维一致；144 backend tests 通过 | 无 | — |
+| V3-KI-02 | Phase 0 | V2.1 参考数字与 DB 差异（步数 7,550 vs 7,763.1；RHR 2024 60.1 vs 61.18；不完整年度） | **已解释（P3）**：年度复算/去重报告以 DB 实算为准，年度 API/UI 标 `is_complete_year`/`is_complete`；未照抄旧数字 | 无 | — |
+| V3-KI-03 | Phase 0 | V2 五维与 V3 四维 UI/API 并存 | **已关闭（P4–6）**：新导航改为 V3 四维；V3 新页面/新 API；旧 V2 `/assessments/*` 仅保留 legacy 回归，不作为 V3 数据源；旧页面保留代码但不入导航 | 旧书签可能 404（非阻塞） | — |
+| V3-KI-04 | Phase 0 | `sleep_inbed` 仅到 2026-08-29；`sleep_total` 按醒来日全部 asleep 可能包含日间睡眠；阶段定义仍需核验 | **开放（非阻塞，数据质量）**：评分使用 30 天中位数并显示 caveat；sleep_structure 为 display_only；未补 0、未伪造 | 睡眠/压力辅助因子的精度与置信度受限 | 后续核对原始睡眠段并冻结口径；改动需升 rule_version/daily 版本 |
+| V3-KI-05 | Phase 0 | workout_count 近 90 天无数据（最后 2026-04-15）；SpO2/腕温仅 2026-08 后；VO2max 76 天 | **已处理为数据不足/展示（P2/P6）**：workout_count 排除、不按 0；VO2max display_only；血氧候选未启用；UI 明确 sparse/不足 | exercise 的有效权重覆盖 0.6429（partial），不能称完整评估 | 新数据/后续版本再评估 |
+| V3-KI-06 | Phase 0 | 旧 AI 证据工具是 V2 五维 | **已关闭（P7，代码/边界）**：新增只读 `get_v3_scoring`；weekly E1=四维评分、E2=旧趋势；prompt 升 v2；mock/工具/隐私测试通过；AiView/Profile 已适配 | live V3 weekly 失败另见 V3-KI-09 | 保留旧 get_health_assessment 作趋势兼容 |
+| V3-KI-07 | Phase 0 | 步数无稳定 sync ID；V2 分钟优先规则需真实核验 | **已核验，规则保留（P3）**：260,144 records / 308,259 minutes，raw 13,873,713→8,205,600.72（-40.86%）；逐日 0 mismatch；rebuild digest 不变；保留审计脚本/样例 | 同组多记录待判定，见 V3-KI-08 | 改动需升 daily 版本并全量回放 |
+| V3-KI-08 | Phase 3 | 同来源组内 >1 条记录同分钟的 **55,217** 个分钟桶仍是待判定，当前同组相加未删除 | **开放（数据质量审计标记，非阻塞）** | 可能仍有少量同组重复，不能声称逐条完全确证 | 后续用元数据/同步 ID 更细审计；不改原数据；若改规则需升版本 |
+| V3-KI-09 | Phase 7 | **V3.0 weekly_summary 真实 live 返回 502 `ai_invalid_output`**（audit id 12, prompt weekly-summary-v2, usage 5343, finish stop）；未采用/未展示回答；V2 旧 success id5/6/11 仍是 V2 证据 | **开放（AI live，非阻塞）**：失败已安全降级；mock 全流程与数值校验通过；没有伪造 V3 AI 成功 | 不能宣称 V3 AI 线上生成已验证；health_insights 12 行=3 success + 9 failed | 检查模型输出/精简 V3 证据（prompt 4810 tokens）后重试 weekly；再测 health_qa；成功且 validation passed 才关闭 |
+| V3-KI-10 | Phase 4–6 | `MetricDetailView` chunk 1,125.19 kB（ECharts 整包）；`/v3/health-record/devices` 全表 group by ~2.47s；无自动 E2E/CI；无鉴权（本机 loopback，延续 V2 限制） | **开放（性能/工程）** | 首次加载/设备页较慢；公网不可用（设计限制） | V3.1：ECharts 按需、设备摘要缓存、Playwright/CI、鉴权 |
+| V3-KI-11 | Phase 7 | 压力维度主观打卡只有默认关闭 UI 占位，无记录/持久化接口；metric_trend 只有 V2 trend 证据，尚未加 V3 factor E3；压力维度组合因子复用恢复/行为信号 | **开放（V3.0 预留/范围）** | 压力仅辅助推断，未包含主观数据；metric_trend 的 V3 证据较弱 | V3.1 需用户确认隐私授权并实现主观打卡；扩展 metric_trend 证据 |
 <!-- V3-KNOWN-ISSUES:END -->
 
 ## 1. Phase 6（GLM AI 服务）后续重测结果

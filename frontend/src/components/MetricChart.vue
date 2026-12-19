@@ -17,9 +17,12 @@ const props = withDefaults(
     unit: string
     referenceValue?: number | null
     baselineCenter?: number | null
+    baselineLow?: number | null
+    baselineHigh?: number | null
+    deviceMarkers?: Array<{ date: string; label: string }>
     height?: number
   }>(),
-  { referenceValue: null, baselineCenter: null, height: 320 },
+  { referenceValue: null, baselineCenter: null, baselineLow: null, baselineHigh: null, deviceMarkers: () => [], height: 320 },
 )
 
 const chartRoot = ref<HTMLDivElement | null>(null)
@@ -42,6 +45,14 @@ function markLines(): Array<Record<string, unknown>> {
       name: '个人基线中心',
       lineStyle: { color: '#6f64c9', type: 'dotted', width: 1.5 },
       label: { formatter: '基线中心', position: 'insideEndTop', color: '#564da6', fontSize: 10 },
+    })
+  }
+  for (const marker of props.deviceMarkers ?? []) {
+    items.push({
+      xAxis: marker.date,
+      name: marker.label,
+      lineStyle: { color: '#8b5cf6', type: 'dashed', width: 1.5 },
+      label: { formatter: '设备', position: 'insideEndTop', color: '#6d28d9', fontSize: 10 },
     })
   }
   return items
@@ -92,6 +103,14 @@ function renderChart(): void {
           symbol: 'none',
           data: markLines(),
         },
+        markArea:
+          props.baselineLow != null && props.baselineHigh != null
+            ? {
+                silent: true,
+                itemStyle: { color: 'rgba(111, 100, 201, 0.08)' },
+                data: [[{ yAxis: props.baselineLow }, { yAxis: props.baselineHigh }]],
+              }
+            : undefined,
       },
     ],
   }
@@ -112,7 +131,7 @@ onMounted(() => {
 })
 
 watch(
-  () => [props.points, props.label, props.unit, props.referenceValue, props.baselineCenter],
+  () => [props.points, props.label, props.unit, props.referenceValue, props.baselineCenter, props.baselineLow, props.baselineHigh, props.deviceMarkers],
   () => renderChart(),
   { deep: true },
 )

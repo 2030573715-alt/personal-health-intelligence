@@ -10,6 +10,7 @@ from app.ai.client import ChatResult
 from app.ai.errors import AIError
 from app.ai.service import AIService, scrub_question
 from app.analytics.assessments import rebuild_assessments
+from app.analytics.scoring.engine import rebuild_scoring
 from app.core.config import Settings
 from app.models.health_insight import HealthInsight
 from tests.analytics_fixtures import add_daily_value
@@ -46,6 +47,7 @@ def seed_heart_rate(session_factory) -> None:
             add_daily_value(session, "heart_rate", start + timedelta(days=offset), 60.0)
         session.flush()
         rebuild_assessments(session, end_date=END)
+        rebuild_scoring(session)
         session.commit()
 
 
@@ -67,7 +69,7 @@ def test_weekly_summary_success_persists_audit_and_structured_answer(session_fac
     provider = SequenceProvider([
         ChatResult(
             content=answer_json(
-                summary="最近 7 天多数指标数据不足，只能作有限回顾。",
+                summary="最近多数指标数据不足，只能作有限回顾。",
                 data_gaps=["多个指标在当前窗口数据不足。"],
             ),
             usage={"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
@@ -79,7 +81,7 @@ def test_weekly_summary_success_persists_audit_and_structured_answer(session_fac
         assert row.status == "success"
         assert row.insight_type == "weekly_summary"
         assert row.model_id == "fake-model"
-        assert row.prompt_version == "weekly-summary-v1"
+        assert row.prompt_version == "weekly-summary-v2"
         assert row.period_end == END
         assert row.assessment_id is not None
         assert row.text is not None and "摘要" in row.text and "数据不足" in row.text
@@ -87,8 +89,8 @@ def test_weekly_summary_success_persists_audit_and_structured_answer(session_fac
         assert evidence["request_status"] == "success"
         assert evidence["usage"]["total_tokens"] == 15
         assert evidence["provider_request_ids"] == ["req-1"]
-        assert evidence["structured_answer"]["summary"]["text"].startswith("最近 7 天")
-        assert evidence["tool_calls"][0]["name"] == "get_health_assessment"
+        assert evidence["structured_answer"]["summary"]["text"].startswith("最近")
+        assert [call["name"] for call in evidence["tool_calls"][:2]] == ["get_v3_scoring", "get_health_assessment"]
         assert evidence["tool_calls"][0]["origin"] == "backend_prefetch"
         assert "E1" in evidence["evidence"]
         assert "unit-test-key" not in json.dumps(evidence, ensure_ascii=False)
@@ -112,7 +114,7 @@ def test_metric_trend_success_uses_initial_metric_and_coverage_evidence(session_
     assert row.status == "success"
     assert row.insight_type == "metric_trend"
     assert row.metric == "heart_rate"
-    assert row.prompt_version == "metric-trend-v1"
+    assert row.prompt_version == "metric-trend-v2"
     assert row.text is not None
     evidence = row.evidence_json
     assert evidence["structured_answer"]["summary"]["text"] == "当前中位数 60.0 bpm，与参考周期相同。"
@@ -140,7 +142,7 @@ def test_question_answering_can_use_only_an_allowlisted_tool_then_answer(session
         )
     assert row.status == "success"
     assert row.insight_type == "health_qa"
-    assert row.prompt_version == "health-qa-v1"
+    assert row.prompt_version == "health-qa-v2"
     evidence = row.evidence_json
     assert evidence["question_sha256"]
     assert "test@example.com" not in (evidence["question_redacted"] or "")
@@ -188,7 +190,7 @@ def test_timeout_records_failed_audit_and_raises_safe_error(session_factory) -> 
         assert row.evidence_json["request_status"] == "failed"
         assert row.evidence_json["error_code"] == "ai_timeout"
         assert row.evidence_json["model_id"] == "fake-model"
-        assert row.prompt_version == "weekly-summary-v1"
+        assert row.prompt_version == "weekly-summary-v2"
 
 
 def test_invalid_output_and_safety_rejection_are_not_persisted_as_success(session_factory) -> None:

@@ -1,0 +1,25 @@
+=== before ===
+assessment_runs|1
+dimension_assessments|4
+factor_assessments|26
+scoring_rule_versions|1
+health_insights|12
+ok
+/tmp/phi_v3_roundtrip.db
+real 9.50
+user 4.35
+sys 4.97
+=== after simulated loss ===
+assessment_runs|0
+factor_assessments|0
+../data/phi.db
+real 21.01
+user 8.84
+sys 10.12
+=== after restore ===
+assessment_runs|1
+dimension_assessments|4
+factor_assessments|26
+scoring_rule_versions|1
+health_insights|12
+ok

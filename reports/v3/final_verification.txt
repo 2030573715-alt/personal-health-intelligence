@@ -1,0 +1,34 @@
+PHI V3.0 final verification — 2026-12-20
+== final runtime/test rerun ==
+144 passed, 1 warning in 4.84s
+ Test Files  9 passed (9)
+      Tests  31 passed (31)
+$ vue-tsc --noEmit
+✓ built in 419ms
+No new upgrade operations detected.
+== V3 browser smoke ==
+FINAL {"failures":0,"exceptions":0,"consoleErrors":0}
+== independent scoring ==
+ok True factors 16 mismatches 0
+== V3 scoring snapshot ==
+68.99|一般|sufficient|4
+recovery|65.42|一般|sufficient
+exercise|81.26|比较健康|partial
+behavior|62.53|一般|sufficient
+stress|59.39|一般|sufficient
+== V3 tables ==
+assessment_runs|1
+dimension_assessments|4
+factor_assessments|26
+scoring_rule_versions|1
+health_insights|12
+== step audit ==
+{'step_rows': 260144, 'overlap_minutes_between_source_groups': 117453, 'raw_total_value': 13873713.0, 'dedup_total_value': 8205600.72, 'difference_pct': 40.86, 'dedup_mismatch_days_vs_daily_metrics': {}}
+== links ==
+markdown_links 306 missing 0
+== sensitive ==
+  "working_tree_files_scanned": 492,
+  "extra_artifact_files_scanned": 417,
+  "logs_scanned": 94,
+  "ok": true
+FINDINGS []

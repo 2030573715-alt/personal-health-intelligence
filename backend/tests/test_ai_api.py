@@ -64,7 +64,7 @@ def test_generate_weekly_and_metric_trend_return_structured_answers(session_fact
     provider = SequenceProvider([
         ChatResult(
             content=answer_json(
-                summary="最近 7 天多数指标数据不足，只能作有限回顾。",
+                summary="最近多数指标数据不足，只能作有限回顾。",
                 data_gaps=["多个指标在当前窗口数据不足。"],
             ),
             usage={"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
@@ -80,8 +80,8 @@ def test_generate_weekly_and_metric_trend_return_structured_answers(session_fact
     assert weekly_body["status"] == "success"
     assert weekly_body["insight_type"] == "weekly_summary"
     assert weekly_body["model_id"] == "fake-model"
-    assert weekly_body["prompt_version"] == "weekly-summary-v1"
-    assert weekly_body["structured_answer"]["summary"]["text"].startswith("最近 7 天")
+    assert weekly_body["prompt_version"] == "weekly-summary-v2"
+    assert weekly_body["structured_answer"]["summary"]["text"].startswith("最近")
     assert weekly_body["evidence_json"]["request_status"] == "success"
     assert "E1" in weekly_body["evidence_json"]["evidence"]
     assert "unit-test-key" not in json.dumps(weekly_body, ensure_ascii=False)
@@ -94,7 +94,7 @@ def test_generate_weekly_and_metric_trend_return_structured_answers(session_fact
     metric_body = metric.json()
     assert metric_body["insight_type"] == "metric_trend"
     assert metric_body["metric"] == "heart_rate"
-    assert metric_body["prompt_version"] == "metric-trend-v1"
+    assert metric_body["prompt_version"] == "metric-trend-v2"
     assert len(metric_body["evidence_json"]["evidence"]) == 2
 
     listing = api_client.get("/api/v1/insights?status=success")
@@ -102,7 +102,7 @@ def test_generate_weekly_and_metric_trend_return_structured_answers(session_fact
     assert listing.json()["total"] == 2
     detail = api_client.get(f"/api/v1/insights/{weekly_body['id']}")
     assert detail.status_code == 200
-    assert detail.json()["structured_answer"]["summary"]["text"].startswith("最近 7 天")
+    assert detail.json()["structured_answer"]["summary"]["text"].startswith("最近")
 
     status = api_client.get("/api/v1/ai/status")
     assert status.json()["enabled"] is True
@@ -136,7 +136,7 @@ def test_chat_can_call_tool_then_return_validated_answer(session_factory, api_cl
     assert body["text"].startswith("摘要")
     assert body["structured_answer"]["summary"]["text"].startswith("当前心率")
     assert body["model_id"] == "fake-model"
-    assert body["prompt_version"] == "health-qa-v1"
+    assert body["prompt_version"] == "health-qa-v2"
     with session_factory() as session:
         row = session.get(HealthInsight, body["insight_id"])
         assert row is not None

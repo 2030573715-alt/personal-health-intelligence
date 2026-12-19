@@ -35,6 +35,7 @@ from app.ai.prompts import (
     system_prompt,
 )
 from app.ai.tools import TOOL_NAMES, HealthToolRegistry, ToolError
+from app.analytics.scoring.v3_service import build_overview
 from app.ai.validation import (
     AIAnswer,
     parse_answer,
@@ -436,6 +437,8 @@ class AIService:
         overall, _dimensions, _metrics = latest_snapshot(self.session, window)
         if overall is None:
             raise AIError("ai_data_unavailable", "尚无趋势评估，请先运行 Phase 5 评估重建。", status_code=409)
+        if build_overview(self.session) is None:
+            raise AIError("ai_data_unavailable", "尚无 V3.0 四维评分快照，请先运行 analytics rebuild。", status_code=409)
         ctx = self._new_context(
             "weekly_summary",
             WEEKLY_PROMPT_VERSION,
@@ -444,17 +447,24 @@ class AIService:
             assessment_id=overall.id,
         )
         registry = HealthToolRegistry(self.session)
+        v3_result = registry.call("get_v3_scoring", {"dimension": "overall"})
+        if not v3_result.get("found"):
+            raise AIError("ai_data_unavailable", "尚无 V3.0 四维评分快照，请先运行 analytics rebuild。", status_code=409)
+        self._add_evidence(
+            ctx, "E1", "get_v3_scoring", {"dimension": "overall"},
+            v3_result, origin="backend_prefetch",
+        )
         result = registry.call("get_health_assessment", {"dimension": "overall", "window": window})
         if not result.get("found"):
             raise AIError("ai_data_unavailable", "尚无可用的个人健康摘要。", status_code=409)
         self._add_evidence(
-            ctx, "E1", "get_health_assessment", {"dimension": "overall", "window": window},
+            ctx, "E2", "get_health_assessment", {"dimension": "overall", "window": window},
             result, origin="backend_prefetch",
         )
         messages = self._initial_messages(
             ctx,
             WEEKLY_INSTRUCTION.format(end=overall.period_end.isoformat()),
-            ["E1"],
+            ["E1", "E2"],
         )
         return self._run(ctx, messages, registry, require_observations=True)
 

@@ -214,9 +214,9 @@ onMounted(() => {
 <template>
   <div class="view-stack">
     <PageHeading
-      eyebrow="AI INSIGHTS & CHAT"
+      eyebrow="V3.0 · AI INSIGHTS & CHAT"
       title="AI 洞察与对话"
-      description="用户主动触发后才调用后端 AI 服务。每次回答都显示模型、提示词版本、校验、工具轨迹和数字证据；AI 不可用时只作清晰降级，不伪造结果。"
+      description="AI 只解释后端四维评分与趋势证据，不计算、修改或编造分数。用户主动触发后才调用后端 AI 服务；回答显示模型、提示词版本、校验、工具轨迹和数字证据，AI 不可用时只作清晰降级。"
     >
       <template #actions>
         <StatusPill
@@ -226,6 +226,8 @@ onMounted(() => {
         />
       </template>
     </PageHeading>
+
+    <p class="notice notice-warning">V3.0：评分由后端确定性规则计算，AI 不参与算分。可先在 <a href="#/dashboard">当前状态</a> 查看四维结果与数据覆盖；AI 回答只作证据解释，不是诊断。</p>
 
     <StatePanel v-if="initialLoading" kind="loading" title="正在读取 AI 状态与洞察历史" />
     <StatePanel
@@ -278,7 +280,7 @@ onMounted(() => {
           <div class="generator-card">
             <p class="generator-kicker">WEEKLY</p>
             <h3>7 天健康周报</h3>
-            <p>读取整体和五维评估；数据不足必须明确说明。每周需用户主动点击，不会自动生成。</p>
+            <p>读取 V3.0 四维评分（总分/各维/覆盖/缺失维度），结合趋势证据；数据不足必须明确说明。每周需用户主动点击，不会自动生成。</p>
             <button
               type="button"
               class="btn btn-primary"

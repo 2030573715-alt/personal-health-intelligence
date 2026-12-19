@@ -280,6 +280,7 @@ def build_longevity(session: Session, window: str = "90") -> dict[str, Any] | No
         ev = row.evidence_json or {}
         by_key[(row.metric, str(ev.get("window", "")))] = row
     all_values = daily
+    sample_totals = dict(session.execute(select(DailyMetric.metric, func.sum(DailyMetric.sample_count)).group_by(DailyMetric.metric)).all())
     groups = []
     for group in LONGEVITY_GROUPS:
         cards = []
@@ -301,6 +302,7 @@ def build_longevity(session: Session, window: str = "90") -> dict[str, Any] | No
                 valid = len(values)
                 calendar = (end - start).days + 1
                 minimum = required_valid_days(metric, "all")
+                sample_count = int(sample_totals.get(metric, 0))
                 sparkline = [{"date": d, "value": v} for d, v in all_values.get(metric, [])]
             else:
                 row = by_key.get((metric, window))
@@ -320,6 +322,7 @@ def build_longevity(session: Session, window: str = "90") -> dict[str, Any] | No
                 valid = int(cur.get("valid_days", 0))
                 calendar = int(cur.get("calendar_days", 0))
                 minimum = required_valid_days(metric, window)
+                sample_count = int(cur.get("sample_count", 0))
                 sparkline = [{"date": d, "value": v} for d, v in (cur.get("values") or [])]
             card = {
                 "metric": metric, "label": definition.label, "unit": definition.unit, "unit_label": definition.unit,
@@ -331,7 +334,7 @@ def build_longevity(session: Session, window: str = "90") -> dict[str, Any] | No
                 "trend_label": label, "trend_summary": summary,
                 "sparkline": sparkline, "coverage_ratio": round(valid / calendar, 4) if calendar else 0.0,
                 "valid_days": valid, "calendar_days": calendar, "minimum_valid_days": minimum,
-                "sufficient": valid >= minimum,
+                "sample_count": sample_count, "sufficient": valid >= minimum,
                 "period_start": start if window == "all" else (by_key.get((metric, window)).period_start if by_key.get((metric, window)) else None),
                 "period_end": end if window == "all" else (by_key.get((metric, window)).period_end if by_key.get((metric, window)) else None),
             }

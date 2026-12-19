@@ -1,11 +1,22 @@
 # Personal Health Intelligence (PHI)
 
-个人健康智能分析系统 V2.0，按 V2.0《个人健康系统初步构建》分阶段构建。当前完成到 **Phase 8：全链路测试与交付**。
+个人健康智能分析系统。当前版本 **V3.0（四维健康评估与体验升级，已完成，G0–G8 自审核通过，待用户审核）**；V2.0 Phase 0–8 已完成并归档。
 
 - 项目根：`personal-health-intelligence/`
-- 当前阶段：Phase 8（已完成，G8 自审核通过，待审核；V2.0 MVP）
+- 当前阶段：V3.0 迭代完成（待审核）；V2.0 MVP 已完成
 - 首期数据源：Apple Health 导出包；原始数据**不复制进仓库**
 - AI：默认关闭；本地 `.env` 已配置后端 Key 与 `glm-4.7-flash`；真实 `metric_trend`、`weekly_summary`、`health_qa` 均有成功审计；Key 不入库、不写前端/日志
+
+## V3.0 主要变化（当前）
+
+- **四维评分**：基础生命体征与恢复 40% / 运动与体能 30% / 日常行为与生活环境 20% / 心理与压力状态 10%；因子 0–10、维度 0–100、总分 0–100 与五档评级，全部由后端确定性规则计算；`algorithm_version=3.0.0`，`rule_version=factor-rules-3.0.0`。配置 `backend/app/analytics/scoring/rules_v3_0.json`。
+- **真实数据回放**：当前 DB 最新 2026-12-16；总分 **68.99（一般）**，恢复 65.42 / 运动 81.26 / 行为 62.53 / 压力 59.39；16 个有效因子；详情见 [Phase 2 回放报告](reports/v3/phase-02/scoring_replay_report.md)。
+- **新信息架构**：当前状态（总分 + SVG 四瓣花 + 2–3 重点变化 + 数据说明）、四维评估、长期趋势卡片墙（6 类 / 24 卡 / 5 窗口 / 年度复算）、AI 洞察、健康档案。路由：`#/dashboard`、`#/assessment/{recovery|exercise|behavior|stress}`、`#/metric/{metric}?window=90`、`#/factor/{dimension}/{factor}`、`#/longevity`、`#/ai`、`#/profile`。
+- **V3 API**（additive，旧 V2 API 留 legacy）：`/api/v1/v3/dashboard/current-status`、`/api/v1/v3/assessments/overview|{dimension}|{dimension}/factors/{factor}`、`/api/v1/v3/longevity/cards`、`/api/v1/v3/insights/highlights`、`/api/v1/v3/health-record/coverage|devices`。
+- **数据质量**：步数分钟来源优先级去重经全量审计（raw 13,873,713 → 8,205,600.72，-40.86%；逐日 0 mismatch）；年度复算（workout_count 50→11→4 等）与不完整年度标注；55,217 个同组多记录分钟作为待判定标记，未删除。见 [STEP_DEDUP_RULES.md](docs/v3/STEP_DEDUP_RULES.md)、[annual trends](reports/v3/phase-03/annual_trends_validation.md)。
+- **V3.0 AI**：只读 `get_v3_scoring` 工具 + prompt v2；weekly evidence E1=V3 四维评分、E2=旧趋势。**V3 weekly live 尝试返回 502 `ai_invalid_output`（audit 12，未采用）**，V3 live 成功尚未验证；详见 [AI 隐私验证](reports/v3/phase-07/ai_privacy_validation.md) 与 [known issues](docs/known-issues.md)。
+- **测试**：backend **144 passed**，frontend **31 passed**，`pnpm type-check` / `pnpm build` 通过；V3 headless Chrome smoke **30 PASS**（1440/390，无 console error/exception）；真实 backup→删除 scoring 表→restore→重启验证。
+- **文档**：[Phase 0–8 进度](reports/v3/PROGRESS.md)、[V3 评分规范](docs/v3/SCORING_SPEC_V3.md)、[因子数据字典](docs/v3/FACTOR_DATA_DICTIONARY.md)、[Phase 8 自审核](reports/v3/phase-08/self_review.md)、[已知问题](docs/known-issues.md)。已有 V3.0 启动步骤和旧 V2 Phase 8 历史说明保留在下方。
 
 ## 当前已完成
 
@@ -73,7 +84,9 @@ reports/phase-04/    # Phase 4 自审核、质量报告与证据
 reports/phase-05/    # Phase 5 自审核、质量报告与证据
 reports/phase-06/    # Phase 6 自审核、AI 验证与降级证据
 reports/phase-07/    # Phase 7 自审核、浏览器 smoke、截图
-reports/phase-08/    # Phase 8 全链路、独立验证、边界、备份恢复、截图与脚本
+reports/phase-08/    # V2 Phase 8 全链路、独立验证、边界、备份恢复、截图与脚本
+reports/v3/          # V3.0 Phase 0–8 报告、证据、截图
+backend/app/analytics/scoring/  # V3 规则 JSON、评分引擎、V3 service
 ```
 
 ## 环境要求
@@ -278,6 +291,9 @@ pnpm build
 - [Phase 6 真实 live 验证 addendum](reports/phase-06/live_validation_addendum.md)
 - [Phase 7 自审核](reports/phase-07/self_review.md)
 - [Phase 8 自审核](reports/phase-08/self_review.md)
+- [V3 进度（Phase 0–8）](reports/v3/PROGRESS.md)
+- [V3 评分规范](docs/v3/SCORING_SPEC_V3.md)、[因子数据字典](docs/v3/FACTOR_DATA_DICTIONARY.md)、[步数去重规则](docs/v3/STEP_DEDUP_RULES.md)
+- [V3 Phase 8 自审核](reports/v3/phase-08/self_review.md)、[V3 已知问题清单](reports/v3/phase-08/known_issues.md)
 - [部署指南](docs/deployment.md)
 - [用户操作指南](docs/user-guide.md)
 - [V2.1/V2.5 后续路线](docs/roadmap.md)

@@ -42,6 +42,8 @@ chmod 600 .env
 # 编辑 .env；首次验证可保持 AI_ENABLED=false，不要填真实 Key
 ```
 
+**V3.0 备注**：`backend/.venv/bin/python -m app.analytics.cli rebuild` 现在会同时重建 daily_metrics、旧 V2 趋势（legacy）和 V3 四维评分快照；也可单独 `... app.analytics.cli score`。迁移 head 为 `351c8772c130`（新增 assessment_runs / dimension_assessments / factor_assessments / scoring_rule_versions）。新页面路由见 README，V3 API 前缀 `/api/v1/v3`。V3.0 已改导航到四维，旧五维 API 仍保留用于回归。
+
 关键环境变量（均为后端专用，除 `VITE_API_BASE_URL` 外不要放进 `frontend/.env`）：
 
 | 变量 | 默认/说明 |
@@ -59,7 +61,7 @@ chmod 600 .env
 ```bash
 cd backend
 .venv/bin/alembic upgrade head
-.venv/bin/alembic current     # 期望 e44b06870772 (head)
+.venv/bin/alembic current     # 期望 351c8772c130 (V3.0 head)
 .venv/bin/alembic check       # 期望 No new upgrade operations detected.
 cd ..
 ```

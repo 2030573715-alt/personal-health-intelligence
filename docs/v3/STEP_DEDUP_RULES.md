@@ -3,7 +3,7 @@
 - 日期：2026-12-20（Phase 3）
 - 对象：`HKQuantityTypeIdentifierStepCount`（260,144 条原始顶层样本；6 个 source_name）
 - 现有实现：`backend/app/analytics/daily_metrics.py` 的 `_step_metrics`（V2 `daily-v1`，Phase 4 定稿）；Phase 3 重新审计验证，**不改变算法**（V3.0.0 `daily-v1` 可复现）。
-- 规则/证据：[step_dedup_audit.py](../reports/v3/phase-03/step_dedup_audit.py)、[dedup_validation.md](../reports/v3/phase-03/dedup_validation.md)、[step_dedup_audit_results.json](../reports/v3/phase-03/step_dedup_audit_results.json)
+- 规则/证据：[step_dedup_audit.py](../../reports/v3/phase-03/step_dedup_audit.py)、[dedup_validation.md](../../reports/v3/phase-03/dedup_validation.md)、[step_dedup_audit_results.json](../../reports/v3/phase-03/step_dedup_audit_results.json)
 
 ## 1. 规则（确定、可回放）
 

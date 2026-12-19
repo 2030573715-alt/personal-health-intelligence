@@ -17,7 +17,7 @@
 
 ## 1. 实现规则
 
-见 [docs/v3/STEP_DEDUP_RULES.md](../../docs/v3/STEP_DEDUP_RULES.md)（按分钟摊分 + 来源组 Watch > iPhone > 其他）。不是 raw sum，也不是 day-max；S5/S11 合并为 Watch 组；Python 规则原有实现 `daily_metrics._step_metrics` 被独立审计。
+见 [docs/v3/STEP_DEDUP_RULES.md](../../../docs/v3/STEP_DEDUP_RULES.md)（按分钟摊分 + 来源组 Watch > iPhone > 其他）。不是 raw sum，也不是 day-max；S5/S11 合并为 Watch 组；Python 规则原有实现 `daily_metrics._step_metrics` 被独立审计。
 
 ## 2. 无法判定/未静默删除
 

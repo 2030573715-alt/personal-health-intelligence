@@ -5,6 +5,7 @@ from datetime import date, timedelta
 
 from app.ai.client import ChatResult
 from app.analytics.assessments import rebuild_assessments
+from app.analytics.scoring.engine import rebuild_scoring
 from app.core.config import Settings
 from tests.analytics_fixtures import add_daily_value
 
@@ -40,6 +41,7 @@ def seed_heart_rate(session_factory) -> None:
             add_daily_value(session, "heart_rate", start + timedelta(days=offset), 60.0)
         session.flush()
         rebuild_assessments(session, end_date=END)
+        rebuild_scoring(session)
         session.commit()
 
 
