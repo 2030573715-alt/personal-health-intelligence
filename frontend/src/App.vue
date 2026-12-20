@@ -15,7 +15,7 @@ const route = useRoute()
 const mobileNavOpen = ref(false)
 
 const mainNav = [
-  { path: '/dashboard', label: '当前状态', glyph: '态', description: '总分、四瓣花与重点变化' },
+  { path: '/dashboard', label: '当前状态', glyph: '态', description: '总分、四维圆环与重点变化' },
   { path: '/longevity', label: '长期趋势', glyph: '势', description: '按类别组织的指标卡片墙' },
   { path: '/ai', label: 'AI 洞察', glyph: 'AI', description: '证据、校验与问答' },
   { path: '/profile', label: '健康档案', glyph: '档', description: '覆盖、设备与导入' },
@@ -52,6 +52,7 @@ const currentTitle = computed(() => {
 })
 
 const currentContext = computed(() => {
+  if (route.value.path === '/' || route.value.path === '/dashboard') return '四维评分'
   if (route.value.path.startsWith('/assessment/')) return '四维评估'
   if (route.value.path.startsWith('/factor/') || route.value.path.startsWith('/metric/')) return '从结论到证据'
   if (route.value.path === '/longevity' || route.value.path === '/trends') return '长期趋势卡片墙'
@@ -144,8 +145,8 @@ onBeforeUnmount(() => {
       </nav>
 
       <div class="sidebar-footer">
-        <span class="phase-badge">V3.0</span>
-        <p>四维评估 · 先结论后证据 · 不作医疗诊断</p>
+        <span class="phase-badge">V3.2</span>
+        <p>四维评估 · 先结论后证据</p>
       </div>
     </aside>
 
@@ -183,18 +184,19 @@ onBeforeUnmount(() => {
       </header>
 
       <main id="main-content" class="app-content" tabindex="-1">
-        <component :is="currentView" v-if="currentView" :key="route.path" />
-        <section v-else class="not-found panel">
-          <p class="not-found-code">404</p>
-          <h1>页面不存在</h1>
-          <p>找不到这个前端路由。请从导航选择一个页面，或返回健康总览。</p>
-          <a class="btn btn-primary" href="#/dashboard">返回健康总览</a>
-        </section>
+        <transition name="page" mode="out-in">
+          <component :is="currentView" v-if="currentView" :key="route.path" />
+          <section v-else key="not-found" class="not-found panel">
+            <p class="not-found-code">404</p>
+            <h1>页面不存在</h1>
+            <p>找不到这个前端路由。请从导航选择一个页面，或返回健康总览。</p>
+            <a class="btn btn-primary" href="#/dashboard">返回健康总览</a>
+          </section>
+        </transition>
       </main>
 
       <footer class="app-footer">
-        <span>Personal Health Intelligence · Phase 7</span>
-        <span>所有数据与结论来自本地后端 API；本系统不提供医疗诊断。</span>
+        <span>Personal Health Intelligence · V3.2 · 评分仅用于个人长期观察，不提供医疗诊断；数据与结论来自本地后端 API。</span>
       </footer>
     </div>
   </div>
@@ -505,6 +507,37 @@ onBeforeUnmount(() => {
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
+}
+
+/* a page change is a short rise, not a cut; nothing under reduced motion */
+.page-enter-active {
+  transition: opacity 220ms ease, translate 220ms ease;
+}
+
+.page-leave-active {
+  transition: opacity 140ms ease;
+}
+
+.page-enter-from {
+  opacity: 0;
+  translate: 0 8px;
+}
+
+.page-leave-to {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-active,
+  .page-leave-active {
+    transition: none;
+  }
+
+  .page-enter-from,
+  .page-leave-to {
+    opacity: 1;
+    translate: none;
+  }
 }
 
 @media (max-width: 900px) {

@@ -1,12 +1,12 @@
 # 待解决问题 / 已知限制
 
-> 更新时间：2026-12-20（V3.0 Phase 0–8 完成；V2 记录见下文）
+> 更新时间：2026-12-20（V3.2 首页改版完成；V2 记录见下文）
 > 本文记录 V2.0 MVP 仍未关闭或按设计保留的事项。没有隐瞒失败尝试；关闭项保留历史记录。
 
 <!-- V3-KNOWN-ISSUES:START -->
 ## V3.0 升级活跃问题（每 Phase 更新，最终状态）
 
-> 更新时间：2026-12-20；V3.0 Phase 0–8 全部完成（自审核 G0–G8 通过，等待用户审核）。
+> 更新时间：2026-12-20；V3.0 Phase 0–8 全部完成（自审核 G0–G8 通过）；V3.2 首页改版完成（等待用户审核）。
 > 进度见 [reports/v3/PROGRESS.md](../reports/v3/PROGRESS.md)；V2 已关闭/历史问题保留在本文件下半部分。
 
 | ID | 发现阶段 | 问题 | 最终状态 | 影响 | 处理/关闭条件 |
@@ -22,6 +22,7 @@
 | V3-KI-09 | Phase 7 | **V3.0 weekly_summary 真实 live 返回 502 `ai_invalid_output`**（audit id 12, prompt weekly-summary-v2, usage 5343, finish stop）；未采用/未展示回答；V2 旧 success id5/6/11 仍是 V2 证据 | **开放（AI live，非阻塞）**：失败已安全降级；mock 全流程与数值校验通过；没有伪造 V3 AI 成功 | 不能宣称 V3 AI 线上生成已验证；health_insights 12 行=3 success + 9 failed | 检查模型输出/精简 V3 证据（prompt 4810 tokens）后重试 weekly；再测 health_qa；成功且 validation passed 才关闭 |
 | V3-KI-10 | Phase 4–6 | `MetricDetailView` chunk 1,125.19 kB（ECharts 整包）；`/v3/health-record/devices` 全表 group by ~2.47s；无自动 E2E/CI；无鉴权（本机 loopback，延续 V2 限制） | **开放（性能/工程）** | 首次加载/设备页较慢；公网不可用（设计限制） | V3.1：ECharts 按需、设备摘要缓存、Playwright/CI、鉴权 |
 | V3-KI-11 | Phase 7 | 压力维度主观打卡只有默认关闭 UI 占位，无记录/持久化接口；metric_trend 只有 V2 trend 证据，尚未加 V3 factor E3；压力维度组合因子复用恢复/行为信号 | **开放（V3.0 预留/范围）** | 压力仅辅助推断，未包含主观数据；metric_trend 的 V3 证据较弱 | V3.1 需用户确认隐私授权并实现主观打卡；扩展 metric_trend 证据 |
+| V3-KI-12 | V3.2 | 首页四维圆环未实现演示中的 3D 视图（本次为可选加分项）；圆环固定四维；入场动画依赖 `IntersectionObserver`（不支持时直接呈现终态）；「数据不足」灰色虚线扇区只有单测覆盖，真实数据四维均有分故未在页面出现 | **开放（V3.2 范围/非阻塞）** | 首页为 Flat 圆环；缺维度的灰扇区未经真实数据目视确认 | 如需 3D 再开一轮；真实出现缺维度时人工复核灰扇区与环心文案 |
 <!-- V3-KNOWN-ISSUES:END -->
 
 ## 1. Phase 6（GLM AI 服务）后续重测结果

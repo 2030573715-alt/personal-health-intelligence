@@ -3,7 +3,7 @@
 - 开始：2026-12-20（Asia/Shanghai）
 - 基线：V2.0 / Phase 8 完成，commit `1550231`
 - 用户授权：每个 P 阶段自检 G 通过后可直接进入下一阶段；非阻塞问题无需请示；每 Phase 更新本进度文件与 `docs/known-issues.md`；仅真正阻塞时交付这两个文件后停止。
-- 当前阶段：**V3.0 Phase 0–8 全部完成；G0–G8 自审核通过；等待用户审核/验收**
+- 当前阶段：**V3.0 Phase 0–8 全部完成（G0–G8 自审核通过）；V3.2 首页改版完成，等待用户审核/验收**
 
 ## 阶段状态
 
@@ -18,11 +18,12 @@
 | 6 长期趋势卡片墙 | ✅ 完成 | G6 通过 | [phase-06/self_review.md](phase-06/self_review.md) | 6 组 24 卡、5 窗口、sparkline、年度复算 12 行、不完整年度/设备标注 |
 | 7 AI 洞察与健康档案适配 | ✅ 完成 | G7 通过 | [phase-07/self_review.md](phase-07/self_review.md) | get_v3_scoring 只读工具 + prompt v2；V3RecordSummary；真实 weekly live 502 ai_invalid_output audit 12（已披露） |
 | 8 全链路回归、性能与交付 | ✅ 完成 | G8 通过 | [phase-08/self_review.md](phase-08/self_review.md) | 144 backend + 31 frontend tests；V3 browser smoke 30 PASS；score/backup/restore 实测；docs/README 更新 |
+| V3.2 首页改版（圆环 + 信息精简） | ✅ 完成 | 自审核通过 | [v3.2/self_review.md](v3.2/self_review.md) | 三层首页（结论句 / 四维评分圆环 / 2–3 条变化）；ScoreDonut + RollingFigure + donutGeometry；删除 HealthFlower；144 backend + 40 frontend tests；smoke 53 PASS；评分规则与后端数据未变 |
 
 ## 最近核验
 
 - Phase 0 只读审计：131 backend tests / 29 frontend tests 基线；DB 1,950,277 samples / 14,896 daily / 96 baseline / 120 legacy assessments；原始导出未修改。
-- 最近通过 Gate：G8（Phase 8）。全链路与全部文档/测试已完成，等待用户审核。
+- 最近通过 Gate：G8（Phase 8）；其后 V3.2 首页改版自审核通过。V3.2 核验：backend 144 passed、frontend 40 passed、type-check/build 通过、smoke 53 PASS / 0 FAIL / 0 exception / 0 console error；API 仍返回 68.99（一般）/ 65.42 / 81.26 / 62.53 / 59.39，评估日 2026-12-16。
 - 下次更新：用户审核后。
 
 ## 阻塞判断

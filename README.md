@@ -1,6 +1,6 @@
 # Personal Health Intelligence (PHI)
 
-个人健康智能分析系统。当前版本 **V3.0（四维健康评估与体验升级，已完成，G0–G8 自审核通过，待用户审核）**；V2.0 Phase 0–8 已完成并归档。
+个人健康智能分析系统。当前版本 **V3.2（四维健康评估与体验升级；首页已改为四维评分圆环，G0–G8 自审核通过，待用户审核）**；V2.0 Phase 0–8 已完成并归档。
 
 - 项目根：`personal-health-intelligence/`
 - 当前阶段：V3.0 迭代完成（待审核）；V2.0 MVP 已完成
@@ -11,11 +11,12 @@
 
 - **四维评分**：基础生命体征与恢复 40% / 运动与体能 30% / 日常行为与生活环境 20% / 心理与压力状态 10%；因子 0–10、维度 0–100、总分 0–100 与五档评级，全部由后端确定性规则计算；`algorithm_version=3.0.0`，`rule_version=factor-rules-3.0.0`。配置 `backend/app/analytics/scoring/rules_v3_0.json`。
 - **真实数据回放**：当前 DB 最新 2026-12-16；总分 **68.99（一般）**，恢复 65.42 / 运动 81.26 / 行为 62.53 / 压力 59.39；16 个有效因子；详情见 [Phase 2 回放报告](reports/v3/phase-02/scoring_replay_report.md)。
-- **新信息架构**：当前状态（总分 + SVG 四瓣花 + 2–3 重点变化 + 数据说明）、四维评估、长期趋势卡片墙（6 类 / 24 卡 / 5 窗口 / 年度复算）、AI 洞察、健康档案。路由：`#/dashboard`、`#/assessment/{recovery|exercise|behavior|stress}`、`#/metric/{metric}?window=90`、`#/factor/{dimension}/{factor}`、`#/longevity`、`#/ai`、`#/profile`。
+- **新信息架构**：当前状态（一句话结论 + 四维评分圆环 + 2–3 条重点变化）、四维评估、长期趋势卡片墙（6 类 / 24 卡 / 5 窗口 / 年度复算）、AI 洞察、健康档案。路由：`#/dashboard`、`#/assessment/{recovery|exercise|behavior|stress}`、`#/metric/{metric}?window=90`、`#/factor/{dimension}/{factor}`、`#/longevity`、`#/ai`、`#/profile`。
+- **V3.2 首页**：三层结构——结论句（状态 + 最值得关注的项，不复述分数）、四维评分圆环（扇区角度 = 维度权重 40/30/20/10，颜色 = 维度分数，环心为总分；点击扇区抬起、其余变灰、环心数字滚动到该维度）、2–3 条变化（数值 / 对比 / 方向）。过程标签、解释性长句与数据说明面板不再上首屏；免责声明只留页脚一行。评分规则、权重与后端数据未变，见 [V3.2 修改报告](reports/v3/v3.2/self_review.md)。
 - **V3 API**（additive，旧 V2 API 留 legacy）：`/api/v1/v3/dashboard/current-status`、`/api/v1/v3/assessments/overview|{dimension}|{dimension}/factors/{factor}`、`/api/v1/v3/longevity/cards`、`/api/v1/v3/insights/highlights`、`/api/v1/v3/health-record/coverage|devices`。
 - **数据质量**：步数分钟来源优先级去重经全量审计（raw 13,873,713 → 8,205,600.72，-40.86%；逐日 0 mismatch）；年度复算（workout_count 50→11→4 等）与不完整年度标注；55,217 个同组多记录分钟作为待判定标记，未删除。见 [STEP_DEDUP_RULES.md](docs/v3/STEP_DEDUP_RULES.md)、[annual trends](reports/v3/phase-03/annual_trends_validation.md)。
 - **V3.0 AI**：只读 `get_v3_scoring` 工具 + prompt v2；weekly evidence E1=V3 四维评分、E2=旧趋势。**V3 weekly live 尝试返回 502 `ai_invalid_output`（audit 12，未采用）**，V3 live 成功尚未验证；详见 [AI 隐私验证](reports/v3/phase-07/ai_privacy_validation.md) 与 [known issues](docs/known-issues.md)。
-- **测试**：backend **144 passed**，frontend **31 passed**，`pnpm type-check` / `pnpm build` 通过；V3 headless Chrome smoke **30 PASS**（1440/390，无 console error/exception）；真实 backup→删除 scoring 表→restore→重启验证。
+- **测试**：backend **144 passed**，frontend **40 passed**，`pnpm type-check` / `pnpm build` 通过；V3 headless Chrome smoke **53 PASS**（1440/390，无 console error/exception）；真实 backup→删除 scoring 表→restore→重启验证。
 - **文档**：[Phase 0–8 进度](reports/v3/PROGRESS.md)、[V3 评分规范](docs/v3/SCORING_SPEC_V3.md)、[因子数据字典](docs/v3/FACTOR_DATA_DICTIONARY.md)、[Phase 8 自审核](reports/v3/phase-08/self_review.md)、[已知问题](docs/known-issues.md)。已有 V3.0 启动步骤和旧 V2 Phase 8 历史说明保留在下方。
 
 ## 当前已完成
