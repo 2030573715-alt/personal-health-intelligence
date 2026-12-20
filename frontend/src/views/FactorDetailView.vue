@@ -36,7 +36,7 @@ onMounted(() => { if (!detail.value && !loading.value) void load() })
 
 <template>
   <div class="view-stack">
-    <PageHeading :eyebrow="`V3.0 · FACTOR · ${dimensionKey}`" :title="factor?.factor_name ?? '因子解释'" :description="factor?.basis ?? ''">
+    <PageHeading :title="factor?.factor_name ?? '因子解释'" :description="factor?.basis ?? ''">
       <template #actions><a class="btn-back" href="#/dashboard">← 当前状态</a></template>
     </PageHeading>
     <StatePanel v-if="loading" kind="loading" />
@@ -67,7 +67,6 @@ onMounted(() => { if (!detail.value && !loading.value) void load() })
 <style scoped>
 .btn-back { border: 1px solid var(--color-border); border-radius: 10px; padding: 8px 13px; font-size: 12px; font-weight: 700; color: var(--color-accent); background: var(--color-surface-solid); }
 .factor-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 22px 25px; }
-.eyebrow { color: var(--color-accent); font-size: 10px; font-weight: 800; letter-spacing: .08em; margin: 0 0 5px; }
 .factor-hero h2 { margin: 0 0 10px; font-size: 26px; }
 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0; align-content: center; }
 .facts div { border-left: 2px solid var(--color-border); padding-left: 10px; min-width: 0; }

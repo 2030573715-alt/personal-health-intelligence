@@ -126,7 +126,6 @@ describe('ScoreDonut', () => {
     expect(wrapper.find('.donut-rating').exists()).toBe(false)
     // each dimension's own figure is on its key, and nowhere else
     expect(wrapper.findAll('.donut-key').map((k) => k.text())).toEqual(['恢复65.4', '运动81.3', '行为62.5', '压力—'])
-    expect(wrapper.find('.donut-open').exists()).toBe(false)
   })
 
   it('lifts a picked slice, greys the rest, rolls the middle to that dimension and settles back', async () => {
@@ -143,7 +142,7 @@ describe('ScoreDonut', () => {
     expect(wrapper.findAll('.donut-slice')[2]?.classes()).toContain('is-dim')
     // the picked key hands its figure to the middle, so it is not shown twice
     expect(wrapper.findAll('.donut-key')[1]?.text()).toBe('运动')
-    expect(wrapper.find('.donut-open').text()).toBe('打开运动详情')
+    expect(wrapper.emitted('update:selected')?.[0]).toEqual(['exercise'])
 
     // the lifted slice ends further out than its resting radius
     await vi.waitFor(() => expect(farthest(paths(wrapper)[1] as string)).toBeGreaterThan(BIG + 5), { timeout: 2000 })
@@ -152,11 +151,11 @@ describe('ScoreDonut', () => {
     expect(wrapper.find('.donut-fig').attributes('aria-label')).toBe('总分 69.0')
     await settled(wrapper, '69.0')
     expect(wrapper.find('.donut-name').text()).toBe('总分')
-    expect(wrapper.find('.donut-open').exists()).toBe(false)
+    expect(wrapper.emitted('update:selected')?.[1]).toEqual([null])
     expect(wrapper.findAll('.donut-slice').every((s) => !s.classes().includes('is-dim'))).toBe(true)
   })
 
-  it('works from the keyboard and from the keys under the ring, and opens the dimension page', async () => {
+  it('works from the keyboard and from the keys under the ring', async () => {
     const wrapper = build()
     await landed(wrapper)
 
@@ -170,10 +169,6 @@ describe('ScoreDonut', () => {
     // a tap on the hole puts it back
     await wrapper.find('.donut-plot').trigger('click')
     expect(wrapper.find('.donut-name').text()).toBe('总分')
-
-    await wrapper.findAll('.donut-key')[1]?.trigger('click')
-    await wrapper.find('.donut-open').trigger('click')
-    expect(wrapper.emitted('open')?.[0]).toEqual(['exercise'])
   })
 
   it('never invents a score for a dimension without data', async () => {
@@ -193,8 +188,30 @@ describe('ScoreDonut', () => {
     expect(wrapper.find('.donut-rating').exists()).toBe(false)
     // no figure of its own anywhere: the key keeps its dash
     expect(wrapper.findAll('.donut-key')[3]?.text()).toBe('压力')
-    // the way to the reasons is still open
-    expect(wrapper.find('.donut-open').text()).toBe('打开压力详情')
+    // and the page is told which dimension was picked, so it can show why
+    expect(wrapper.emitted('update:selected')?.[0]).toEqual(['stress'])
+  })
+
+  it('follows a selection made by the page, and reports none back', async () => {
+    const wrapper = build()
+    await landed(wrapper)
+
+    await wrapper.setProps({ selected: 'behavior' })
+    await settled(wrapper, '62.5')
+    expect(wrapper.find('.donut-name').text()).toBe('行为')
+    expect(wrapper.findAll('.donut-slice')[2]?.attributes('aria-pressed')).toBe('true')
+    // the page already knows: a page-driven change must not echo back
+    expect(wrapper.emitted('update:selected')).toBeUndefined()
+
+    await wrapper.setProps({ selected: null })
+    await settled(wrapper, '69.0')
+    expect(wrapper.find('.donut-name').text()).toBe('总分')
+    expect(wrapper.emitted('update:selected')).toBeUndefined()
+
+    // a key the backend does not know leaves the ring at rest
+    await wrapper.setProps({ selected: 'nonsense' })
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.donut-name').text()).toBe('总分')
   })
 
   it('shows the end state at once under reduced motion, with no spring frames', async () => {

@@ -30,7 +30,7 @@ onMounted(load)
 
 <template>
   <section class="v3-record glass-card">
-    <div class="section-head"><div><p class="section-kicker">V3.0 SCORE & DATA VALIDITY</p><h2>四维评分版本与数据质量</h2></div></div>
+    <div class="section-head"><div><h2>四维评分版本与数据质量</h2></div></div>
     <p v-if="loading" class="muted">正在读取 V3.0 覆盖与设备信息…</p>
     <p v-else-if="error" class="muted">V3.0 信息暂不可用：{{ error.message }}</p>
     <template v-else-if="coverage && devices">

@@ -42,7 +42,16 @@ const RING = `JSON.stringify(Array.from(document.querySelectorAll('.donut-slice'
 }))`
 /* rgb() → hue in degrees, so the red→amber→green order can be checked */
 const HUE = (rgb) => { const [r, g, b] = rgb.match(/\d+(\.\d+)?/g).map(Number).map((v) => v / 255); const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min; if (!d) return 0; const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360 }
-const MID = `JSON.stringify({ label: document.querySelector('.donut-fig')?.getAttribute('aria-label'), name: document.querySelector('.donut-name')?.textContent.trim(), rating: document.querySelector('.donut-rating')?.textContent.trim() ?? null, open: document.querySelector('.donut-open')?.textContent.trim() ?? null, keys: Array.from(document.querySelectorAll('.donut-key')).map((b) => b.textContent.trim()) })`
+const MID = `JSON.stringify({ label: document.querySelector('.donut-fig')?.getAttribute('aria-label'), name: document.querySelector('.donut-name')?.textContent.trim(), rating: document.querySelector('.donut-rating')?.textContent.trim() ?? null, keys: Array.from(document.querySelectorAll('.donut-key')).map((b) => b.textContent.trim()) })`
+/* the factor area under the ring, shown for the picked dimension */
+const FACTORS = `JSON.stringify({ names: Array.from(document.querySelectorAll('.factor-name')).map((n) => n.textContent.trim()), scores: Array.from(document.querySelectorAll('.factor-score strong')).map((n) => n.textContent.trim()), unscored: document.querySelectorAll('.factor-unscored').length, notices: Array.from(document.querySelectorAll('.factors .notice')).map((n) => n.textContent.trim()), changes: document.querySelectorAll('.change-card').length })`
+/* what the backend stores for a dimension, ordered the way the page orders it */
+async function storedFactors(dim) {
+  const d = await (await fetch(`http://127.0.0.1:8000/api/v1/v3/assessments/${dim}`)).json()
+  return [...d.factors]
+    .sort((a, b) => Number(b.included_in_dimension) - Number(a.included_in_dimension) || b.weight - a.weight)
+    .slice(0, 3)
+}
 const HOME_TEXT = `document.querySelector('.v3-home')?.innerText ?? ''`
 
 await send('Page.enable'); await send('Runtime.enable')
@@ -68,7 +77,7 @@ check('home: slice angles follow the weights 40/30/20/10', (() => {
   const mid = [72, 198, 288, 342]; const span = [144, 108, 72, 36]
   return ring.length === 4 && ring.every((r, i) => Math.abs(r.mid - mid[i]) < 0.5 && Math.abs((r.to - r.from) - (span[i] - 12.11)) < 0.5)
 })(), ring.map((r) => [r.label.slice(0, 2), Number(r.mid?.toFixed(1)), Number(r.from?.toFixed(1)), Number(r.to?.toFixed(1))]))
-check('home: the overall score is shown once, in the middle', mid.label === '总分 69.0' && mid.name === '总分' && mid.rating === null && mid.open === null, mid)
+check('home: the overall score is shown once, in the middle', mid.label === '总分 69.0' && mid.name === '总分' && mid.rating === null, mid)
 check('home: every dimension figure is on its own key only', mid.keys.join('|') === '恢复65.4|运动81.3|行为62.5|压力59.4', mid.keys)
 check('home: 10-second read: score, rating, worst dimension, data date, all above the fold', (() => {
   const scores = mid.keys.map((k) => [k.slice(0, 2), Number(k.slice(2))])
@@ -90,16 +99,26 @@ await ev(`document.querySelectorAll('.donut-slice')[1].dispatchEvent(new MouseEv
 await sleep(900)
 const picked = JSON.parse(await ev(MID)); const pickedRing = JSON.parse(await ev(RING))
 console.log('picked', JSON.stringify(picked))
-check('picked slice: middle rolls to that dimension with its rating', picked.label === '运动与体能 81.3 比较健康' && picked.name === '运动' && picked.rating === '比较健康' && picked.open === '打开运动详情', picked)
+check('picked slice: middle rolls to that dimension with its rating', picked.label === '运动与体能 81.3 比较健康' && picked.name === '运动' && picked.rating === '比较健康', picked)
 check('picked slice: the others step back to one grey, the picked one keeps its colour', pickedRing[1].pressed === 'true' && [0, 2, 3].every((i) => pickedRing[i].dim) && pickedRing[1].fill !== pickedRing[0].fill, pickedRing.map((r) => [r.pressed, r.dim, r.fill]))
 check('picked slice: its own key hands the figure to the middle', picked.keys[1] === '运动', picked.keys)
+/* the change cards make way for the picked dimension's factors */
+const exerciseFactors = JSON.parse(await ev(FACTORS))
+const exerciseStored = await storedFactors('exercise')
+console.log('exercise factors', JSON.stringify(exerciseFactors))
+check('picked slice: the area under the ring becomes that dimension\'s factors', exerciseFactors.changes === 0 && exerciseFactors.names.length === 3 && exerciseFactors.scores.length === 3 && (await state()).url.includes('dimension=exercise'), exerciseFactors)
+/* compared with what the API stores, so the check cannot pass on a hard-coded list */
+check('picked slice: the factors are the stored ones, in weight order, with their stored scores',
+  exerciseFactors.names.join('|') === exerciseStored.map((f) => f.factor_name).join('|') &&
+  exerciseFactors.scores.join('|') === exerciseStored.map((f) => f.score.toFixed(1)).join('|'),
+  { shown: exerciseFactors, stored: exerciseStored.map((f) => [f.factor_name, f.score]) })
 await shot('dashboard-picked-desktop')
 
 /* ── pick again: back to the total ────────────────────────────────────── */
 await ev(`document.querySelectorAll('.donut-slice')[1].dispatchEvent(new MouseEvent('click',{bubbles:true}))`)
 await sleep(900)
 const back = JSON.parse(await ev(MID))
-check('picked again: settles back to the overall score', back.label === '总分 69.0' && back.name === '总分' && back.open === null && back.keys.join('|') === '恢复65.4|运动81.3|行为62.5|压力59.4', back)
+check('picked again: settles back to the overall score and the change cards', back.label === '总分 69.0' && back.name === '总分' && back.keys.join('|') === '恢复65.4|运动81.3|行为62.5|压力59.4' && (await ev(`document.querySelectorAll('.change-card').length`)) === 3 && !(await state()).url.includes('dimension='), back)
 
 /* ── a real pointer: hit testing, hover swell, the lifted slice on top ──── */
 /* a point inside a slice, by its mid-angle, in client coordinates */
@@ -142,21 +161,27 @@ await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Ent
 await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
 await sleep(700)
 check('Enter on a focused slice picks it', (JSON.parse(await ev(MID))).name === '恢复')
-await ev(`document.querySelector('.donut-open').click()`); await sleep(1600)
-s = await state(); console.log('donut->recovery', JSON.stringify(s))
-await waitFor('因子评分与解释')
-s = await state()
-check('the detail link opens the right dimension', s.url.includes('#/assessment/recovery') && await ev(`document.body.innerText.includes('因子评分与解释')`), s.url)
-check('recovery dimension loaded with 8 factor cards and caveats', (await ev(`document.querySelectorAll('.factor-card').length`)) === 8 && s.scrollWidth <= s.innerWidth && !s.errorText, await ev(`document.querySelectorAll('.factor-card').length`))
-await shot('dimension-recovery-desktop')
 
-for (const dim of ['exercise', 'behavior', 'stress']) {
-  await go(`#/assessment/${dim}`); await waitFor('因子评分与解释')
+/* ── the four dimensions, from the ring ───────────────────────────────── */
+/* a retired page address must land on Now with that dimension picked, and
+   Back must not walk back through it */
+for (const dim of ['recovery', 'exercise', 'behavior', 'stress']) {
+  await go(`#/assessment/${dim}`)
+  await waitFor(`document.querySelectorAll('.factor-name').length > 0`, 8000)
   s = await state(); console.log('desktop/dimension/' + dim, JSON.stringify(s))
-  check(`${dim} dimension is accessible`, !s.errorText && s.scrollWidth <= s.innerWidth && (await ev(`document.querySelectorAll('.factor-card').length`)) > 0, s)
-  if (dim === 'stress') check('stress shows auxiliary-inference disclaimer and disabled subjective switch', await ev(`document.body.innerText.includes('辅助推断，非直接测量') && document.body.innerText.includes('主观压力/情绪打卡')`))
+  const f = JSON.parse(await ev(FACTORS))
+  check(`an old link to ${dim} opens Now with that dimension picked`, s.url.includes('#/dashboard?dimension=' + dim) && (JSON.parse(await ev(MID))).name !== '总分' && f.names.length === 3 && s.scrollWidth <= s.innerWidth && !s.errorText, { url: s.url, f })
+  if (dim === 'stress') check('stress shows its own auxiliary-inference caveat', f.notices.some((n) => n.includes('辅助推断')) && !f.notices.some((n) => n.includes('临床量表')), f.notices)
+  await shot(`now-${dim}-desktop`)
 }
-await shot('dimension-stress-desktop')
+/* picking through the dimensions must not fill the history */
+await go('#/dashboard'); await waitFor('最值得关注')
+const depthBefore = await ev('history.length')
+for (const dim of ['recovery', 'exercise', 'behavior', 'stress']) {
+  await ev(`document.querySelectorAll('.donut-key')[['recovery','exercise','behavior','stress'].indexOf('${dim}')].click()`); await sleep(400)
+}
+await sleep(900)
+check('picking through four dimensions adds no history entries', (await ev('history.length')) === depthBefore && (JSON.parse(await ev(MID))).name === '压力' && (await state()).url.includes('dimension=stress'), { before: depthBefore, after: await ev('history.length') })
 
 await go('#/metric/hrv_sdnn?window=90'); await waitFor('每日值走势')
 s = await state(); console.log('metric/hrv_sdnn', JSON.stringify(s))
@@ -193,7 +218,7 @@ check('404 renders', await ev(`document.body.innerText.includes('页面不存在
 
 /* ── mobile pass ──────────────────────────────────────────────────────── */
 await viewport(390, 844, true)
-const routes = [['dashboard', '#/dashboard', '最值得关注'], ['longevity', '#/longevity?window=90', '长期趋势'], ['recovery', '#/assessment/recovery', '因子评分与解释'], ['stress', '#/assessment/stress', '辅助推断，非直接测量'], ['metric', '#/metric/hrv_sdnn?window=90', '每日值走势'], ['ai', '#/ai', 'AI 洞察与对话'], ['profile', '#/profile', '健康档案']]
+const routes = [['dashboard', '#/dashboard', '最值得关注'], ['longevity', '#/longevity?window=90', '长期趋势'], ['recovery', '#/assessment/recovery', '最值得关注'], ['stress', '#/assessment/stress', '最值得关注'], ['metric', '#/metric/hrv_sdnn?window=90', '每日值走势'], ['ai', '#/ai', 'AI 洞察与对话'], ['profile', '#/profile', '健康档案']]
 for (const [name, hash, marker] of routes) {
   await go(hash); await waitFor(marker); s = await state(); console.log('mobile/' + name, JSON.stringify(s)); check(`mobile ${name}: no horizontal overflow`, s.scrollWidth <= s.innerWidth && !s.errorText, {scrollWidth:s.scrollWidth,innerWidth:s.innerWidth})
 }
@@ -204,10 +229,8 @@ await shot('dashboard-mobile')
 /* a real press at the slice's centre, where a finger would land */
 await tap(await at(198)); await sleep(1000)
 const mPicked = JSON.parse(await ev(MID))
-check('mobile: tapping a slice shows that dimension in the middle', mPicked.name === '运动' && mPicked.label === '运动与体能 81.3 比较健康', mPicked)
+check('mobile: tapping a slice shows that dimension in the middle and its factors below', mPicked.name === '运动' && mPicked.label === '运动与体能 81.3 比较健康' && (await ev(`document.querySelectorAll('.factor-name').length`)) === 3 && (await state()).scrollWidth <= (await state()).innerWidth, mPicked)
 await shot('dashboard-picked-mobile')
-await ev(`document.querySelector('.donut-open').click()`); await sleep(1600)
-check('mobile: the detail link opens the dimension', (await state()).url.includes('#/assessment/exercise'), (await state()).url)
 
 /* ── canvas and reduced motion ────────────────────────────────────────── */
 /* There is no dark theme in V4.0: the palette is a white canvas with light

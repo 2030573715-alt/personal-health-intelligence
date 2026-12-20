@@ -25,7 +25,6 @@ const devices = ref<V3Devices | null>(null)
 const loading = ref(true)
 const error = ref<ApiError | null>(null)
 let sequence = 0
-const windowLabel = computed(() => V3_WINDOW_LABELS[windowKey.value])
 const comparability = computed(() => devices.value?.comparability.find((item) => item.metric === metric.value) ?? null)
 const deviceMarkers = computed(() => (devices.value?.watch_transitions ?? []).map((t) => ({ date: t.overlap_start ?? t.to_first_date, label: 'Watch 设备切换' })))
 const chartPoints = computed(() => (series.value?.points ?? []).map((p) => ({ date: p.local_date, value: p.value })))
@@ -60,7 +59,7 @@ onMounted(() => { if (!series.value && !loading.value) void load() })
 
 <template>
   <div class="view-stack">
-    <PageHeading :eyebrow="`V3.0 · METRIC DRILLDOWN · ${windowLabel}`" :title="definition?.label ?? metric" :description="definition?.description ?? '指标时间序列、个人基线参考带与当前/上一周期统计。'">
+    <PageHeading :title="definition?.label ?? metric" :description="definition?.description ?? '指标时间序列、个人基线参考带与当前/上一周期统计。'">
       <template #actions><a class="btn-back" href="#/dashboard">← 当前状态</a></template>
     </PageHeading>
 
@@ -79,7 +78,7 @@ onMounted(() => { if (!series.value && !loading.value) void load() })
       </section>
 
       <section v-if="series.sufficient" class="chart-panel glass-card">
-        <div class="section-head"><div><p class="section-kicker">TIME SERIES</p><h2>每日值走势</h2><p>点只来自后端真实 daily_metrics；虚线/带来自个人基线；空白日期不补 0。</p></div></div>
+        <div class="section-head"><div><h2>每日值走势</h2><p>点只来自后端真实 daily_metrics；虚线/带来自个人基线；空白日期不补 0。</p></div></div>
         <MetricChart :points="chartPoints" :label="definition.label" :unit="definition.unit" :baseline-center="baseline?.center_value ?? null" :baseline-low="baseline?.dispersion_low ?? null" :baseline-high="baseline?.dispersion_high ?? null" :device-markers="deviceMarkers" :height="330" />
         <p v-if="baseline" class="muted small">参考带：{{ baseline.window }} 基线（中心 {{ formatMetricValue(baseline.center_value, baseline.unit) }}，P25–P75 {{ formatMetricValue(baseline.dispersion_low, baseline.unit) }} ~ {{ formatMetricValue(baseline.dispersion_high, baseline.unit) }}；有效 {{ baseline.valid_day_count }} 天）。</p>
       </section>
@@ -103,7 +102,6 @@ onMounted(() => { if (!series.value && !loading.value) void load() })
 .btn-back { border: 1px solid var(--color-border); border-radius: 10px; padding: 8px 13px; font-size: 12px; font-weight: 700; color: var(--color-accent); background: var(--color-surface-solid); }
 .metric-hero { padding: 19px 23px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
 .metric-hero h2 { font-size: 30px; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
-.eyebrow { color: var(--color-accent); font-size: 10px; font-weight: 800; letter-spacing: .09em; margin: 0 0 4px; }
 .muted { color: var(--color-text-secondary); font-size: 12px; line-height: 1.6; margin: 0; }
 .small { font-size: 11px; margin-top: 8px; }
 .factor-inline { border-left: 2px solid var(--color-border); padding-left: 16px; display: grid; gap: 6px; align-content: start; }

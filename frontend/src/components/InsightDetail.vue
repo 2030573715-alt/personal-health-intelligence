@@ -70,7 +70,6 @@ function originLabel(origin?: string): string {
   <article class="insight-detail">
     <header class="detail-head">
       <div>
-        <p class="detail-eyebrow">INSIGHT #{{ props.detail.id }}</p>
         <h2>{{ insightTypeLabel(props.detail.insight_type) }}</h2>
       </div>
       <div class="detail-head-tags">
@@ -236,14 +235,6 @@ function originLabel(origin?: string): string {
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
-}
-
-.detail-eyebrow {
-  margin-bottom: var(--space-1);
-  color: var(--color-accent);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: 0.15em;
 }
 
 .detail-head h2 {

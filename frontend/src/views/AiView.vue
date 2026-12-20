@@ -214,7 +214,6 @@ onMounted(() => {
 <template>
   <div class="view-stack">
     <PageHeading
-      eyebrow="V3.0 · AI INSIGHTS & CHAT"
       title="AI 洞察与对话"
       description="AI 只解释后端四维评分与趋势证据，不计算、修改或编造分数。用户主动触发后才调用后端 AI 服务；回答显示模型、提示词版本、校验、工具轨迹和数字证据，AI 不可用时只作清晰降级。"
     >
@@ -243,7 +242,6 @@ onMounted(() => {
         <div class="status-head">
           <div class="ai-mark" aria-hidden="true">AI</div>
           <div class="status-copy">
-            <p class="section-kicker">BACKEND AI STATUS</p>
             <h2>{{ statusText }}</h2>
             <p class="privacy-note">{{ status.privacy_notice }}</p>
           </div>
@@ -278,7 +276,6 @@ onMounted(() => {
 
         <div class="generator-grid">
           <div class="generator-card">
-            <p class="generator-kicker">WEEKLY</p>
             <h3>7 天健康周报</h3>
             <p>读取 V3.0 四维评分（总分/各维/覆盖/缺失维度），结合趋势证据；数据不足必须明确说明。每周需用户主动点击，不会自动生成。</p>
             <button
@@ -292,7 +289,6 @@ onMounted(() => {
           </div>
 
           <div class="generator-card">
-            <p class="generator-kicker">METRIC TREND</p>
             <h3>指标趋势解读</h3>
             <p>选择一个指标和窗口，读取当前/参考周期与基线偏离；不把相关性说成因果。</p>
             <div class="generator-controls">
@@ -370,7 +366,6 @@ onMounted(() => {
         <div v-if="chatResult" class="chat-result">
           <div class="chat-result-head">
             <div>
-              <p class="section-kicker">LATEST ANSWER</p>
               <h3>最近回答</h3>
             </div>
             <span class="chat-result-meta">{{ chatResult.model_id ?? '—' }} · {{ chatResult.prompt_version }}</span>
@@ -538,13 +533,6 @@ onMounted(() => {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface-muted);
-}
-
-.generator-kicker {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: 0.14em;
 }
 
 .generator-card h3 {

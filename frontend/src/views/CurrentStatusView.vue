@@ -1,19 +1,24 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
 
 import ScoreDonut from '../components/ScoreDonut.vue'
 import StatePanel from '../components/StatePanel.vue'
 import StatusPill from '../components/StatusPill.vue'
 import { asApiError, type ApiError } from '../api/client'
-import { fetchV3CurrentStatus, type V3CurrentStatus } from '../api/v3'
-import { navigate } from '../router'
+import { fetchV3CurrentStatus, type V3CurrentStatus, type V3DimensionKey } from '../api/v3'
+import { navigate, replaceRoute, useRoute } from '../router'
 import { formatMetricValue, formatSignedNumber } from '../utils/format'
 import { trendTone } from '../utils/labels'
+import { isV3DimensionKey } from '../v3Constants'
+
+/* the factor list is only needed once a dimension is picked, so its code is
+   fetched with the first pick rather than with the page */
+const DimensionFactorsAsync = defineAsyncComponent(() => import('../components/DimensionFactors.vue'))
 
 /* ── 首页三层 ─────────────────────────────────────────────────────────────
    ① 一句话结论：状态 + 最值得关注的项，不复述分数
    ② 四维圆环：总分只在环心出现一次，维度分在环下小标签
-   ③ 2–3 条变化：只留数值、对比、方向
+   ③ 选中维度后是它的因子，否则是 2–3 条变化（数值、对比、方向）
 
    过程量（4/4 维度有效、数据覆盖 99%）与解释性长句不在首屏；覆盖率、算法
    版本与免责说明在健康档案与页脚。分数全部来自后端，前端不做任何换算。 */
@@ -21,8 +26,17 @@ import { trendTone } from '../utils/labels'
 const status = ref<V3CurrentStatus | null>(null)
 const loading = ref(true)
 const error = ref<ApiError | null>(null)
+const route = useRoute()
 
 const evaluation = computed(() => status.value?.evaluation ?? null)
+
+/* Which dimension the ring shows is part of the address, so a selection can
+   be linked, reloaded and restored. A key the backend does not know is
+   dropped rather than shown as an empty selection. */
+const selectedKey = computed<V3DimensionKey | null>(() => {
+  const key = route.value.query.dimension ?? ''
+  return isV3DimensionKey(key) ? key : null
+})
 
 /* 结论句：评级只在这里出现一次，环心因此不再重复它。
    沿用后端 headline_base 的说法（「一般」带引号），只去掉括号里的分数；
@@ -50,8 +64,10 @@ async function load(): Promise<void> {
   }
 }
 
-function goDimension(key: string): void {
-  navigate(`/assessment/${key}`)
+/* the address follows the ring, and the history does not: picking through
+   four dimensions must not fill the back button with four entries */
+function selectDimension(key: string | null): void {
+  replaceRoute('/dashboard', { dimension: key })
 }
 
 function goMetric(metric: string): void {
@@ -73,15 +89,18 @@ onMounted(load)
       <!-- ② 四维圆环：角度即权重，颜色即分数，环心是总分 -->
       <section class="donut-card glass-card" aria-label="四维评分">
         <ScoreDonut
+          :selected="selectedKey"
           :dimensions="status.dimensions"
           :overall-score="evaluation.overall_score"
-          @open="goDimension"
+          @update:selected="selectDimension"
         />
         <p class="donut-date">数据截至 {{ evaluation.evaluation_date }}</p>
       </section>
 
-      <!-- ③ 变化：数值、对比、方向 -->
-      <section class="change-grid" aria-label="最值得关注的变化">
+      <!-- ③ 选中维度后是它的因子，否则是 2–3 条变化：数值、对比、方向 -->
+      <DimensionFactorsAsync v-if="selectedKey" :dimension-key="selectedKey" />
+
+      <section v-else class="change-grid" aria-label="最值得关注的变化">
         <article
           v-for="item in status.top_changes"
           :key="item.metric"

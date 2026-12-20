@@ -62,9 +62,12 @@ import type { V3Dimension } from '../api/v3'
 const props = defineProps<{
   dimensions: V3Dimension[]
   overallScore: number | null
+  /* the picked dimension's key when the page owns the selection, e.g. from a
+     deep link. Left undefined the ring keeps its own. */
+  selected?: string | null
 }>()
 
-const emit = defineEmits<{ open: [key: string] }>()
+const emit = defineEmits<{ 'update:selected': [key: string | null] }>()
 
 const plot = ref<HTMLElement | null>(null)
 const sel = ref<number | null>(null)
@@ -188,8 +191,31 @@ function pick(i: number | null): void {
   dim.forEach((s, k) => { s.to = next !== null && k !== next ? 1 : 0 })
   if (next !== null) lastTop = next
   sel.value = next
+  emit('update:selected', next === null ? null : props.dimensions[next]?.dimension_key ?? null)
   kick()
 }
+
+/* a selection made outside the ring (a link, the address bar) lands here.
+   It moves the same springs a click would, and says nothing back, so the
+   page's own value is not echoed around in a loop. */
+function selectIndex(i: number | null): void {
+  lift.forEach((s, k) => { s.to = k === i ? 1 : 0 })
+  dim.forEach((s, k) => { s.to = i !== null && k !== i ? 1 : 0 })
+  if (i !== null) lastTop = i
+  sel.value = i
+  kick()
+}
+
+watch(
+  () => props.selected,
+  (key) => {
+    if (key === undefined) return
+    const i = key === null ? null : props.dimensions.findIndex((d) => d.dimension_key === key)
+    const next = i === null || i === undefined || i < 0 ? null : i
+    if (next !== sel.value) selectIndex(next)
+  },
+  { immediate: true },
+)
 
 /* the slice that sits on top is drawn twice: once in its own place in the
    document, where it keeps its focus, its place in the tab order and its
@@ -215,10 +241,6 @@ function onSliceKey(event: KeyboardEvent, i: number): void {
     event.preventDefault()
     pick(i)
   }
-}
-
-function openDetail(): void {
-  if (selected.value) emit('open', selected.value.dimension_key)
 }
 
 onMounted(() => {
@@ -249,9 +271,7 @@ watch(
   () => props.dimensions.map((d) => `${d.dimension_key}:${d.weight}:${d.score}`).join('|'),
   () => {
     resetSprings()
-    sel.value = null
     hot.value = null
-    lastTop = null
     timers.forEach(clearTimeout)
     timers = []
     if (seen) {
@@ -259,6 +279,12 @@ watch(
       kick()
     }
     frame.value += 1
+    /* a page-owned selection survives new figures: the reader picked a
+       dimension, and a refresh must not silently drop it */
+    const i = props.selected === undefined || props.selected === null
+      ? null
+      : props.dimensions.findIndex((d) => d.dimension_key === props.selected)
+    selectIndex(i === null || i < 0 ? null : i)
   },
 )
 
@@ -309,13 +335,6 @@ onBeforeUnmount(() => {
              default state it is the headline's word, so it is never shown twice -->
         <span v-if="shownRating" class="donut-rating">{{ shownRating }}</span>
       </div>
-    </div>
-
-    <!-- the row keeps its height when nothing is picked, so nothing below jumps -->
-    <div class="donut-open-row">
-      <button v-if="selected" type="button" class="donut-open" @click="openDetail">
-        打开{{ selected.short_label || selected.label }}详情
-      </button>
     </div>
 
     <div class="donut-keys" role="radiogroup" aria-label="选择维度">
@@ -435,27 +454,6 @@ onBeforeUnmount(() => {
   font-weight: var(--font-weight-bold);
 }
 
-.donut-open-row {
-  display: flex;
-  justify-content: center;
-  min-height: 30px;
-  margin-top: 2px;
-}
-
-.donut-open {
-  height: 28px;
-  padding: 0 var(--space-3);
-  border: 1px solid color-mix(in srgb, var(--on) 14%, var(--sl));
-  border-radius: var(--radius-pill);
-  background: var(--sl);
-  color: var(--on);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.donut-open:focus-visible,
 .donut-key:focus-visible {
   outline: 2px solid var(--signal);
   outline-offset: 2px;
@@ -466,7 +464,7 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-2) 2px;
-  margin-top: var(--space-1);
+  margin-top: var(--space-2);
 }
 
 .donut-key {

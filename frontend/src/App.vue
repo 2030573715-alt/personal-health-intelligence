@@ -2,12 +2,10 @@
 import { computed, defineAsyncComponent, type Component } from 'vue'
 import { ChartLine, Donut, Sparkles, UserRound } from 'lucide-vue-next'
 
-import { isV3DimensionKey as isDimensionCode } from './v3Constants'
 import { buildHash, useRoute } from './router'
 
 const AiView = defineAsyncComponent(() => import('./views/AiView.vue'))
 const CurrentStatusView = defineAsyncComponent(() => import('./views/CurrentStatusView.vue'))
-const DimensionDetailView = defineAsyncComponent(() => import('./views/DimensionDetailView.vue'))
 const FactorDetailView = defineAsyncComponent(() => import('./views/FactorDetailView.vue'))
 const LongevityView = defineAsyncComponent(() => import('./views/LongevityView.vue'))
 const MetricDetailView = defineAsyncComponent(() => import('./views/MetricDetailView.vue'))
@@ -31,10 +29,6 @@ const currentView = computed<Component | null>(() => {
   if (path === '/longevity' || path === '/trends') return LongevityView
   if (path === '/ai') return AiView
   if (path === '/profile') return ProfileView
-  if (path.startsWith('/assessment/')) {
-    const code = path.split('/')[2] ?? ''
-    return isDimensionCode(code) ? DimensionDetailView : null
-  }
   if (path.startsWith('/factor/')) return FactorDetailView
   if (path.startsWith('/metric/')) return MetricDetailView
   return null
@@ -44,7 +38,7 @@ const currentView = computed<Component | null>(() => {
    still shows where the user is. */
 const activePath = computed(() => {
   const path = route.value.path
-  if (path.startsWith('/assessment/') || path.startsWith('/factor/') || path.startsWith('/metric/')) return '/dashboard'
+  if (path.startsWith('/factor/') || path.startsWith('/metric/')) return '/dashboard'
   return path
 })
 

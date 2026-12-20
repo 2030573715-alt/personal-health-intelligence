@@ -47,7 +47,7 @@ const annualByMetric = computed(() => {
 
 <template>
   <div class="view-stack">
-    <PageHeading eyebrow="V3.0 · LONGEVITY" title="长期趋势" description="按类别组织的指标卡片墙；每个窗口只展示后端真实计算，稀疏数据不会给出过度确定的结论。" />
+    <PageHeading title="长期趋势" description="按类别组织的指标卡片墙；每个窗口只展示后端真实计算，稀疏数据不会给出过度确定的结论。" />
 
     <div class="window-tabs" role="group" aria-label="长期趋势时间窗口">
       <button v-for="item in V3_WINDOWS" :key="item" type="button" class="window-tab" :class="{ active: item === windowKey }" :aria-pressed="item === windowKey" @click="setWindow(item)">{{ V3_WINDOW_LABELS[item] }}</button>
@@ -72,7 +72,7 @@ const annualByMetric = computed(() => {
       </section>
 
       <section class="annual-panel glass-card">
-        <div class="section-head"><div><p class="section-kicker">ANNUAL RECOMPUTATION</p><h2>年度独立复算（2024–2026）</h2><p>年度值按日历年独立计算；不完整年度与设备切换均已标注。</p></div></div>
+        <div class="section-head"><div><h2>年度独立复算（2024–2026）</h2><p>年度值按日历年独立计算；不完整年度与设备切换均已标注。</p></div></div>
         <div class="annual-scroll">
           <table class="annual-table"><thead><tr><th>指标</th><th>年</th><th>统计</th><th>年度值</th><th>中位</th><th>有效天</th><th>年度完整性</th></tr></thead><tbody>
             <template v-for="[metric, item] in annualByMetric" :key="metric"><tr v-for="year in item.years" :key="year.year"><td>{{ item.label }}</td><td>{{ year.year }}</td><td>{{ year.statistic === 'sum' ? '日值之和' : '日均值 mean' }}</td><td>{{ formatNumber(year.value, 2) }} {{ item.unit }}</td><td>{{ formatNumber(year.median, 2) }}</td><td>{{ year.days }}</td><td><span class="completeness" :class="{ partial: !year.complete }">{{ year.complete ? '完整年度' : '不完整年度' }}</span></td></tr></template>

@@ -138,7 +138,6 @@ onMounted(() => {
 <template>
   <div class="view-stack">
     <PageHeading
-      eyebrow="V3.0 · HEALTH RECORD"
       title="健康档案"
       description="查看数据档案、指标覆盖和导入历史，并把新的 Apple Health ZIP/XML 交给后端导入。档案只展示本地已有数据，不填写虚构的个人资料。"
     />
@@ -151,7 +150,6 @@ onMounted(() => {
 
       <section class="panel profile-hero">
         <div class="profile-copy">
-          <p class="section-kicker">LOCAL HEALTH PROFILE</p>
           <h2>基于 Apple Health 的个人数据档案</h2>
           <p>
             当前档案由本地后端保存的每日指标、个人基线与趋势评估组成。数据只在本地使用；

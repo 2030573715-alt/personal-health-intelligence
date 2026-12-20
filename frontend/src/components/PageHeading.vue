@@ -1,6 +1,5 @@
 <script setup lang="ts">
-withDefaults(defineProps<{ eyebrow?: string; title: string; description?: string }>(), {
-  eyebrow: '',
+withDefaults(defineProps<{ title: string; description?: string }>(), {
   description: '',
 })
 </script>
@@ -8,7 +7,6 @@ withDefaults(defineProps<{ eyebrow?: string; title: string; description?: string
 <template>
   <header class="page-heading">
     <div class="heading-copy">
-      <p v-if="eyebrow" class="eyebrow">{{ eyebrow }}</p>
       <h1>{{ title }}</h1>
       <p v-if="description" class="description">{{ description }}</p>
     </div>
@@ -29,15 +27,6 @@ withDefaults(defineProps<{ eyebrow?: string; title: string; description?: string
 
 .heading-copy {
   min-width: 0;
-}
-
-.eyebrow {
-  margin: 0 0 var(--space-2);
-  color: var(--color-accent);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
 }
 
 h1 {
