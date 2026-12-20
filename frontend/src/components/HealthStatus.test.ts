@@ -1,5 +1,4 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import ElementPlus from 'element-plus'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import HealthStatus from './HealthStatus.vue'
@@ -13,11 +12,7 @@ const payload = {
 }
 
 function mountStatus() {
-  return mount(HealthStatus, {
-    global: {
-      plugins: [ElementPlus],
-    },
-  })
+  return mount(HealthStatus)
 }
 
 afterEach(() => {

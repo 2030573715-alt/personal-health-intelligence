@@ -226,7 +226,7 @@ function originLabel(origin?: string): string {
 <style scoped>
 .insight-detail {
   display: grid;
-  gap: 17px;
+  gap: var(--space-4);
   min-width: 0;
 }
 
@@ -235,20 +235,20 @@ function originLabel(origin?: string): string {
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .detail-eyebrow {
-  margin-bottom: 5px;
-  color: #2a66ca;
-  font-size: 10px;
-  font-weight: 800;
+  margin-bottom: var(--space-1);
+  color: var(--color-accent);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
   letter-spacing: 0.15em;
 }
 
 .detail-head h2 {
-  color: #162b48;
-  font-size: clamp(24px, 3vw, 30px);
+  color: var(--color-text-primary);
+  font-size: clamp(var(--font-size-xl), 3vw, var(--font-size-display));
   letter-spacing: -0.025em;
 }
 
@@ -257,23 +257,23 @@ function originLabel(origin?: string): string {
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .detail-time {
-  color: #7d8b9f;
-  font-size: 12px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
 }
 
 .detail-meta {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px 15px;
+  gap: var(--space-3) var(--space-4);
   margin: 0;
-  padding: 13px 15px;
-  border: 1px solid #dce7f5;
-  border-radius: 13px;
-  background: #f8fbff;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
 }
 
 .detail-meta div {
@@ -281,37 +281,37 @@ function originLabel(origin?: string): string {
 }
 
 .detail-meta dt {
-  color: #8290a3;
-  font-size: 10px;
-  font-weight: 600;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
 }
 
 .detail-meta dd {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   overflow-wrap: anywhere;
-  color: #415b7e;
-  font-size: 11px;
-  line-height: 1.45;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-normal);
 }
 
 .block-title {
-  margin-bottom: 6px;
-  color: #526985;
-  font-size: 12px;
-  font-weight: 800;
+  margin-bottom: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
   letter-spacing: 0.03em;
 }
 
 .answer-block {
-  padding: 16px 18px;
-  border: 1px solid #cfe1f7;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #f8fbff, #f1f7ff);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
 }
 
 .answer-text {
-  color: #223b5e;
-  font-size: 14px;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
   line-height: 1.85;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -319,7 +319,7 @@ function originLabel(origin?: string): string {
 
 .basis-block {
   display: grid;
-  gap: 11px;
+  gap: var(--space-3);
 }
 
 .basis-head {
@@ -327,13 +327,13 @@ function originLabel(origin?: string): string {
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--space-3);
 }
 
 .basis-help {
-  color: #76869c;
-  font-size: 12px;
-  line-height: 1.55;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-normal);
 }
 
 .evidence-ids {
@@ -342,92 +342,92 @@ function originLabel(origin?: string): string {
 
 .tool-list {
   display: grid;
-  gap: 7px;
+  gap: var(--space-2);
 }
 
 .tool-row {
-  padding: 10px 12px;
-  border: 1px solid #dfe8f4;
-  border-radius: 11px;
-  background: #fbfdff;
+  padding: var(--space-3) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
 }
 
 .tool-main {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .tool-main code {
-  color: #2455a3;
-  font-size: 12px;
-  font-weight: 700;
+  color: var(--color-accent-strong);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
 }
 
 .tool-index {
-  color: #7788a0;
-  font-size: 11px;
-  font-weight: 800;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
 }
 
 .tool-args {
-  margin: 6px 0 0;
-  color: #748297;
-  font-size: 11px;
-  line-height: 1.5;
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-normal);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 
 .sub-label {
   margin-top: 3px;
-  color: #637b9b;
-  font-size: 12px;
-  font-weight: 700;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
 }
 
 .claim-list {
   display: grid;
-  gap: 5px;
+  gap: var(--space-1);
   margin: 0;
-  padding-left: 18px;
-  color: #405675;
-  font-size: 13px;
-  line-height: 1.65;
+  padding-left: var(--space-5);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-relaxed);
 }
 
 .citation {
-  color: #2c63b9;
-  font-size: 11px;
-  font-weight: 700;
+  color: var(--color-accent);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   white-space: nowrap;
 }
 
 .gap-note {
-  padding: 11px 13px;
-  font-size: 12px;
+  padding: var(--space-3) var(--space-3);
+  font-size: var(--font-size-sm);
 }
 
 .gap-list {
-  margin: 5px 0 0;
-  padding-left: 17px;
-  line-height: 1.6;
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
+  line-height: var(--line-normal);
 }
 
 .tool-error {
-  margin-top: 5px;
-  color: #9b3c46;
-  font-size: 11px;
+  margin-top: var(--space-1);
+  color: var(--tone-danger-text);
+  font-size: var(--font-size-xs);
 }
 
 .validation-block {
   display: grid;
-  gap: 8px;
-  padding: 14px 16px;
-  border: 1px solid #dce7f5;
-  border-radius: 13px;
-  background: #fbfdff;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
 }
 
 .audit-detail {
@@ -450,7 +450,7 @@ function originLabel(origin?: string): string {
   }
 
   .answer-block {
-    padding: 14px;
+    padding: var(--space-4);
   }
 }
 </style>

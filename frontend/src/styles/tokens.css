@@ -1,0 +1,155 @@
+/* ══ Design tokens ═══════════════════════════════════════════════════════
+   One source for every colour, size, radius, shadow and motion value in the
+   app. Component styles reference these and nothing else; a raw hex, radius
+   or spacing literal in a component is a defect.
+
+   Palette, type scale, radii, spacing, shadows and the glass material follow
+   the V4.0 guidance (sections 3.1–3.3). Two deliberate deviations, both for
+   contrast on a white canvas:
+
+   - `--color-text-tertiary` is #6E7580 rather than the suggested #9299A3.
+     The suggestion is 2.9:1 on white and fails WCAG AA for small text; this
+     one is 4.7:1.
+   - `--color-accent` is the existing brand blue #2663D4 (5.5:1 on white) for
+     anything a person reads or clicks. `--color-info` keeps the suggested
+     #5289D8 for chart fills and other non-text marks.
+
+   Two colour namespaces exist and must not be mixed:
+   - dimension colours name the four scored dimensions (ring, chips);
+   - domain colours name metric families (chart series, metric icons).
+   The guidance gives 运动 an orange dimension colour and a green exercise
+   domain colour; both are kept as specified and used in their own namespace. */
+
+:root {
+  /* ── canvas and surfaces ─────────────────────────────────────────────── */
+  --color-canvas: #ffffff;
+  --color-surface: rgba(255, 255, 255, 0.72);
+  --color-surface-solid: #ffffff;
+  --color-surface-muted: #f7f8fa;
+
+  /* ── text ────────────────────────────────────────────────────────────── */
+  --color-text-primary: #17191d;
+  --color-text-secondary: #69717d;
+  --color-text-tertiary: #6e7580;
+  --color-text-on-accent: #ffffff;
+
+  /* ── lines ───────────────────────────────────────────────────────────── */
+  --color-border: rgba(25, 35, 48, 0.08);
+  --color-border-strong: rgba(25, 35, 48, 0.16);
+
+  /* ── accent: anything interactive ────────────────────────────────────── */
+  --color-accent: #2663d4;
+  --color-accent-strong: #1b4fb0;
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface-solid));
+  --color-focus: color-mix(in srgb, var(--color-accent) 32%, transparent);
+
+  /* ── status ──────────────────────────────────────────────────────────── */
+  --color-success: #30a46c;
+  --color-warning: #e6a23c;
+  --color-danger: #e45b62;
+  --color-info: #5289d8;
+
+  /* status as a chip: a tint to sit on, a darker ink to read, a hairline */
+  --tone-good-bg: color-mix(in srgb, var(--color-success) 12%, var(--color-surface-solid));
+  --tone-good-text: color-mix(in srgb, var(--color-success) 72%, #0b2a1b);
+  --tone-warn-bg: color-mix(in srgb, var(--color-warning) 16%, var(--color-surface-solid));
+  --tone-warn-text: color-mix(in srgb, var(--color-warning) 62%, #3d2600);
+  --tone-danger-bg: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface-solid));
+  --tone-danger-text: color-mix(in srgb, var(--color-danger) 74%, #3a0d10);
+  --tone-info-bg: color-mix(in srgb, var(--color-info) 12%, var(--color-surface-solid));
+  --tone-info-text: color-mix(in srgb, var(--color-info) 70%, #0d2244);
+  --tone-neutral-bg: color-mix(in srgb, var(--color-text-secondary) 9%, var(--color-surface-solid));
+  --tone-neutral-text: var(--color-text-secondary);
+
+  /* ── the four scored dimensions (ring, chips) ────────────────────────── */
+  --color-recovery: #4d8ddb;
+  --color-activity: #e99a43;
+  --color-behavior: #36a77a;
+  --color-mental: #9276d8;
+
+  /* ── metric families (chart series, metric icons) ────────────────────── */
+  --color-heart: #e66b72;
+  --color-sleep: #648edb;
+  --color-daily-activity: #e99a43;
+  --color-hrv: #9276d8;
+  --color-routine: #6476c9;
+  --color-oxygen: #4ba9b4;
+  --color-exercise: #45a879;
+  --color-environment: #7e929f;
+
+  /* ── charts: everything that is not data ─────────────────────────────── */
+  --color-chart-grid: rgba(25, 35, 48, 0.06);
+  --color-chart-axis: var(--color-text-tertiary);
+  --color-chart-band: color-mix(in srgb, var(--color-info) 12%, transparent);
+  --color-chart-empty: color-mix(in srgb, var(--color-text-secondary) 22%, var(--color-surface-solid));
+
+  /* ── overlays ────────────────────────────────────────────────────────── */
+  --color-overlay: rgba(23, 25, 29, 0.32);
+
+  /* ── type ────────────────────────────────────────────────────────────── */
+  --font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+
+  --font-size-xs: 0.72rem;
+  --font-size-sm: 0.82rem;
+  --font-size-md: 0.94rem;
+  --font-size-lg: 1.12rem;
+  --font-size-xl: 1.5rem;
+  --font-size-display: clamp(2.6rem, 5vw, 4.2rem);
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-tight: 1.2;
+  --line-normal: 1.5;
+  --line-relaxed: 1.65;
+
+  /* ── shape ───────────────────────────────────────────────────────────── */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* ── spacing ─────────────────────────────────────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* ── elevation ───────────────────────────────────────────────────────── */
+  --shadow-card: 0 8px 28px rgba(25, 35, 48, 0.055);
+  --shadow-float: 0 16px 44px rgba(25, 35, 48, 0.1);
+  --shadow-focus: 0 0 0 3px var(--color-focus);
+
+  /* ── glass: a material for cards, floating layers and the rail ───────── */
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.86);
+  --glass-blur: 18px;
+
+  /* ── motion ──────────────────────────────────────────────────────────── */
+  --duration-fast: 140ms;
+  --duration-base: 220ms;
+  --duration-slow: 420ms;
+  --duration-ring: 620ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.2, 0.85, 0.25, 1.12);
+
+  /* ── layout ──────────────────────────────────────────────────────────── */
+  --rail-width: 84px;
+  --content-max: 1200px;
+  --page-gutter: clamp(var(--space-4), 3vw, var(--space-10));
+
+  /* ── stacking ────────────────────────────────────────────────────────── */
+  --z-sticky: 10;
+  --z-rail: 20;
+  --z-overlay: 30;
+  --z-float: 40;
+}

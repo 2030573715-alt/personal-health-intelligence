@@ -354,44 +354,42 @@ onMounted(() => {
 .profile-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(250px, 1fr);
-  gap: 20px;
+  gap: var(--space-5);
   align-items: start;
-  border-color: #d2e1f6;
-  background:
-    radial-gradient(circle at 100% 0%, rgba(95, 145, 238, 0.1), transparent 40%),
-    #ffffff;
+  border-color: var(--color-border);
+  background: var(--color-surface-muted);
 }
 
 .profile-copy h2 {
-  color: #183253;
-  font-size: clamp(21px, 2.5vw, 28px);
+  color: var(--color-text-primary);
+  font-size: clamp(var(--font-size-xl), 2.5vw, var(--font-size-xl));
   letter-spacing: -0.02em;
 }
 
 .profile-copy p:last-child {
-  margin-top: 11px;
-  color: #61748f;
-  font-size: 13px;
-  line-height: 1.7;
+  margin-top: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-relaxed);
 }
 
 .profile-meta {
   display: grid;
-  gap: 11px;
+  gap: var(--space-3);
   margin: 0;
-  padding: 15px 16px;
-  border: 1px solid #dce8f7;
-  border-radius: 14px;
-  background: #f8fbff;
+  padding: var(--space-4) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
 }
 
 .profile-meta div {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
-  padding-bottom: 9px;
-  border-bottom: 1px solid #e5eef9;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .profile-meta div:last-child {
@@ -400,15 +398,15 @@ onMounted(() => {
 }
 
 .profile-meta dt {
-  color: #7b8ca3;
-  font-size: 11px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
 }
 
 .profile-meta dd {
   margin: 0;
-  color: #2e507b;
-  font-size: 12px;
-  font-weight: 700;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   text-align: right;
 }
 
@@ -417,74 +415,74 @@ onMounted(() => {
 }
 
 .metric-key {
-  margin-top: 4px;
-  color: #7b8c9f;
-  font-size: 11px;
-  line-height: 1.4;
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-normal);
 }
 
 .import-panel {
-  border-color: #d7e4f5;
+  border-color: var(--color-border);
 }
 
 .file-label {
   display: block;
-  margin-bottom: 7px;
-  color: #4e6583;
-  font-size: 12px;
-  font-weight: 700;
+  margin-bottom: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
 }
 
 .file-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
 }
 
 .file-input {
   max-width: 100%;
   min-width: 0;
-  color: #5c708b;
-  font-size: 12px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
 }
 
 .file-meta {
-  margin-top: 8px;
-  color: #3e5f88;
-  font-size: 12px;
+  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
 }
 
 .import-note {
-  margin-top: 10px;
-  color: #7c8da2;
-  font-size: 11px;
-  line-height: 1.6;
+  margin-top: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-normal);
 }
 
 .upload-success {
-  margin-top: 14px;
-  border-color: #b6dcc7;
-  background: #f0faf4;
-  color: #1d6149;
+  margin-top: var(--space-4);
+  border-color: color-mix(in srgb, var(--color-success) 26%, transparent);
+  background: var(--tone-good-bg);
+  color: var(--tone-good-text);
 }
 
 .upload-error {
-  margin-top: 14px;
+  margin-top: var(--space-4);
 }
 
 .upload-error p {
-  margin-top: 4px;
+  margin-top: var(--space-1);
 }
 
 .upload-summary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin-top: 12px;
-  color: #6e829a;
-  font-size: 12px;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
 }
 
 .imports-table {

@@ -65,22 +65,22 @@ onMounted(() => { if (!detail.value && !loading.value) void load() })
 </template>
 
 <style scoped>
-.btn-back { border: 1px solid var(--v3-line, #d4e1f0); border-radius: 10px; padding: 8px 13px; font-size: 12px; font-weight: 700; color: var(--v3-blue, #2663d4); background: var(--v3-surface, #fff); }
+.btn-back { border: 1px solid var(--color-border); border-radius: 10px; padding: 8px 13px; font-size: 12px; font-weight: 700; color: var(--color-accent); background: var(--color-surface-solid); }
 .factor-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 22px 25px; }
-.eyebrow { color: var(--v3-blue, #2663d4); font-size: 10px; font-weight: 800; letter-spacing: .08em; margin: 0 0 5px; }
+.eyebrow { color: var(--color-accent); font-size: 10px; font-weight: 800; letter-spacing: .08em; margin: 0 0 5px; }
 .factor-hero h2 { margin: 0 0 10px; font-size: 26px; }
 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0; align-content: center; }
-.facts div { border-left: 2px solid var(--v3-line, #d6e3f2); padding-left: 10px; min-width: 0; }
-.facts dt { color: var(--v3-muted, #61738b); font-size: 10px; margin-bottom: 3px; }
+.facts div { border-left: 2px solid var(--color-border); padding-left: 10px; min-width: 0; }
+.facts dt { color: var(--color-text-secondary); font-size: 10px; margin-bottom: 3px; }
 .facts dd { margin: 0; font-size: 13px; line-height: 1.5; }
 .text-card { padding: 20px 24px; }
 .text-card h2 { margin: 0 0 8px; font-size: 16px; }
 .text-card p { margin: 0 0 8px; font-size: 13px; line-height: 1.7; }
-.muted { color: var(--v3-muted, #61738b); font-size: 12px; line-height: 1.6; margin: 0 0 8px; }
-.text-link { color: var(--v3-blue, #2663d4); font-size: 13px; font-weight: 700; }
+.muted { color: var(--color-text-secondary); font-size: 12px; line-height: 1.6; margin: 0 0 8px; }
+.text-link { color: var(--color-accent); font-size: 13px; font-weight: 700; }
 .anchor-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-.anchor-grid div { border: 1px solid var(--v3-line, #d7e3f2); border-radius: 10px; padding: 6px 9px; display: grid; gap: 2px; font-size: 11px; }
-.anchor-grid span { color: var(--v3-muted, #61738b); }
+.anchor-grid div { border: 1px solid var(--color-border); border-radius: 10px; padding: 6px 9px; display: grid; gap: 2px; font-size: 11px; }
+.anchor-grid span { color: var(--color-text-secondary); }
 .plain-list { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 8px 0; }
 @media (max-width: 760px) { .factor-hero { grid-template-columns: 1fr; } }
 </style>

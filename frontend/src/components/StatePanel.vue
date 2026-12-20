@@ -61,30 +61,30 @@ const showAction = computed(() => Boolean(props.actionLabel) && props.kind !== '
 .state-panel {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-4);
   min-width: 0;
-  padding: 22px 24px;
-  border: 1px dashed #cbd9eb;
-  border-radius: 16px;
-  background: #fbfdff;
+  padding: var(--space-6) var(--space-6);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
 }
 
 .state-panel.kind-error,
 .state-panel.state-permission {
-  border-color: #efc5cb;
-  background: #fff8f9;
+  border-color: color-mix(in srgb, var(--color-danger) 26%, transparent);
+  background: var(--tone-danger-bg);
 }
 
 .kind-empty {
-  background: #f9fbfe;
+  background: var(--color-surface-muted);
 }
 
 .state-spinner {
   width: 26px;
   height: 26px;
   flex: 0 0 auto;
-  border: 3px solid #d6e3f5;
-  border-top-color: #2d69d9;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-accent);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -96,15 +96,15 @@ const showAction = computed(() => Boolean(props.actionLabel) && props.kind !== '
   height: 30px;
   flex: 0 0 auto;
   border-radius: 50%;
-  color: #5f7190;
-  background: #e9f0fb;
-  font-weight: 800;
+  color: var(--color-text-secondary);
+  background: var(--color-accent-soft);
+  font-weight: var(--font-weight-bold);
 }
 
 .state-permission .state-glyph,
 .kind-error .state-glyph {
-  color: #a12d35;
-  background: #ffe2e7;
+  color: var(--tone-danger-text);
+  background: var(--tone-danger-bg);
 }
 
 .state-copy {
@@ -114,34 +114,34 @@ const showAction = computed(() => Boolean(props.actionLabel) && props.kind !== '
 
 .state-copy h2 {
   margin: 0;
-  color: #1b2d48;
-  font-size: 16px;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
 }
 
 .state-copy p {
-  margin: 5px 0 0;
-  color: #66758c;
-  font-size: 13px;
-  line-height: 1.55;
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-normal);
   overflow-wrap: anywhere;
 }
 
 .state-copy .state-hint {
-  color: #8b5864;
+  color: var(--tone-danger-text);
 }
 
 .state-action {
-  border: 1px solid #c3d4ec;
-  border-radius: 10px;
-  padding: 8px 13px;
-  background: #ffffff;
-  color: #1c4da3;
-  font-weight: 700;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-solid);
+  color: var(--color-accent-strong);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
 
 .state-action:hover {
-  background: #eef4ff;
+  background: var(--color-accent-soft);
 }
 
 @keyframes spin {

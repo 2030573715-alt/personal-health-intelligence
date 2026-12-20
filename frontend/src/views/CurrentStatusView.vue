@@ -117,14 +117,14 @@ onMounted(load)
 
 <style scoped>
 .v3-home {
-  gap: 22px;
+  gap: var(--space-6);
 }
 
 .home-headline {
   margin: 0;
-  color: var(--phi-ink, #14233b);
-  font-size: clamp(22px, 2.6vw, 34px);
-  font-weight: 700;
+  color: var(--color-text-primary);
+  font-size: clamp(var(--font-size-xl), 2.6vw, 34px);
+  font-weight: var(--font-weight-semibold);
   line-height: 1.32;
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -133,29 +133,29 @@ onMounted(load)
 .donut-card {
   display: grid;
   justify-items: center;
-  gap: 4px;
-  padding: 20px clamp(16px, 3vw, 32px) 16px;
+  gap: var(--space-1);
+  padding: var(--space-5) clamp(var(--space-4), 3vw, var(--space-8)) var(--space-4);
 }
 
 .donut-date {
   margin: 0;
-  color: var(--v3-muted, #61738b);
-  font-size: 12px;
-  font-weight: 600;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
 }
 
 .change-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: var(--space-4);
 }
 
 .change-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
   min-width: 0;
-  padding: 16px 18px;
+  padding: var(--space-4) var(--space-5);
   cursor: pointer;
   outline: none;
   transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
@@ -163,25 +163,25 @@ onMounted(load)
 
 .change-card:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--phi-blue, #2663d4) 45%, transparent);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
 
 .change-card:focus-visible {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--phi-blue, #2663d4) 35%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
 
 .change-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .change-head h2 {
   margin: 0;
-  color: var(--phi-ink, #14233b);
-  font-size: 15px;
-  line-height: 1.35;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  line-height: var(--line-tight);
 }
 
 .change-values {
@@ -191,8 +191,8 @@ onMounted(load)
 }
 
 .change-values strong {
-  color: var(--phi-ink, #14233b);
-  font-size: 24px;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xl);
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
 }
@@ -200,8 +200,8 @@ onMounted(load)
 .change-values span,
 .change-delta,
 .change-empty {
-  color: var(--v3-muted, #61738b);
-  font-size: 12px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
 }
 

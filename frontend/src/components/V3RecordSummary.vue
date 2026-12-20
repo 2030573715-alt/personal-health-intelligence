@@ -57,18 +57,18 @@ onMounted(load)
 <style scoped>
 .v3-record { margin-top: 4px; padding: 20px 23px; }
 .record-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 14px; }
-.record-grid div { border-left: 2px solid var(--v3-line, #d7e3f2); padding-left: 10px; min-width: 0; }
-.record-grid dt { color: var(--v3-muted, #61738b); font-size: 10px; margin-bottom: 3px; }
+.record-grid div { border-left: 2px solid var(--color-border); padding-left: 10px; min-width: 0; }
+.record-grid dt { color: var(--color-text-secondary); font-size: 10px; margin-bottom: 3px; }
 .record-grid dd { margin: 0; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
-.record-grid small { display: block; color: var(--v3-muted, #61738b); font-size: 10px; margin-top: 4px; }
+.record-grid small { display: block; color: var(--color-text-secondary); font-size: 10px; margin-top: 4px; }
 .table-wrap { overflow-x: auto; }
 .record-table { width: 100%; min-width: 700px; border-collapse: collapse; font-size: 11px; }
-.record-table th, .record-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--v3-line, #e1eaf6); }
-.record-table th { color: var(--v3-muted, #61738b); font-size: 10px; font-weight: 600; }
+.record-table th, .record-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--color-border); }
+.record-table th { color: var(--color-text-secondary); font-size: 10px; font-weight: 600; }
 .record-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 14px; }
 .record-columns h3 { font-size: 13px; margin: 0 0 7px; }
-.record-columns ul { margin: 0; padding-left: 17px; color: var(--v3-muted, #61738b); font-size: 11px; line-height: 1.65; display: grid; gap: 4px; }
-.muted { color: var(--v3-muted, #61738b); font-size: 12px; margin: 0; line-height: 1.6; }
+.record-columns ul { margin: 0; padding-left: 17px; color: var(--color-text-secondary); font-size: 11px; line-height: 1.65; display: grid; gap: 4px; }
+.muted { color: var(--color-text-secondary); font-size: 12px; margin: 0; line-height: 1.6; }
 .small { font-size: 10px; margin-top: 8px; }
 @media (max-width: 950px) { .record-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .record-columns { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .record-grid { grid-template-columns: 1fr; } }

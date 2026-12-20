@@ -71,8 +71,7 @@ const word = computed(() => props.value.length > 1 && !/^[\d.]+$/.test(props.val
 
 /* a touch past the mark, then back: the number settles like the slice does */
 .digit-enter-active {
-  transition:
-    translate 450ms cubic-bezier(0.34, 1.45, 0.64, 1),
+  transition: translate 450ms cubic-bezier(0.34, 1.45, 0.64, 1),
     opacity 450ms ease,
     filter 450ms ease;
   transition-delay: var(--d, 0ms);
@@ -90,8 +89,7 @@ const word = computed(() => props.value.length > 1 && !/^[\d.]+$/.test(props.val
   position: absolute;
   left: 0;
   top: 0;
-  transition:
-    opacity 140ms ease,
+  transition: opacity 140ms ease,
     filter 140ms ease;
 }
 
@@ -103,7 +101,7 @@ const word = computed(() => props.value.length > 1 && !/^[\d.]+$/.test(props.val
 /* a word is not a figure; it is smaller so it fits the hole */
 .roll.word {
   font-size: 0.5em;
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 0;
 }
 

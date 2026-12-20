@@ -23,7 +23,7 @@ const path = computed(() => {
 </template>
 
 <style scoped>
-.mini-chart { width: 100%; color: var(--v3-blue, #2663d4); }
+.mini-chart { width: 100%; color: var(--color-accent); }
 svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.mini-empty { display: inline-block; color: var(--v3-muted, #6c7a90); font-size: 11px; }
+.mini-empty { display: inline-block; color: var(--color-text-secondary); font-size: 11px; }
 </style>

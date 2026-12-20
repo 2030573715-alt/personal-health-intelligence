@@ -1,6 +1,6 @@
 PASS home: conclusion line arrives
 desktop/dashboard {"url":"http://127.0.0.1:5173/#/dashboard","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":473,"loading":false,"errorText":false,"hasCanvas":false}
-ring [{"label":"基础生命体征与恢复 65.4","pressed":"false","dim":false,"empty":false,"fill":"rgb(191, 229, 74)","strokeDash":"none","opacity":1,"mid":72.00019170728422,"from":6.056533008682095,"to":137.94385040588634,"reach":118.00458296184941,"left":843.6917724609375,"right":968.0516357421875},{"label":"运动与体能 81.3","pressed":"false","dim":false,"empty":false,"fill":"rgb(110, 231, 59)","strokeDash":"none","opacity":1,"mid":198.00010633702712,"from":150.05637448267504,"to":245.9438381913792,"reach":118.00550707488186,"left":724.2308959960938,"right":909.2525634765625},{"label":"日常行为与生活环境 62.5","pressed":"false","dim":false,"empty":false,"fill":"rgb(204, 229, 77)","strokeDash":"none","opacity":1,"mid":288.00033904140884,"from":258.05682767693133,"to":317.94385040588634,"reach":118.00654642857742,"left":713.9591064453125,"right":789.156494140625},{"label":"心理与压力状态 59.4","pressed":"false","dim":false,"empty":false,"fill":"rgb(218, 229, 80)","strokeDash":"none","opacity":1,"mid":341.9999207369965,"from":330.05637448267504,"to":353.9434669913179,"reach":118.00329020836666,"left":772.7474365234375,"right":838.3082275390625}]
+ring [{"label":"基础生命体征与恢复 65.4","pressed":"false","dim":false,"empty":false,"fill":"rgb(191, 229, 74)","strokeDash":"none","opacity":1,"mid":72.00019170728422,"from":6.056533008682095,"to":137.94385040588634,"reach":118.00458296184941,"left":843.7777099609375,"right":972.10791015625},{"label":"运动与体能 81.3","pressed":"false","dim":false,"empty":false,"fill":"rgb(110, 231, 59)","strokeDash":"none","opacity":1,"mid":198.00010633702712,"from":150.05637448267504,"to":245.9438381913792,"reach":118.00550707488186,"left":720.5029296875,"right":911.431640625},{"label":"日常行为与生活环境 62.5","pressed":"false","dim":false,"empty":false,"fill":"rgb(204, 229, 77)","strokeDash":"none","opacity":1,"mid":288.00033904140884,"from":258.05682767693133,"to":317.94385040588634,"reach":118.00654642857742,"left":709.9031982421875,"right":787.5013427734375},{"label":"心理与压力状态 59.4","pressed":"false","dim":false,"empty":false,"fill":"rgb(218, 229, 80)","strokeDash":"none","opacity":1,"mid":341.9999207369965,"from":330.05637448267504,"to":353.9434669913179,"reach":118.00329020836666,"left":770.568359375,"right":838.2222900390625}]
 mid {"label":"总分 69.0","name":"总分","rating":null,"open":null,"keys":["恢复65.4","运动81.3","行为62.5","压力59.4"]}
 home text "当前整体状态为「一般」；最值得关注：静息心率走弱。\n69.0\n总分\n恢复\n65.4\n运动\n81.3\n行为\n62.5\n压力\n59.4\n\n数据截至 2026-12-16\n\n静息心率\n走弱\n67 次/分\n上一周期 60 次/分\n\n变化 +7 （+11.7%）\n\n环境音量\n走弱\n61.43 dB SPL\n上一周期 47.55 dB SPL\n\n变化 +13.87 （+29.2%）\n\nHRV (SDNN)\n波动\n39.42 毫秒\n上一周期 44.38 毫秒\n\n变化 -4.96 （-11.2%）"
 PASS home: four slices, real scores, no overflow :: {"slices":4,"scrollWidth":1440,"innerWidth":1440}
@@ -15,7 +15,7 @@ PASS home: colours run red to green by score :: [["基础","rgb(191, 229, 74)",7
 SHOT dashboard-desktop
 picked {"label":"运动与体能 81.3 比较健康","name":"运动","rating":"比较健康","open":"打开运动详情","keys":["恢复65.4","运动","行为62.5","压力59.4"]}
 PASS picked slice: middle rolls to that dimension with its rating :: {"label":"运动与体能 81.3 比较健康","name":"运动","rating":"比较健康","open":"打开运动详情","keys":["恢复65.4","运动","行为62.5","压力59.4"]}
-PASS picked slice: the others step back to one grey, the picked one keeps its colour :: [["false",true,"color(srgb 0.907843 0.913725 0.923137)"],["true",false,"rgb(110, 231, 59)"],["false",true,"color(srgb 0.907843 0.913725 0.923137)"],["false",true,"color(srgb 0.907843 0.913725 0.923137)"]]
+PASS picked slice: the others step back to one grey, the picked one keeps its colour :: [["false",true,"color(srgb 0.90902 0.909804 0.911373)"],["true",false,"rgb(110, 231, 59)"],["false",true,"color(srgb 0.90902 0.909804 0.911373)"],["false",true,"color(srgb 0.90902 0.909804 0.911373)"]]
 PASS picked slice: its own key hands the figure to the middle :: ["恢复65.4","运动","行为62.5","压力59.4"]
 SHOT dashboard-picked-desktop
 PASS picked again: settles back to the overall score :: {"label":"总分 69.0","name":"总分","rating":null,"open":null,"keys":["恢复65.4","运动81.3","行为62.5","压力59.4"]}
@@ -70,18 +70,18 @@ mobile/metric {"url":"http://127.0.0.1:5173/#/metric/hrv_sdnn?window=90","innerW
 PASS mobile metric: no horizontal overflow :: {"scrollWidth":390,"innerWidth":390}
 mobile/ai {"url":"http://127.0.0.1:5173/#/ai","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":5779,"loading":false,"errorText":false,"hasCanvas":false}
 PASS mobile ai: no horizontal overflow :: {"scrollWidth":390,"innerWidth":390}
-mobile/profile {"url":"http://127.0.0.1:5173/#/profile","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":3086,"loading":false,"errorText":false,"hasCanvas":false}
+mobile/profile {"url":"http://127.0.0.1:5173/#/profile","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":4585,"loading":false,"errorText":false,"hasCanvas":false}
 PASS mobile profile: no horizontal overflow :: {"scrollWidth":390,"innerWidth":390}
-PASS mobile: four slices, all inside the viewport :: [[197,297],[101,250],[93,153],[140,193]]
+PASS mobile: four slices, all inside the viewport :: [[197,301],[97,252],[89,152],[138,193]]
 SHOT dashboard-mobile
 PASS mobile: tapping a slice shows that dimension in the middle :: {"label":"运动与体能 81.3 比较健康","name":"运动","rating":"比较健康","open":"打开运动详情","keys":["恢复65.4","运动","行为62.5","压力59.4"]}
 SHOT dashboard-picked-mobile
 PASS mobile: the detail link opens the dimension :: "http://127.0.0.1:5173/#/assessment/exercise"
-theme {"dark":true,"reduced":true,"bg":"#0c111a","glass":"rgba(23, 32, 47, 0.66)","transition":"1e-05s","landed":true}
-PASS dark theme tokens applied to page :: {"dark":true,"reduced":true,"bg":"#0c111a","glass":"rgba(23, 32, 47, 0.66)","transition":"1e-05s","landed":true}
-PASS reduced-motion media takes effect and the ring is already at rest :: {"dark":true,"reduced":true,"bg":"#0c111a","glass":"rgba(23, 32, 47, 0.66)","transition":"1e-05s","landed":true}
+theme {"dark":true,"reduced":true,"canvas":"#ffffff","body":"rgb(255, 255, 255)","glass":"rgba(255, 255, 255, 0.72)","transition":"1e-05s","landed":true}
+PASS the canvas stays pure white and the cards stay light under a dark preference :: {"dark":true,"reduced":true,"canvas":"#ffffff","body":"rgb(255, 255, 255)","glass":"rgba(255, 255, 255, 0.72)","transition":"1e-05s","landed":true}
+PASS reduced-motion media takes effect and the ring is already at rest :: {"dark":true,"reduced":true,"canvas":"#ffffff","body":"rgb(255, 255, 255)","glass":"rgba(255, 255, 255, 0.72)","transition":"1e-05s","landed":true}
 PASS reduced motion: the pick is placed at once and does not keep moving :: {"label":"日常行为与生活环境 62.5 一般","name":"行为","rating":"一般","open":"打开行为详情","keys":["恢复65.4","运动81.3","行为","压力59.4"]}
-SHOT dashboard-dark-desktop
+SHOT dashboard-reduced-motion-desktop
 EXCEPTIONS []
 CONSOLE_ERRORS []
 FAILURES []

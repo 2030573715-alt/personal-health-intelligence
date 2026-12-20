@@ -345,11 +345,11 @@ onBeforeUnmount(() => {
 .donut {
   /* Bencho's tokens mapped to this project's own: ink, card ground, UI font.
      Nothing new leaks out of the component. */
-  --on: var(--phi-ink, #14233b);
-  --sl: var(--phi-surface, #ffffff);
+  --on: var(--color-text-primary);
+  --sl: var(--color-surface-solid);
   --mute: color-mix(in srgb, var(--on) 50%, var(--sl));
   --donut-empty: color-mix(in srgb, var(--on) 16%, var(--sl));
-  --signal: var(--phi-blue, #2663d4);
+  --signal: var(--color-accent);
   min-width: 0;
   color: var(--on);
   font-family: inherit;
@@ -417,22 +417,22 @@ onBeforeUnmount(() => {
 .donut-fig {
   font-size: 44px;
   line-height: 50px;
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.02em;
 }
 
 .donut-name {
   margin-top: 2px;
   color: var(--mute);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
 }
 
 .donut-rating {
   margin-top: 2px;
   color: var(--on);
-  font-size: 13px;
-  font-weight: 800;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
 }
 
 .donut-open-row {
@@ -444,13 +444,13 @@ onBeforeUnmount(() => {
 
 .donut-open {
   height: 28px;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   border: 1px solid color-mix(in srgb, var(--on) 14%, var(--sl));
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--sl);
   color: var(--on);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -465,22 +465,22 @@ onBeforeUnmount(() => {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px 2px;
-  margin-top: 4px;
+  gap: var(--space-2) 2px;
+  margin-top: var(--space-1);
 }
 
 .donut-key {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   height: 30px;
-  padding: 0 9px;
+  padding: 0 var(--space-3);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: none;
   color: var(--on);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   transition: color 150ms ease, background 150ms ease, scale 160ms ease;
 }

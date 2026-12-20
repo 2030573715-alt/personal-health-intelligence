@@ -18,52 +18,53 @@ withDefaults(defineProps<{ tone?: Tone; text: string; dot?: boolean }>(), {
 .status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   max-width: 100%;
-  padding: 4px 9px;
+  padding: var(--space-1) var(--space-3);
   border: 1px solid transparent;
-  border-radius: 999px;
-  font-size: 12px;
-  line-height: 1.2;
-  font-weight: 700;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-tight);
   white-space: nowrap;
 }
 
 .pill-dot {
+  flex: 0 0 auto;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: currentColor;
-  flex: 0 0 auto;
 }
 
+/* a tint to sit on, a darker ink to read, a hairline to bound it */
 .tone-positive {
-  color: #17644a;
-  background: #e8f6ef;
-  border-color: #c7eadb;
+  color: var(--tone-good-text);
+  background: var(--tone-good-bg);
+  border-color: color-mix(in srgb, var(--color-success) 26%, transparent);
 }
 
 .tone-warning {
-  color: #8a5a00;
-  background: #fff4db;
-  border-color: #f1dca9;
+  color: var(--tone-warn-text);
+  background: var(--tone-warn-bg);
+  border-color: color-mix(in srgb, var(--color-warning) 30%, transparent);
 }
 
 .tone-danger {
-  color: #a12d35;
-  background: #ffedef;
-  border-color: #f5cbd0;
+  color: var(--tone-danger-text);
+  background: var(--tone-danger-bg);
+  border-color: color-mix(in srgb, var(--color-danger) 26%, transparent);
 }
 
 .tone-muted {
-  color: #5e6d82;
-  background: #edf1f6;
-  border-color: #d9e1ec;
+  color: var(--tone-neutral-text);
+  background: var(--tone-neutral-bg);
+  border-color: var(--color-border);
 }
 
 .tone-neutral {
-  color: #344765;
-  background: #eef4ff;
-  border-color: #d5e2f7;
+  color: var(--tone-info-text);
+  background: var(--tone-info-bg);
+  border-color: color-mix(in srgb, var(--color-info) 24%, transparent);
 }
 </style>

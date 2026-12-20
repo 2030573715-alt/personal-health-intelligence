@@ -125,29 +125,29 @@ onMounted(() => { if (!detail.value && !loading.value) void load() })
 </template>
 
 <style scoped>
-.btn-back { border: 1px solid var(--v3-line, #d4e1f0); border-radius: 10px; padding: 8px 13px; font-size: 12px; font-weight: 700; color: var(--v3-blue, #2663d4); background: var(--v3-surface, #fff); }
+.btn-back { border: 1px solid var(--color-border); border-radius: 10px; padding: 8px 13px; font-size: 12px; font-weight: 700; color: var(--color-accent); background: var(--color-surface-solid); }
 .dim-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 25px; padding: 24px 27px; }
-.eyebrow { color: var(--v3-blue, #2663d4); font-size: 11px; font-weight: 800; letter-spacing: .1em; margin: 0 0 7px; }
+.eyebrow { color: var(--color-accent); font-size: 11px; font-weight: 800; letter-spacing: .1em; margin: 0 0 7px; }
 .dim-score-line { display: flex; align-items: center; gap: 14px; }
 .dim-score-line > strong { font-size: 58px; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.dim-summary { margin: 14px 0 0; color: var(--v3-muted, #61738b); font-size: 14px; line-height: 1.7; }
+.dim-summary { margin: 14px 0 0; color: var(--color-text-secondary); font-size: 14px; line-height: 1.7; }
 .dim-coverage { display: grid; grid-template-columns: 1fr 1fr; gap: 13px 20px; margin: 0; align-content: center; }
-.dim-coverage div { border-left: 2px solid var(--v3-line, #d6e3f2); padding-left: 10px; min-width: 0; }
-.dim-coverage dt { color: var(--v3-muted, #61738b); font-size: 11px; margin-bottom: 3px; }
+.dim-coverage div { border-left: 2px solid var(--color-border); padding-left: 10px; min-width: 0; }
+.dim-coverage dt { color: var(--color-text-secondary); font-size: 11px; margin-bottom: 3px; }
 .dim-coverage dd { margin: 0; font-size: 15px; font-weight: 700; }
-.dim-coverage small { display: block; color: var(--v3-muted, #61738b); font-weight: 400; font-size: 10px; margin-top: 3px; line-height: 1.5; }
-.stress-callout { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 15px 18px; border-color: #eadca8; background: #fffcf1; }
-.stress-callout strong { font-size: 13px; color: #6d4d03; }
-.stress-callout p { margin: 4px 0 0; color: #755b1d; font-size: 12px; line-height: 1.6; }
-.subjective-switch { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #6e633d; white-space: nowrap; cursor: not-allowed; }
+.dim-coverage small { display: block; color: var(--color-text-secondary); font-weight: 400; font-size: 10px; margin-top: 3px; line-height: 1.5; }
+.stress-callout { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 15px 18px; border-color: color-mix(in srgb, var(--color-warning) 30%, transparent); background: var(--tone-warn-bg); }
+.stress-callout strong { font-size: 13px; color: var(--tone-warn-text); }
+.stress-callout p { margin: 4px 0 0; color: var(--tone-warn-text); font-size: 12px; line-height: 1.6; }
+.subjective-switch { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--tone-warn-text); white-space: nowrap; cursor: not-allowed; }
 .factor-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
-.count-note { color: var(--v3-muted, #61738b); font-size: 11px; white-space: nowrap; }
+.count-note { color: var(--color-text-secondary); font-size: 11px; white-space: nowrap; }
 .detail-bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .bottom-card { padding: 18px 20px; }
 .bottom-card h2 { font-size: 16px; margin: 0 0 9px; }
 .plain-list { margin: 0; padding-left: 18px; display: grid; gap: 7px; font-size: 12px; line-height: 1.65; }
-.caveat-list { margin: 10px 0 0; padding-left: 18px; color: var(--v3-muted, #61738b); font-size: 11px; line-height: 1.65; }
-.muted { color: var(--v3-muted, #61738b); font-size: 12px; line-height: 1.65; margin: 0; }
+.caveat-list { margin: 10px 0 0; padding-left: 18px; color: var(--color-text-secondary); font-size: 11px; line-height: 1.65; }
+.muted { color: var(--color-text-secondary); font-size: 12px; line-height: 1.65; margin: 0; }
 @media (max-width: 1060px) { .factor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .dim-hero, .detail-bottom-grid { grid-template-columns: 1fr; } .factor-grid { grid-template-columns: 1fr; } .stress-callout { flex-direction: column; align-items: flex-start; } }
 </style>

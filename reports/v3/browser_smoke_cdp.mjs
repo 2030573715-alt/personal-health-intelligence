@@ -208,20 +208,23 @@ await shot('dashboard-picked-mobile')
 await ev(`document.querySelector('.donut-open').click()`); await sleep(1600)
 check('mobile: the detail link opens the dimension', (await state()).url.includes('#/assessment/exercise'), (await state()).url)
 
-/* ── dark theme & reduced motion ──────────────────────────────────────── */
+/* ── canvas and reduced motion ────────────────────────────────────────── */
+/* There is no dark theme in V4.0: the palette is a white canvas with light
+   glass cards. What is checked here is that a dark preference changes
+   nothing, and that reduced motion still lands the ring at once. */
 await viewport(1440, 1100, false)
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }, { name: 'prefers-reduced-motion', value: 'reduce' }] })
 await go('#/dashboard'); await waitFor('最值得关注'); await sleep(600)
-const dark = JSON.parse(await ev(`JSON.stringify({dark:matchMedia('(prefers-color-scheme: dark)').matches, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches, bg:getComputedStyle(document.documentElement).getPropertyValue('--v3-bg').trim(), glass:getComputedStyle(document.querySelector('.glass-card')).backgroundColor, transition:getComputedStyle(document.querySelector('.donut-slice')).transitionDuration, landed:Array.from(document.querySelectorAll('.donut-slice')).every((p)=>Number(getComputedStyle(p).opacity)>0.99)})`))
+const dark = JSON.parse(await ev(`JSON.stringify({dark:matchMedia('(prefers-color-scheme: dark)').matches, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches, canvas:getComputedStyle(document.documentElement).getPropertyValue('--color-canvas').trim(), body:getComputedStyle(document.body).backgroundColor, glass:getComputedStyle(document.querySelector('.glass-card')).backgroundColor, transition:getComputedStyle(document.querySelector('.donut-slice')).transitionDuration, landed:Array.from(document.querySelectorAll('.donut-slice')).every((p)=>Number(getComputedStyle(p).opacity)>0.99)})`))
 console.log('theme', JSON.stringify(dark))
-check('dark theme tokens applied to page', dark.dark && dark.bg === '#0c111a' && dark.glass !== 'rgb(255, 255, 255)', dark)
+check('the canvas stays pure white and the cards stay light under a dark preference', dark.dark && dark.canvas === '#ffffff' && dark.body === 'rgb(255, 255, 255)' && dark.glass === 'rgba(255, 255, 255, 0.72)', dark)
 check('reduced-motion media takes effect and the ring is already at rest', dark.reduced && dark.landed && !dark.transition.includes('0.26s'), dark)
 const before = await ev(`Array.from(document.querySelectorAll('.donut-slice')).map((p)=>p.getAttribute('d')).join('|')`)
 await ev(`document.querySelectorAll('.donut-slice')[2].dispatchEvent(new MouseEvent('click',{bubbles:true}))`)
 await sleep(300)
 const after = await ev(`Array.from(document.querySelectorAll('.donut-slice')).map((p)=>p.getAttribute('d')).join('|')`)
 check('reduced motion: the pick is placed at once and does not keep moving', after !== before && (JSON.parse(await ev(MID))).name === '行为' && (await ev(`Array.from(document.querySelectorAll('.donut-slice')).map((p)=>p.getAttribute('d')).join('|')`)) === after, JSON.parse(await ev(MID)))
-await shot('dashboard-dark-desktop')
+await shot('dashboard-reduced-motion-desktop')
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'no-preference' }] })
 console.log('EXCEPTIONS', JSON.stringify(exceptions)); console.log('CONSOLE_ERRORS', JSON.stringify(consoleErrors)); console.log('FAILURES', JSON.stringify(failures)); console.log('FINAL', JSON.stringify({failures:failures.length, exceptions:exceptions.length, consoleErrors:consoleErrors.length}))
 ws.close(); if (failures.length || exceptions.length || consoleErrors.length) process.exitCode = 1
