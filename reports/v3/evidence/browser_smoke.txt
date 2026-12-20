@@ -1,6 +1,6 @@
 PASS home: conclusion line arrives
-desktop/dashboard {"url":"http://127.0.0.1:5173/#/dashboard","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":473,"loading":false,"errorText":false,"hasCanvas":false}
-ring [{"label":"基础生命体征与恢复 65.4","pressed":"false","dim":false,"empty":false,"fill":"rgb(191, 229, 74)","strokeDash":"none","opacity":1,"mid":72.00019170728422,"from":6.056533008682095,"to":137.94385040588634,"reach":118.00458296184941,"left":843.7777099609375,"right":972.10791015625},{"label":"运动与体能 81.3","pressed":"false","dim":false,"empty":false,"fill":"rgb(110, 231, 59)","strokeDash":"none","opacity":1,"mid":198.00010633702712,"from":150.05637448267504,"to":245.9438381913792,"reach":118.00550707488186,"left":720.5029296875,"right":911.431640625},{"label":"日常行为与生活环境 62.5","pressed":"false","dim":false,"empty":false,"fill":"rgb(204, 229, 77)","strokeDash":"none","opacity":1,"mid":288.00033904140884,"from":258.05682767693133,"to":317.94385040588634,"reach":118.00654642857742,"left":709.9031982421875,"right":787.5013427734375},{"label":"心理与压力状态 59.4","pressed":"false","dim":false,"empty":false,"fill":"rgb(218, 229, 80)","strokeDash":"none","opacity":1,"mid":341.9999207369965,"from":330.05637448267504,"to":353.9434669913179,"reach":118.00329020836666,"left":770.568359375,"right":838.2222900390625}]
+desktop/dashboard {"url":"http://127.0.0.1:5173/#/dashboard","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":338,"loading":false,"errorText":false,"hasCanvas":false}
+ring [{"label":"基础生命体征与恢复 65.4","pressed":"false","dim":false,"empty":false,"fill":"rgb(191, 229, 74)","strokeDash":"none","opacity":1,"mid":72.00019170728422,"from":6.056533008682095,"to":137.94385040588634,"reach":118.00458296184941,"left":764.7777099609375,"right":893.10791015625},{"label":"运动与体能 81.3","pressed":"false","dim":false,"empty":false,"fill":"rgb(110, 231, 59)","strokeDash":"none","opacity":1,"mid":198.00010633702712,"from":150.05637448267504,"to":245.9438381913792,"reach":118.00550707488186,"left":641.5029296875,"right":832.431640625},{"label":"日常行为与生活环境 62.5","pressed":"false","dim":false,"empty":false,"fill":"rgb(204, 229, 77)","strokeDash":"none","opacity":1,"mid":288.00033904140884,"from":258.05682767693133,"to":317.94385040588634,"reach":118.00654642857742,"left":630.9031982421875,"right":708.5013427734375},{"label":"心理与压力状态 59.4","pressed":"false","dim":false,"empty":false,"fill":"rgb(218, 229, 80)","strokeDash":"none","opacity":1,"mid":341.9999207369965,"from":330.05637448267504,"to":353.9434669913179,"reach":118.00329020836666,"left":691.568359375,"right":759.2222900390625}]
 mid {"label":"总分 69.0","name":"总分","rating":null,"open":null,"keys":["恢复65.4","运动81.3","行为62.5","压力59.4"]}
 home text "当前整体状态为「一般」；最值得关注：静息心率走弱。\n69.0\n总分\n恢复\n65.4\n运动\n81.3\n行为\n62.5\n压力\n59.4\n\n数据截至 2026-12-16\n\n静息心率\n走弱\n67 次/分\n上一周期 60 次/分\n\n变化 +7 （+11.7%）\n\n环境音量\n走弱\n61.43 dB SPL\n上一周期 47.55 dB SPL\n\n变化 +13.87 （+29.2%）\n\nHRV (SDNN)\n波动\n39.42 毫秒\n上一周期 44.38 毫秒\n\n变化 -4.96 （-11.2%）"
 PASS home: four slices, real scores, no overflow :: {"slices":4,"scrollWidth":1440,"innerWidth":1440}
@@ -9,7 +9,7 @@ PASS home: the overall score is shown once, in the middle :: {"label":"总分 69
 PASS home: every dimension figure is on its own key only :: ["恢复65.4","运动81.3","行为62.5","压力59.4"]
 PASS home: 10-second read: score, rating, worst dimension, data date, all above the fold :: {"keys":["恢复65.4","运动81.3","行为62.5","压力59.4"],"fold":1100}
 PASS home: the rating is not repeated inside the ring :: "总分 69.0"
-PASS home: no process labels, no long explanation, one disclaimer line :: {"footer":"Personal Health Intelligence · V3.2 · 评分仅用于个人长期观察，不提供医疗诊断；数据与结论来自本地后端 API。"}
+PASS home: no process labels, no long explanation, one disclaimer line :: {"footer":"Personal Health Intelligence · 评分仅用于个人长期观察，不提供医疗诊断；数据与结论来自本地后端 API。"}
 PASS home: 2-3 change cards with value, comparison and direction only :: ["静息心率 / 走弱 / 67 次/分 / 上一周期 60 次/分 / 变化 +7 （+11.7%）","环境音量 / 走弱 / 61.43 dB SPL / 上一周期 47.55 dB SPL / 变化 +13.87 （+29.2%）","HRV (SDNN) / 波动 / 39.42 毫秒 / 上一周期 44.38 毫秒 / 变化 -4.96 （-11.2%）"]
 PASS home: colours run red to green by score :: [["基础","rgb(191, 229, 74)",75],["运动","rgb(110, 231, 59)",102],["日常","rgb(204, 229, 77)",70],["心理","rgb(218, 229, 80)",64]]
 SHOT dashboard-desktop
@@ -28,49 +28,49 @@ PASS a click in the hole settles it back :: {"label":"总分 69.0","name":"总�
 PASS key under the ring picks a dimension too :: {"label":"心理与压力状态 59.4 一般","name":"压力","rating":"一般","open":"打开压力详情","keys":["恢复65.4","运动81.3","行为62.5","压力"]}
 PASS a tap on the hole settles it back
 PASS Enter on a focused slice picks it
-donut->recovery {"url":"http://127.0.0.1:5173/#/assessment/recovery","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":2557,"loading":false,"errorText":false,"hasCanvas":false}
+donut->recovery {"url":"http://127.0.0.1:5173/#/assessment/recovery","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":2417,"loading":false,"errorText":false,"hasCanvas":false}
 PASS the detail link opens the right dimension :: "http://127.0.0.1:5173/#/assessment/recovery"
 PASS recovery dimension loaded with 8 factor cards and caveats :: 8
 SHOT dimension-recovery-desktop
-desktop/dimension/exercise {"url":"http://127.0.0.1:5173/#/assessment/exercise","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":2375,"loading":false,"errorText":false,"hasCanvas":false}
-PASS exercise dimension is accessible :: {"url":"http://127.0.0.1:5173/#/assessment/exercise","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":2375,"loading":false,"errorText":false,"hasCanvas":false}
-desktop/dimension/behavior {"url":"http://127.0.0.1:5173/#/assessment/behavior","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":2020,"loading":false,"errorText":false,"hasCanvas":false}
-PASS behavior dimension is accessible :: {"url":"http://127.0.0.1:5173/#/assessment/behavior","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":2020,"loading":false,"errorText":false,"hasCanvas":false}
-desktop/dimension/stress {"url":"http://127.0.0.1:5173/#/assessment/stress","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1922,"loading":false,"errorText":false,"hasCanvas":false}
-PASS stress dimension is accessible :: {"url":"http://127.0.0.1:5173/#/assessment/stress","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1922,"loading":false,"errorText":false,"hasCanvas":false}
+desktop/dimension/exercise {"url":"http://127.0.0.1:5173/#/assessment/exercise","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":2239,"loading":false,"errorText":false,"hasCanvas":false}
+PASS exercise dimension is accessible :: {"url":"http://127.0.0.1:5173/#/assessment/exercise","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":2239,"loading":false,"errorText":false,"hasCanvas":false}
+desktop/dimension/behavior {"url":"http://127.0.0.1:5173/#/assessment/behavior","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1880,"loading":false,"errorText":false,"hasCanvas":false}
+PASS behavior dimension is accessible :: {"url":"http://127.0.0.1:5173/#/assessment/behavior","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1880,"loading":false,"errorText":false,"hasCanvas":false}
+desktop/dimension/stress {"url":"http://127.0.0.1:5173/#/assessment/stress","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1784,"loading":false,"errorText":false,"hasCanvas":false}
+PASS stress dimension is accessible :: {"url":"http://127.0.0.1:5173/#/assessment/stress","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":1784,"loading":false,"errorText":false,"hasCanvas":false}
 PASS stress shows auxiliary-inference disclaimer and disabled subjective switch
 SHOT dimension-stress-desktop
-metric/hrv_sdnn {"url":"http://127.0.0.1:5173/#/metric/hrv_sdnn?window=90","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":905,"loading":false,"errorText":false,"hasCanvas":true}
-PASS metric drilldown has real ECharts chart and window tabs :: {"url":"http://127.0.0.1:5173/#/metric/hrv_sdnn?window=90","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":905,"loading":false,"errorText":false,"hasCanvas":true}
+metric/hrv_sdnn {"url":"http://127.0.0.1:5173/#/metric/hrv_sdnn?window=90","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":768,"loading":false,"errorText":false,"hasCanvas":true}
+PASS metric drilldown has real ECharts chart and window tabs :: {"url":"http://127.0.0.1:5173/#/metric/hrv_sdnn?window=90","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":768,"loading":false,"errorText":false,"hasCanvas":true}
 SHOT metric-hrv-desktop
 PASS metric window switch updates URL :: "http://127.0.0.1:5173/#/metric/hrv_sdnn?window=7"
-PASS sparse vo2max 30d hides chart and shows data-insufficient message :: {"url":"http://127.0.0.1:5173/#/metric/vo2max?window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":760,"loading":false,"errorText":false,"hasCanvas":false}
+PASS sparse vo2max 30d hides chart and shows data-insufficient message :: {"url":"http://127.0.0.1:5173/#/metric/vo2max?window=30","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":623,"loading":false,"errorText":false,"hasCanvas":false}
 SHOT metric-vo2max-insufficient-desktop
-longevity {"url":"http://127.0.0.1:5173/#/longevity?window=90","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":3375,"loading":false,"errorText":false,"hasCanvas":false}
+longevity {"url":"http://127.0.0.1:5173/#/longevity?window=90","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":3237,"loading":false,"errorText":false,"hasCanvas":false}
 PASS longevity groups cards and annual table are present :: 24
 SHOT longevity-desktop
 PASS longevity window 365 switch works :: "http://127.0.0.1:5173/#/longevity?window=365"
 PASS longevity all-history window works
 PASS AI page loads without auto generation
-ai {"url":"http://127.0.0.1:5173/#/ai","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":5783,"loading":false,"errorText":false,"hasCanvas":false}
-PASS AI page shows V3 boundary note :: {"url":"http://127.0.0.1:5173/#/ai","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":5783,"loading":false,"errorText":false,"hasCanvas":false}
+ai {"url":"http://127.0.0.1:5173/#/ai","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":5643,"loading":false,"errorText":false,"hasCanvas":false}
+PASS AI page shows V3 boundary note :: {"url":"http://127.0.0.1:5173/#/ai","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":5643,"loading":false,"errorText":false,"hasCanvas":false}
 PASS health record shows V3 coverage/devices summary
 SHOT profile-desktop
-PASS derived factor page loads :: {"url":"http://127.0.0.1:5173/#/factor/behavior/sleep_regularity","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":800,"loading":false,"errorText":false,"hasCanvas":false}
+PASS derived factor page loads :: {"url":"http://127.0.0.1:5173/#/factor/behavior/sleep_regularity","innerWidth":1440,"innerHeight":1100,"scrollWidth":1440,"bodyScrollWidth":1440,"textLength":663,"loading":false,"errorText":false,"hasCanvas":false}
 PASS 404 renders
-mobile/dashboard {"url":"http://127.0.0.1:5173/#/dashboard","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":469,"loading":false,"errorText":false,"hasCanvas":false}
+mobile/dashboard {"url":"http://127.0.0.1:5173/#/dashboard","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":334,"loading":false,"errorText":false,"hasCanvas":false}
 PASS mobile dashboard: no horizontal overflow :: {"scrollWidth":390,"innerWidth":390}
-mobile/longevity {"url":"http://127.0.0.1:5173/#/longevity?window=90","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":3371,"loading":false,"errorText":false,"hasCanvas":false}
+mobile/longevity {"url":"http://127.0.0.1:5173/#/longevity?window=90","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":3233,"loading":false,"errorText":false,"hasCanvas":false}
 PASS mobile longevity: no horizontal overflow :: {"scrollWidth":390,"innerWidth":390}
-mobile/recovery {"url":"http://127.0.0.1:5173/#/assessment/recovery","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":2553,"loading":false,"errorText":false,"hasCanvas":false}
+mobile/recovery {"url":"http://127.0.0.1:5173/#/assessment/recovery","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":2413,"loading":false,"errorText":false,"hasCanvas":false}
 PASS mobile recovery: no horizontal overflow :: {"scrollWidth":390,"innerWidth":390}
-mobile/stress {"url":"http://127.0.0.1:5173/#/assessment/stress","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":1918,"loading":false,"errorText":false,"hasCanvas":false}
+mobile/stress {"url":"http://127.0.0.1:5173/#/assessment/stress","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":1780,"loading":false,"errorText":false,"hasCanvas":false}
 PASS mobile stress: no horizontal overflow :: {"scrollWidth":390,"innerWidth":390}
-mobile/metric {"url":"http://127.0.0.1:5173/#/metric/hrv_sdnn?window=90","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":901,"loading":false,"errorText":false,"hasCanvas":true}
+mobile/metric {"url":"http://127.0.0.1:5173/#/metric/hrv_sdnn?window=90","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":764,"loading":false,"errorText":false,"hasCanvas":true}
 PASS mobile metric: no horizontal overflow :: {"scrollWidth":390,"innerWidth":390}
-mobile/ai {"url":"http://127.0.0.1:5173/#/ai","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":5779,"loading":false,"errorText":false,"hasCanvas":false}
+mobile/ai {"url":"http://127.0.0.1:5173/#/ai","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":5639,"loading":false,"errorText":false,"hasCanvas":false}
 PASS mobile ai: no horizontal overflow :: {"scrollWidth":390,"innerWidth":390}
-mobile/profile {"url":"http://127.0.0.1:5173/#/profile","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":4585,"loading":false,"errorText":false,"hasCanvas":false}
+mobile/profile {"url":"http://127.0.0.1:5173/#/profile","innerWidth":390,"innerHeight":844,"scrollWidth":390,"bodyScrollWidth":390,"textLength":2925,"loading":false,"errorText":false,"hasCanvas":false}
 PASS mobile profile: no horizontal overflow :: {"scrollWidth":390,"innerWidth":390}
 PASS mobile: four slices, all inside the viewport :: [[197,301],[97,252],[89,152],[138,193]]
 SHOT dashboard-mobile
