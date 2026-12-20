@@ -1,0 +1,70 @@
+{
+ "tag": "baseline",
+ "sliceSelector": ".donut-slice, [data-segment]",
+ "segmentCount": 4,
+ "picks": [
+  {
+   "index": 0,
+   "name": "基础生命体征与恢复 65.4",
+   "pickedAfter": 0,
+   "settleMs": 696.2,
+   "frames": 95,
+   "geometryChanges": 37,
+   "avgFps": 58.1,
+   "worstGapMs": 33.4,
+   "p95GapMs": 16.8,
+   "driverMs": 1742
+  },
+  {
+   "index": 1,
+   "name": "运动与体能 81.3",
+   "pickedAfter": 1,
+   "settleMs": 689.9,
+   "frames": 94,
+   "geometryChanges": 36,
+   "avgFps": 57.5,
+   "worstGapMs": 33.4,
+   "p95GapMs": 16.8,
+   "driverMs": 1723
+  },
+  {
+   "index": 2,
+   "name": "日常行为与生活环境 62.5",
+   "pickedAfter": 2,
+   "settleMs": 668.3,
+   "frames": 94,
+   "geometryChanges": 35,
+   "avgFps": 57.5,
+   "worstGapMs": 33.4,
+   "p95GapMs": 16.8,
+   "driverMs": 1713
+  },
+  {
+   "index": 3,
+   "name": "心理与压力状态 59.4",
+   "pickedAfter": 3,
+   "settleMs": 692.6,
+   "frames": 93,
+   "geometryChanges": 34,
+   "avgFps": 56.9,
+   "worstGapMs": 33.4,
+   "p95GapMs": 33.3,
+   "driverMs": 1730,
+   "resetFailed": 2
+  }
+ ],
+ "burst": {
+  "order": [
+   "基础生命体征与恢复 65.4",
+   "运动与体能 81.3",
+   "心理与压力状态 59.4"
+  ],
+  "picked": 3,
+  "expected": 3,
+  "ok": true,
+  "settleMs": 948.1,
+  "frames": 93,
+  "worstGapMs": 33.4
+ },
+ "exceptions": []
+}
