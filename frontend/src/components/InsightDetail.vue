@@ -1,15 +1,27 @@
 <script setup lang="ts">
+/* ══ One AI insight ═══════════════════════════════════════════════════════
+   The reader gets the answer first: one conclusion, then the few findings it
+   rests on, each with the evidence it came from. What the model made of those
+   findings is shown as a reading, kept apart from what was observed, and the
+   advice and the gaps follow. Everything else — the rendered text, the tool
+   calls, the validation, the audit — is folded away rather than printed
+   beside the answer.
+
+   Nothing on this page is written here. Every sentence is the backend's, laid
+   out by `insightModel`; the front end neither adds a conclusion nor changes
+   one. */
 import { computed } from 'vue'
 
 import StatusPill from './StatusPill.vue'
 import type { AiToolCallAudit, HealthInsightDetail } from '../api/types'
+import { insightView, type InsightPoint } from '../insightModel'
 import { formatDateRange, formatDateTime, formatLatency, formatNumber, prettyJson } from '../utils/format'
 import { insightStatusLabel, insightTypeLabel } from '../utils/labels'
 
 const props = defineProps<{ detail: HealthInsightDetail }>()
 
+const view = computed(() => insightView(props.detail))
 const audit = computed(() => props.detail.evidence_json ?? {})
-const structured = computed(() => props.detail.structured_answer)
 const evidenceKeys = computed(() => Object.keys(audit.value.evidence ?? {}))
 const toolCalls = computed<AiToolCallAudit[]>(() =>
   Array.isArray(audit.value.tool_calls) ? audit.value.tool_calls : [],
@@ -18,6 +30,7 @@ const evidenceJson = computed(() => prettyJson(audit.value.evidence ?? {}))
 const auditJson = computed(() => prettyJson(audit.value))
 const validation = computed(() => audit.value.validation ?? null)
 const failed = computed(() => props.detail.status !== 'success')
+const answered = computed(() => view.value.answered)
 
 const usageText = computed(() => {
   const usage = audit.value.usage ?? {}
@@ -47,14 +60,24 @@ const validationItems = computed(() => {
     const value = raw[key]
     return {
       label,
-      passed: value === 'passed',
       text: value === 'passed' ? '通过' : typeof value === 'string' ? value : '未记录',
       tone: value === 'passed' ? ('positive' as const) : ('neutral' as const),
     }
   })
 })
 
-const gapsPresent = computed(() => (structured.value?.data_gaps.length ?? 0) > 0)
+/* A claim's evidence is named as the period that evidence covers. When every
+   entry covers the same days as the insight, the page already prints that
+   range once and says so here instead of repeating a date on every line. */
+const ownPeriod = computed(() => formatDateRange(props.detail.period_start, props.detail.period_end))
+function basisOf(point: InsightPoint): string | null {
+  const ids = point.evidenceIds.filter((id) => view.value.evidencePeriods[id])
+  if (!ids.length) return null
+  return ids.map((id) => `${id}：${view.value.evidencePeriods[id]}`).join('；')
+}
+function citationOf(point: InsightPoint): string {
+  return point.evidenceIds.map((id) => `[${id}]`).join(' ')
+}
 
 function argumentText(value: unknown): string {
   if (typeof value === 'string') return value
@@ -71,6 +94,7 @@ function originLabel(origin?: string): string {
     <header class="detail-head">
       <div>
         <h2>{{ insightTypeLabel(props.detail.insight_type) }}</h2>
+        <p class="detail-period">{{ ownPeriod }}</p>
       </div>
       <div class="detail-head-tags">
         <StatusPill
@@ -81,143 +105,156 @@ function originLabel(origin?: string): string {
       </div>
     </header>
 
-    <dl class="detail-meta">
-      <div>
-        <dt>模型</dt>
-        <dd>{{ props.detail.model_id ?? '—' }}</dd>
-      </div>
-      <div>
-        <dt>Prompt</dt>
-        <dd>{{ props.detail.prompt_version ?? '—' }}</dd>
-      </div>
-      <div>
-        <dt>范围</dt>
-        <dd>{{ formatDateRange(props.detail.period_start, props.detail.period_end) }}</dd>
-      </div>
-      <div>
-        <dt>请求</dt>
-        <dd>{{ audit.request_id ?? '—' }}</dd>
-      </div>
-      <div>
-        <dt>Token</dt>
-        <dd>{{ usageText }}</dd>
-      </div>
-      <div>
-        <dt>耗时</dt>
-        <dd>{{ formatLatency(audit.latency_ms) }}</dd>
-      </div>
-    </dl>
-
     <div v-if="failed" class="notice notice-danger" role="alert">
       <div>
-        <strong>AI 请求失败 · {{ props.detail.error_message ?? insightStatusLabel(props.detail.status) }}</strong>
-        <p>错误码：{{ audit.error_code ?? '—' }}<template v-if="audit.provider_code"> · Provider：{{ audit.provider_code }}</template></p>
-        <p v-if="audit.request_id">请求 ID：{{ audit.request_id }}</p>
+        <strong>{{ props.detail.error_message ?? insightStatusLabel(props.detail.status) }}</strong>
+        <p>这次请求没有产生可读的回答，因此这里不展示任何洞察。错误码：{{ audit.error_code ?? '—' }}<template v-if="audit.provider_code"> · 服务方：{{ audit.provider_code }}</template></p>
       </div>
     </div>
 
-    <section v-else class="answer-block">
-      <p class="block-title">AI 回答</p>
-      <div class="answer-text" role="article">{{ props.detail.text }}</div>
-    </section>
+    <template v-else-if="answered">
+      <!-- ① the one thing to read -->
+      <section v-if="view.conclusion" class="conclusion" aria-labelledby="insight-conclusion">
+        <h3 id="insight-conclusion" class="section-title">结论</h3>
+        <p class="conclusion-text">
+          {{ view.conclusion.text }}
+          <span v-if="view.conclusion.evidenceIds.length" class="citation">{{ citationOf(view.conclusion) }}</span>
+        </p>
+        <p v-if="basisOf(view.conclusion)" class="basis-line">依据 {{ basisOf(view.conclusion) }}</p>
+      </section>
 
-    <section class="basis-block">
-      <div class="basis-head">
+      <!-- ② the few findings it rests on: what was observed -->
+      <section v-if="view.findings.length" class="findings" aria-labelledby="insight-findings">
+        <h3 id="insight-findings" class="section-title">观测到的事实</h3>
+        <ul class="claim-list">
+          <li v-for="point in view.findings" :key="point.text">
+            {{ point.text }}
+            <span v-if="point.evidenceIds.length" class="citation">{{ citationOf(point) }}</span>
+            <span v-if="basisOf(point)" class="basis-line">依据 {{ basisOf(point) }}</span>
+          </li>
+        </ul>
+        <details v-if="view.moreFindings.length" class="long-detail">
+          <summary>其余 {{ view.moreFindings.length }} 条观测</summary>
+          <ul class="claim-list fold-list">
+            <li v-for="point in view.moreFindings" :key="point.text">
+              {{ point.text }}
+              <span v-if="point.evidenceIds.length" class="citation">{{ citationOf(point) }}</span>
+            </li>
+          </ul>
+        </details>
+      </section>
+
+      <!-- ③ what the model made of them: an explanation, never a finding -->
+      <section v-if="view.reading.length" class="reading" aria-labelledby="insight-reading">
+        <h3 id="insight-reading" class="section-title">AI 的解释</h3>
+        <p class="section-note">以下不是观测结果，是模型对上面事实的可能解释，不推断因果。</p>
+        <ul class="claim-list">
+          <li v-for="point in view.reading" :key="point.text">
+            {{ point.text }}
+            <span v-if="point.evidenceIds.length" class="citation">{{ citationOf(point) }}</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ④ what to try, briefly -->
+      <section v-if="view.advice.length" class="advice" aria-labelledby="insight-advice">
+        <h3 id="insight-advice" class="section-title">可以尝试的方向</h3>
+        <ul class="claim-list">
+          <li v-for="text in view.advice" :key="text">{{ text }}</li>
+        </ul>
+      </section>
+
+      <!-- ⑤ what the data could not tell: stated, never filled in -->
+      <section v-if="view.gaps.length" class="notice notice-warning gap-note" aria-labelledby="insight-gaps">
         <div>
-          <p class="block-title">数据依据</p>
-          <p class="basis-help">以下 E 编号来自后端只读工具；模型回答中的数字必须能回到这些结构化证据。</p>
+          <h3 id="insight-gaps" class="section-title">数据不足</h3>
+          <ul class="gap-list">
+            <li v-for="gap in view.gaps" :key="gap">{{ gap }}</li>
+          </ul>
         </div>
-        <StatusPill
-          v-if="structured"
-          :text="gapsPresent ? '已说明数据不足' : '未报告数据不足'"
-          :tone="gapsPresent ? 'warning' : 'positive'"
-        />
-      </div>
+      </section>
 
-      <div v-if="evidenceKeys.length" class="tag-row evidence-ids">
-        <StatusPill v-for="key in evidenceKeys" :key="key" :text="`证据 ${key}`" tone="neutral" />
-      </div>
-      <p v-else class="basis-help">本次没有可展示的证据（可能尚未取得数据或请求失败）。</p>
+      <!-- ⑥ the backend's own closing notes, which exist only in the text -->
+      <p v-for="note in view.notes" :key="note" class="closing-note">{{ note }}</p>
+    </template>
 
-      <div v-if="toolCalls.length" class="tool-list">
-        <div v-for="(call, index) in toolCalls" :key="`${call.evidence_id}-${index}`" class="tool-row">
-          <div class="tool-main">
-            <span class="tool-index">{{ call.evidence_id ?? '—' }}</span>
-            <code>{{ call.name ?? '未知工具' }}</code>
-            <StatusPill
-              v-if="call.ok === false"
-              text="已拒绝"
-              tone="danger"
-            />
-            <StatusPill v-else :text="originLabel(call.origin)" tone="neutral" />
-          </div>
-          <p class="tool-args">{{ argumentText(call.arguments) }}</p>
-          <p v-if="call.error_code" class="tool-error">拒绝原因：{{ call.error_code }}</p>
-        </div>
+    <div v-else class="notice notice-warning" role="status">
+      <div>
+        <strong>这次请求没有留下可读的回答</strong>
+        <p>没有可展示的结论，因此页面不显示任何洞察内容。</p>
       </div>
+    </div>
 
-      <template v-if="structured">
-        <p v-if="structured.observations.length" class="sub-label">结构化观察</p>
-        <ul v-if="structured.observations.length" class="claim-list">
-          <li v-for="claim in structured.observations" :key="claim.text">
-            {{ claim.text }}
-            <span v-if="claim.evidence_ids.length" class="citation">
-              {{ claim.evidence_ids.map((id) => `[${id}]`).join(' ') }}
-            </span>
-          </li>
-        </ul>
-        <p v-if="structured.interpretation.length" class="sub-label">可能解释（非因果、非诊断）</p>
-        <ul v-if="structured.interpretation.length" class="claim-list">
-          <li v-for="claim in structured.interpretation" :key="claim.text">
-            {{ claim.text }}
-            <span v-if="claim.evidence_ids.length" class="citation">
-              {{ claim.evidence_ids.map((id) => `[${id}]`).join(' ') }}
-            </span>
-          </li>
-        </ul>
-        <p v-if="structured.suggestions.length" class="sub-label">一般生活方式建议</p>
-        <ul v-if="structured.suggestions.length" class="claim-list">
-          <li v-for="claim in structured.suggestions" :key="claim.text">{{ claim.text }}</li>
-        </ul>
-        <div v-if="structured.data_gaps.length" class="notice notice-warning gap-note">
+    <!-- ── everything below is provenance, not the answer ──────────────── -->
+    <details class="long-detail">
+      <summary>数据依据与生成记录</summary>
+
+      <div class="provenance-body">
+        <dl class="detail-meta">
           <div>
-            <strong>数据不足说明</strong>
-            <ul class="gap-list">
-              <li v-for="gap in structured.data_gaps" :key="gap">{{ gap }}</li>
-            </ul>
+            <dt>模型</dt>
+            <dd>{{ props.detail.model_id ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>提示词版本</dt>
+            <dd>{{ props.detail.prompt_version ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>用量</dt>
+            <dd>{{ usageText }}</dd>
+          </div>
+          <div>
+            <dt>耗时</dt>
+            <dd>{{ formatLatency(audit.latency_ms) }}</dd>
+          </div>
+        </dl>
+
+        <p v-if="evidenceKeys.length" class="basis-help">
+          回答中的每个数字都来自以下 {{ evidenceKeys.length }} 项后端证据（E 编号）。
+          <template v-if="Object.keys(view.evidencePeriods).length">
+            其中 {{ Object.keys(view.evidencePeriods).join('、') }} 覆盖的时段与本次不同，已在各条结论旁注明。
+          </template>
+        </p>
+        <p v-else class="basis-help">本次没有可展示的证据。</p>
+
+        <div v-if="toolCalls.length" class="tool-list">
+          <div v-for="(call, index) in toolCalls" :key="`${call.evidence_id}-${index}`" class="tool-row">
+            <div class="tool-main">
+              <span class="tool-index">{{ call.evidence_id ?? '—' }}</span>
+              <code>{{ call.name ?? '未知工具' }}</code>
+              <StatusPill v-if="call.ok === false" text="已拒绝" tone="danger" />
+              <StatusPill v-else :text="originLabel(call.origin)" tone="neutral" />
+            </div>
+            <p class="tool-args">{{ argumentText(call.arguments) }}</p>
+            <p v-if="call.error_code" class="tool-error">拒绝原因：{{ call.error_code }}</p>
           </div>
         </div>
-      </template>
 
-      <details class="long-detail">
-        <summary>查看结构化证据 JSON（{{ evidenceKeys.length }} 个 E 编号）</summary>
-        <pre>{{ evidenceJson }}</pre>
-      </details>
-      <details v-if="structured" class="long-detail">
-        <summary>查看结构化回答 JSON</summary>
-        <pre>{{ prettyJson(structured) }}</pre>
-      </details>
-    </section>
+        <div v-if="validationItems.length" class="validation-block">
+          <p class="basis-help">后端在采用这段回答前做的校验</p>
+          <div class="tag-row">
+            <StatusPill
+              v-for="item in validationItems"
+              :key="item.label"
+              :text="`${item.label}：${item.text}`"
+              :tone="item.tone"
+            />
+          </div>
+        </div>
 
-    <section v-if="validationItems.length" class="validation-block">
-      <p class="block-title">输出校验</p>
-      <div class="tag-row">
-        <StatusPill
-          v-for="item in validationItems"
-          :key="item.label"
-          :text="`${item.label}：${item.text}`"
-          :tone="item.tone"
-        />
+        <details v-if="view.fullText" class="long-detail">
+          <summary>查看模型回答原文</summary>
+          <div class="answer-text">{{ view.fullText }}</div>
+        </details>
+        <details class="long-detail">
+          <summary>查看证据数据</summary>
+          <pre>{{ evidenceJson }}</pre>
+        </details>
+        <details class="long-detail">
+          <summary>查看完整生成记录</summary>
+          <pre>{{ auditJson }}</pre>
+        </details>
       </div>
-      <p class="basis-help">
-        数据不足要求：{{ validation?.data_gaps_required ? '已要求' : '不适用' }} ·
-        模型完成原因：{{ (audit.finish_reasons ?? []).join(' / ') || '—' }}
-      </p>
-    </section>
-
-    <details class="long-detail audit-detail">
-      <summary>查看完整审计 JSON（模型、工具、用量、校验）</summary>
-      <pre>{{ auditJson }}</pre>
     </details>
   </article>
 </template>
@@ -225,7 +262,7 @@ function originLabel(origin?: string): string {
 <style scoped>
 .insight-detail {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
   min-width: 0;
 }
 
@@ -243,6 +280,12 @@ function originLabel(origin?: string): string {
   letter-spacing: -0.025em;
 }
 
+.detail-period {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
 .detail-head-tags {
   display: flex;
   flex-wrap: wrap;
@@ -256,15 +299,105 @@ function originLabel(origin?: string): string {
   font-size: var(--font-size-sm);
 }
 
+/* the conclusion is the largest thing on the page: it is what the reader
+   came for, and the only block with a tinted ground */
+.conclusion {
+  padding: var(--space-5) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+
+.conclusion-text {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-relaxed);
+  overflow-wrap: anywhere;
+}
+
+.section-title {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.section-note {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-normal);
+}
+
+.findings,
+.reading,
+.advice {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.claim-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-relaxed);
+  overflow-wrap: anywhere;
+}
+
+.fold-list {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-4) calc(var(--space-4) + var(--space-5));
+}
+
+.citation {
+  color: var(--color-accent);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.basis-line {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.gap-note {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
+.gap-list {
+  margin: 0;
+  padding-left: var(--space-4);
+  line-height: var(--line-normal);
+}
+
+.closing-note {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-normal);
+}
+
+/* ── provenance ─────────────────────────────────────────────────────── */
+.provenance-body {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
 .detail-meta {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-3) var(--space-4);
   margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
 }
 
 .detail-meta div {
@@ -285,50 +418,11 @@ function originLabel(origin?: string): string {
   line-height: var(--line-normal);
 }
 
-.block-title {
-  margin-bottom: var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: 0.03em;
-}
-
-.answer-block {
-  padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
-}
-
-.answer-text {
-  color: var(--color-text-primary);
-  font-size: var(--font-size-md);
-  line-height: 1.85;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.basis-block {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.basis-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
 .basis-help {
+  margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   line-height: var(--line-normal);
-}
-
-.evidence-ids {
-  margin-bottom: 1px;
 }
 
 .tool-list {
@@ -337,7 +431,7 @@ function originLabel(origin?: string): string {
 }
 
 .tool-row {
-  padding: var(--space-3) var(--space-3);
+  padding: var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background: var(--color-surface-muted);
@@ -371,41 +465,6 @@ function originLabel(origin?: string): string {
   white-space: pre-wrap;
 }
 
-.sub-label {
-  margin-top: 3px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-}
-
-.claim-list {
-  display: grid;
-  gap: var(--space-1);
-  margin: 0;
-  padding-left: var(--space-5);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-relaxed);
-}
-
-.citation {
-  color: var(--color-accent);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  white-space: nowrap;
-}
-
-.gap-note {
-  padding: var(--space-3) var(--space-3);
-  font-size: var(--font-size-sm);
-}
-
-.gap-list {
-  margin: var(--space-1) 0 0;
-  padding-left: var(--space-4);
-  line-height: var(--line-normal);
-}
-
 .tool-error {
   margin-top: var(--space-1);
   color: var(--tone-danger-text);
@@ -415,14 +474,22 @@ function originLabel(origin?: string): string {
 .validation-block {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-4) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
 }
 
-.audit-detail {
-  margin-top: 2px;
+.answer-text {
+  margin-top: var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* a block inside a collapsed detail, where only `pre` is padded by the
+   global sheet */
+.long-detail .answer-text {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-4);
 }
 
 @media (max-width: 900px) {
@@ -440,7 +507,7 @@ function originLabel(origin?: string): string {
     grid-template-columns: 1fr;
   }
 
-  .answer-block {
+  .conclusion {
     padding: var(--space-4);
   }
 }

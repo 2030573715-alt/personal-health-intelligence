@@ -349,6 +349,39 @@ check('longevity all-history window works', (await state()).url.includes('window
 await go('#/ai'); check('AI page loads without auto generation', await waitFor('AI 洞察与对话'))
 s = await state(); console.log('ai', JSON.stringify(s))
 check('AI page shows V3 boundary note', await ev(`document.body.innerText.includes('AI 不参与算分')`) && !s.errorText, s)
+
+/* ── AI: the answer is read, and read once ─────────────────────────────── */
+await sleep(1500)
+const AI = JSON.parse(await ev(`JSON.stringify({
+  hasAnswer: !!document.querySelector('.conclusion-text'),
+  titles: Array.from(document.querySelectorAll('.insight-detail .section-title')).map((h) => h.textContent.trim()),
+  conclusion: (document.querySelector('.conclusion-text') || {}).textContent || '',
+  findings: Array.from(document.querySelectorAll('.findings > .claim-list > li')).map((li) => li.textContent.trim()),
+  foldedFindings: Array.from(document.querySelectorAll('.findings .fold-list li')).map((li) => li.textContent.trim()),
+  reading: Array.from(document.querySelectorAll('.reading li')).map((li) => li.textContent.trim()),
+  advice: Array.from(document.querySelectorAll('.advice li')).map((li) => li.textContent.trim()),
+  gaps: Array.from(document.querySelectorAll('.gap-note li')).map((li) => li.textContent.trim()),
+  notes: Array.from(document.querySelectorAll('.closing-note')).map((p) => p.textContent.trim()),
+  historyText: (document.querySelector('.history-list') || {}).textContent || '',
+  rawText: (document.querySelector('.answer-text') || {}).textContent || '',
+  overflow: document.documentElement.scrollWidth > window.innerWidth,
+})`))
+/* the page leads with one conclusion and the sections the guidance asks for */
+check('ai: the answer leads with a conclusion, then findings, reading, advice and gaps', AI.hasAnswer && AI.titles.join('|') === '结论|观测到的事实|AI 的解释|可以尝试的方向|数据不足', AI.titles)
+/* what the model made of the facts is kept apart from what was observed */
+check('ai: no observation is also shown as an explanation', AI.reading.length > 0 && AI.findings.every((f) => !AI.reading.some((r) => r.includes(f.slice(0, 24)))), { findings: AI.findings.length, reading: AI.reading.length })
+/* every sentence is on the page once: the rendered text is folded away, so
+   the page holds it only in the laid-out form */
+const aiSentences = [...AI.findings, ...AI.foldedFindings, ...AI.reading, ...AI.advice, ...AI.gaps]
+check('ai: every sentence the backend wrote is shown once', aiSentences.length > 0 && aiSentences.every((text) => { const key = text.replace(/\[E\d+\]/g, '').trim().slice(0, 24); return AI.rawText.includes(key) }), { sentences: aiSentences.length })
+check('ai: the history list does not repeat the answer', AI.conclusion !== '' && !AI.historyText.includes(AI.conclusion.replace(/\[E\d+\]/g, '').trim().slice(0, 24)), { history: AI.historyText.slice(0, 60) })
+check('ai: no horizontal overflow', !AI.overflow, { overflow: AI.overflow })
+/* a failed request must not read as an insight */
+await ev(`(function () { var b = Array.from(document.querySelectorAll('.history-item')).find(function (x) { return x.textContent.includes('失败'); }); if (b) b.click(); return true; })()`); await sleep(1600)
+const aiFailed = JSON.parse(await ev(`JSON.stringify({ conclusion: !!document.querySelector('.conclusion-text'), findings: !!document.querySelector('.findings'), reading: !!document.querySelector('.reading'), alert: (document.querySelector('.insight-detail [role=alert]') || {}).textContent || '' })`))
+check('ai: a failed request shows the failure and no insight', !aiFailed.conclusion && !aiFailed.findings && !aiFailed.reading && aiFailed.alert.includes('这次请求没有产生可读的回答'), aiFailed)
+await shot('ai-desktop')
+
 await go('#/profile'); await waitFor('健康档案')
 check('health record shows V3 coverage/devices summary', await waitFor('稀疏 / 不足指标', 12000) && await ev(`document.body.innerText.includes('设备变化与可比性')`))
 await shot('profile-desktop')

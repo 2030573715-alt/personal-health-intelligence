@@ -23,7 +23,7 @@ import type {
   MetricDefinition,
   TrendWindow,
 } from '../api/types'
-import { formatDateTime, unitLabel } from '../utils/format'
+import { formatDateRange, formatDateTime, unitLabel } from '../utils/format'
 import { insightStatusLabel, insightTypeLabel } from '../utils/labels'
 
 const status = ref<AiStatus | null>(null)
@@ -59,6 +59,14 @@ function metricName(key: string): string {
   return metricLabels.value.get(key) ?? key
 }
 
+/* A history entry is a way back to an insight, not a second copy of it: what
+   it was about and which days it covered. The answer itself is in the detail
+   beside it, so nothing of it is repeated here. */
+function historyTitle(item: HealthInsightSummary): string {
+  const type = insightTypeLabel(item.insight_type)
+  return item.metric ? `${type} · ${metricName(item.metric)}` : type
+}
+
 const statusText = computed(() => {
   if (!status.value) return '未知'
   if (status.value.enabled && status.value.configured) return 'AI 可用'
@@ -66,7 +74,6 @@ const statusText = computed(() => {
   return 'AI 未启用'
 })
 
-const promptVersionList = computed(() => Object.values(status.value?.prompt_versions ?? {}))
 const questionLength = computed(() => question.value.length)
 
 const generateAuditId = computed(() => auditIdOf(generateError.value))
@@ -215,7 +222,7 @@ onMounted(() => {
   <div class="view-stack">
     <PageHeading
       title="AI 洞察与对话"
-      description="AI 只解释后端四维评分与趋势证据，不计算、修改或编造分数。用户主动触发后才调用后端 AI 服务；回答显示模型、提示词版本、校验、工具轨迹和数字证据，AI 不可用时只作清晰降级。"
+      description="AI 只解释后端的评分与趋势证据，不计算、修改或编造分数。你主动点击之后才会调用模型；没有证据时它会明说数据不足。"
     >
       <template #actions>
         <StatusPill
@@ -226,7 +233,7 @@ onMounted(() => {
       </template>
     </PageHeading>
 
-    <p class="notice notice-warning">V3.0：评分由后端确定性规则计算，AI 不参与算分。可先在 <a href="#/dashboard">当前状态</a> 查看四维结果与数据覆盖；AI 回答只作证据解释，不是诊断。</p>
+    <p class="notice notice-warning">评分由后端确定性规则计算，AI 不参与算分。可先在 <a href="#/dashboard">当前状态</a> 查看四维结果与数据覆盖；AI 回答只作证据解释，不是诊断。</p>
 
     <StatePanel v-if="initialLoading" kind="loading" title="正在读取 AI 状态与洞察历史" />
     <StatePanel
@@ -239,31 +246,13 @@ onMounted(() => {
 
     <template v-else-if="status">
       <section class="panel status-panel">
-        <div class="status-head">
-          <div class="ai-mark" aria-hidden="true">AI</div>
-          <div class="status-copy">
-            <h2>{{ statusText }}</h2>
-            <p class="privacy-note">{{ status.privacy_notice }}</p>
-          </div>
-        </div>
-        <div class="status-grid">
-          <div>
-            <span>模型 ID</span>
-            <strong>{{ status.model_id ?? '未配置' }}</strong>
-          </div>
-          <div>
-            <span>能力</span>
-            <strong>{{ available ? '已启用并配置' : status.enabled ? '已启用但未配置' : '未启用' }}</strong>
-          </div>
-          <div>
-            <span>Prompt 版本</span>
-            <strong>{{ promptVersionList.join(' · ') || '—' }}</strong>
-          </div>
-        </div>
-        <p v-if="!available" class="notice notice-warning status-fallback">{{ status.fallback_message }}</p>
-        <p v-else class="status-help">
+        <!-- the state itself is the pill beside the page title; this panel
+             only says what is sent and when, so it does not repeat it -->
+        <p class="privacy-note">{{ status.privacy_notice }}</p>
+        <p v-if="available" class="status-help">
           {{ status.fallback_message }} 页面加载不会自动调用模型；只有点击生成或发送按钮才可能发送结构化健康摘要。
         </p>
+        <p v-else class="notice notice-warning status-fallback">{{ status.fallback_message }}</p>
       </section>
 
       <section class="panel generate-panel">
@@ -363,16 +352,9 @@ onMounted(() => {
           </div>
         </div>
 
-        <div v-if="chatResult" class="chat-result">
-          <div class="chat-result-head">
-            <div>
-              <h3>最近回答</h3>
-            </div>
-            <span class="chat-result-meta">{{ chatResult.model_id ?? '—' }} · {{ chatResult.prompt_version }}</span>
-          </div>
-          <div class="answer-text">{{ chatResult.text }}</div>
-          <p class="chat-result-meta">请求 ID {{ chatResult.request_id ?? '—' }} · 详情与数据依据见下方洞察 #{{ chatResult.insight_id }}</p>
-        </div>
+        <p v-if="chatResult" class="notice generation-success" role="status">
+          已收到回答，见下方第 {{ chatResult.insight_id }} 条洞察。
+        </p>
       </section>
 
       <div class="ai-workspace">
@@ -382,7 +364,7 @@ onMounted(() => {
               <h2>洞察历史</h2>
               <p>共 {{ totalInsights }} 条；包含失败请求的审计记录，均来自后端。</p>
             </div>
-            <button type="button" class="btn btn-small" @click="refreshInsights">刷新</button>
+            <button type="button" class="btn btn-small history-refresh" @click="refreshInsights">刷新</button>
           </div>
 
           <StatePanel v-if="listError" kind="error" :error="listError" action-label="重试" @retry="refreshInsights" />
@@ -403,17 +385,15 @@ onMounted(() => {
               @click="selectInsight(item.id)"
             >
               <div class="history-top">
-                <span class="history-type">{{ insightTypeLabel(item.insight_type) }} · #{{ item.id }}</span>
+                <span class="history-type">{{ historyTitle(item) }}</span>
                 <StatusPill
                   :text="insightStatusLabel(item.status)"
                   :tone="item.status === 'success' ? 'positive' : item.status === 'failed' ? 'danger' : 'neutral'"
                 />
               </div>
-              <p class="history-excerpt">{{ item.text || item.error_message || '（无文本）' }}</p>
               <div class="history-foot">
+                <span>{{ formatDateRange(item.period_start, item.period_end) }}</span>
                 <span>{{ formatDateTime(item.generated_at) }}</span>
-                <span v-if="item.metric">{{ metricName(item.metric) }}</span>
-                <span v-if="item.status === 'failed'">保留失败审计</span>
               </div>
             </button>
           </div>
@@ -449,35 +429,9 @@ onMounted(() => {
   background: var(--color-surface-muted);
 }
 
-.status-head {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
 
-.ai-mark {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 auto;
-  border-radius: var(--radius-md);
-  background: var(--color-accent);
-  color: var(--color-surface-solid);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: -0.04em;
-  box-shadow: 0 7px 15px var(--shadow-card);
-}
 
-.status-copy {
-  min-width: 0;
-}
 
-.status-copy h2 {
-  color: var(--color-text-primary);
-  font-size: var(--font-size-xl);
-}
 
 .privacy-note {
   margin-top: var(--space-2);
@@ -486,32 +440,9 @@ onMounted(() => {
   line-height: var(--line-normal);
 }
 
-.status-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-3);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--color-border);
-}
 
-.status-grid div {
-  min-width: 0;
-}
 
-.status-grid span {
-  display: block;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-}
 
-.status-grid strong {
-  display: block;
-  margin-top: var(--space-1);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-normal);
-  overflow-wrap: anywhere;
-}
 
 .status-help,
 .status-fallback {
@@ -641,41 +572,8 @@ onMounted(() => {
   font-variant-numeric: tabular-nums;
 }
 
-.chat-result {
-  margin-top: var(--space-4);
-  padding: var(--space-4) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
-}
 
-.chat-result-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
-}
 
-.chat-result-head h3 {
-  color: var(--color-text-primary);
-  font-size: var(--font-size-md);
-}
-
-.chat-result-meta {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  line-height: var(--line-normal);
-}
-
-.answer-text {
-  margin: var(--space-3) 0 var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: 1.8;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
 
 .ai-workspace {
   display: grid;
@@ -687,6 +585,13 @@ onMounted(() => {
 .history-panel,
 .detail-panel {
   min-width: 0;
+}
+
+/* the heading's text takes the row; the button keeps its own width rather
+   than being squeezed until its two characters wrap */
+.history-refresh {
+  flex: none;
+  white-space: nowrap;
 }
 
 .history-list {
@@ -735,17 +640,6 @@ onMounted(() => {
   font-weight: var(--font-weight-semibold);
 }
 
-.history-excerpt {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  margin: var(--space-2) 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-normal);
-  overflow-wrap: anywhere;
-}
 
 .history-foot {
   justify-content: flex-start;
@@ -768,24 +662,9 @@ onMounted(() => {
 }
 
 @media (max-width: 760px) {
-  .status-grid,
   .generator-grid {
     grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 560px) {
-  .status-head {
-    gap: var(--space-3);
-  }
-
-  .chat-result-head {
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-
-  .status-grid {
-    grid-template-columns: 1fr;
-  }
-}
 </style>
