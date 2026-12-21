@@ -220,10 +220,7 @@ onMounted(() => {
 
 <template>
   <div class="view-stack">
-    <PageHeading
-      title="AI 洞察与对话"
-      description="AI 只解释后端的评分与趋势证据，不计算、修改或编造分数。你主动点击之后才会调用模型；没有证据时它会明说数据不足。"
-    >
+    <PageHeading title="AI 洞察与对话">
       <template #actions>
         <StatusPill
           v-if="status"
@@ -245,21 +242,10 @@ onMounted(() => {
     />
 
     <template v-else-if="status">
-      <section class="panel status-panel">
-        <!-- the state itself is the pill beside the page title; this panel
-             only says what is sent and when, so it does not repeat it -->
-        <p class="privacy-note">{{ status.privacy_notice }}</p>
-        <p v-if="available" class="status-help">
-          {{ status.fallback_message }} 页面加载不会自动调用模型；只有点击生成或发送按钮才可能发送结构化健康摘要。
-        </p>
-        <p v-else class="notice notice-warning status-fallback">{{ status.fallback_message }}</p>
-      </section>
-
       <section class="panel generate-panel">
         <div class="section-head">
           <div>
             <h2>生成洞察</h2>
-            <p>周报与指标解读会由后端注入必要结构化证据，只发送当前指标/窗口所需内容。</p>
           </div>
         </div>
 
@@ -408,7 +394,11 @@ onMounted(() => {
             :action-label="selectedId !== null ? '重试' : ''"
             @retry="retrySelected"
           />
-          <InsightDetail v-else-if="selectedInsight" :detail="selectedInsight" />
+          <InsightDetail
+            v-else-if="selectedInsight"
+            :detail="selectedInsight"
+            :privacy-notice="status?.privacy_notice"
+          />
           <StatePanel
             v-else
             kind="empty"
@@ -421,33 +411,8 @@ onMounted(() => {
   </div>
 </template>
 
-<style scoped>
-.status-panel {
-  display: grid;
-  gap: var(--space-4);
-  border-color: var(--color-border);
-  background: var(--color-surface-muted);
-}
+<style scoped><style scoped>
 
-
-
-
-
-.privacy-note {
-  margin-top: var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-normal);
-}
-
-
-
-
-
-.status-help,
-.status-fallback {
-  font-size: var(--font-size-sm);
-}
 
 .generator-grid {
   display: grid;
@@ -571,8 +536,6 @@ onMounted(() => {
   font-size: var(--font-size-xs);
   font-variant-numeric: tabular-nums;
 }
-
-
 
 
 .ai-workspace {

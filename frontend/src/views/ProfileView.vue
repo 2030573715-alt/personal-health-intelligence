@@ -129,10 +129,7 @@ onMounted(() => {
 
 <template>
   <div class="view-stack">
-    <PageHeading
-      title="健康档案"
-      description="查看数据档案、指标覆盖和导入历史，并把新的 Apple Health ZIP/XML 交给后端导入。档案只展示本地已有数据，不填写虚构的个人资料。"
-    />
+    <PageHeading title="健康档案" />
 
     <StatePanel v-if="loading" kind="loading" title="正在加载健康档案" />
     <StatePanel v-else-if="error" kind="error" :error="error" action-label="重新加载" @retry="loadData" />

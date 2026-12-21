@@ -90,7 +90,6 @@ onMounted(load)
     <div class="section-head">
       <div>
         <h2>数据来源与覆盖</h2>
-        <p>档案由哪些设备写入、覆盖到哪天、哪些指标不够。</p>
       </div>
     </div>
 
@@ -123,7 +122,6 @@ onMounted(load)
           <dd>{{ aiText }}</dd>
         </div>
       </dl>
-      <p v-if="ai?.privacy_notice" class="muted">AI 读取范围：{{ ai.privacy_notice }}</p>
 
       <!-- every source, including the ones with three records -->
       <div class="record-block">

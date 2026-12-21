@@ -56,9 +56,15 @@ export interface SleepCard {
   kind: 'sleep'
   label: string
   rows: ReturnType<typeof sleepStack>
-  current: number | null
-  reference: number | null
-  changePercent: number | null
+  /** the average sleep per day: the mean of the nights' totals in this
+      window. The other cards show a median; a night's sleep is read as how
+      much there was on an average day, so the mean is the figure that
+      answers the question the reader is asking. */
+  dailyAverage: number | null
+  /** the same mean over the window before this one */
+  dailyAverageReference: number | null
+  /** the change between the two means */
+  dailyAverageChangePercent: number | null
   trendSummary: string
   trendTone: MetricCard['trendTone']
   validDays: number
@@ -90,7 +96,11 @@ export type TrendCard = MetricCard | SleepCard | RadarCard | UnavailableCard
 export interface TrendSection {
   key: string
   label: string
+  /** the cards that carry data */
   cards: TrendCard[]
+  /** the cards with no data in this window, gathered at the end of the
+      section rather than spread through the grid */
+  emptyCards: UnavailableCard[]
 }
 
 function toneOf(card: V3LongevityCard): MetricCard['trendTone'] {
@@ -98,6 +108,20 @@ function toneOf(card: V3LongevityCard): MetricCard['trendTone'] {
   if (card.trend_label === 'improving') return 'good'
   if (card.trend_label === 'fluctuating' || card.trend_label === 'insufficient_data') return 'soft'
   return 'neutral'
+}
+
+/** The mean of the days that have a value. A day without a record is left
+    out rather than counted as a zero. */
+function meanOf(points: readonly SeriesPoint[]): number | null {
+  const values = points.map((p) => p.value).filter((v): v is number => v !== null && Number.isFinite(v))
+  if (!values.length) return null
+  return values.reduce((sum, value) => sum + value, 0) / values.length
+}
+
+/** The change between two figures, as a percentage of the earlier one. */
+function percentChange(current: number | null, reference: number | null): number | null {
+  if (current === null || reference === null || reference === 0) return null
+  return ((current - reference) / reference) * 100
 }
 
 /** A note for a gap in the dates, so a break in a line is explained rather
@@ -163,7 +187,10 @@ function toMetricCard(
   }
 }
 
-function toSleepCard(cards: readonly V3LongevityCard[]): SleepCard | UnavailableCard {
+function toSleepCard(
+  cards: readonly V3LongevityCard[],
+  referencePoints: readonly SeriesPoint[],
+): SleepCard | UnavailableCard {
   const byMetric = new Map(cards.map((c) => [c.metric, c]))
   const total = byMetric.get('sleep_total')
   if (!total || total.sparkline.length === 0) {
@@ -181,14 +208,16 @@ function toSleepCard(cards: readonly V3LongevityCard[]): SleepCard | Unavailable
   const gap = gapNote(total.sparkline)
   if (gap) notes.push(gap)
   if (!total.sufficient) notes.push('数据不足：不给出趋势结论。')
+  const dailyAverage = meanOf(total.sparkline)
+  const dailyAverageReference = meanOf(referencePoints)
   return {
     key: 'sleep',
     kind: 'sleep',
-    label: '睡眠总时长',
+    label: '日均睡眠时长',
     rows,
-    current: total.current_value,
-    reference: total.reference_value,
-    changePercent: total.difference_percent,
+    dailyAverage,
+    dailyAverageReference,
+    dailyAverageChangePercent: percentChange(dailyAverage, dailyAverageReference),
     trendSummary: total.trend_summary,
     trendTone: toneOf(total),
     validDays: total.valid_days,
@@ -247,23 +276,35 @@ export interface BuildInput {
   /** true while the bands are still being fetched, so a card does not
       announce a missing band that is on its way */
   bandsPending: boolean
+  /** the window before this one's daily sleep totals, so the sleep card can
+      compare the same statistic it shows */
+  sleepReference: readonly SeriesPoint[]
 }
 
 /** Everything Trends shows, in the order it shows it. */
 export function buildTrendSections(input: BuildInput): TrendSection[] {
-  const sections: TrendSection[] = [
-    { key: 'overview', label: '四维得分', cards: [toRadarCard(input.dimensions)] },
-  ]
+  const sections: TrendSection[] = []
+  const add = (cards: TrendCard[], emptyCards: UnavailableCard[]) => (card: TrendCard): void => {
+    if (card.kind === 'unavailable') emptyCards.push(card)
+    else cards.push(card)
+  }
+
+  const overview: TrendSection = { key: 'overview', label: '四维得分', cards: [], emptyCards: [] }
+  add(overview.cards, overview.emptyCards)(toRadarCard(input.dimensions))
+  sections.push(overview)
+
   for (const group of input.payload.groups) {
     const cards: TrendCard[] = []
-    if (group.key === 'sleep') cards.push(toSleepCard(group.cards))
+    const emptyCards: UnavailableCard[] = []
+    const addHere = add(cards, emptyCards)
+    if (group.key === 'sleep') addHere(toSleepCard(group.cards, input.sleepReference))
     /* the routine factor belongs to the behaviour dimension */
-    if (group.key === 'daily_activity') cards.push(ROUTINE_CARD)
+    if (group.key === 'daily_activity') addHere(ROUTINE_CARD)
     for (const card of group.cards) {
       if (IN_SLEEP_CARD.has(card.metric)) continue
-      cards.push(toMetricCard(card, input.bands.get(card.metric) ?? null, input.window, input.bandsPending))
+      addHere(toMetricCard(card, input.bands.get(card.metric) ?? null, input.window, input.bandsPending))
     }
-    sections.push({ key: group.key, label: group.label, cards })
+    sections.push({ key: group.key, label: group.label, cards, emptyCards })
   }
   return sections
 }

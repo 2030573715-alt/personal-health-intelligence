@@ -4,12 +4,13 @@ import { computed, onMounted, ref, watch } from 'vue'
 import PageHeading from '../components/PageHeading.vue'
 import StatePanel from '../components/StatePanel.vue'
 import TrendCardItem from '../components/TrendCardItem.vue'
-import { asApiError, type ApiError } from '../api/client'
+import TrendEmptyItem from '../components/TrendEmptyItem.vue'
+import { apiGet, asApiError, type ApiError } from '../api/client'
 import { fetchBaselineBands, hasBaselineWindow, type BaselineBand } from '../api/baselines'
 import { fetchV3Longevity, fetchV3Overview, type V3Dimension, type V3Longevity, type V3Window } from '../api/v3'
 import { navigate, useRoute } from '../router'
 import { buildTrendSections } from '../trendModel'
-import { chartKindFor } from '../trendCharts'
+import { chartKindFor, type SeriesPoint } from '../trendCharts'
 import { formatNumber } from '../utils/format'
 import { V3_WINDOWS, V3_WINDOW_LABELS, normalizeV3Window } from '../v3Constants'
 
@@ -19,12 +20,29 @@ const payload = ref<V3Longevity | null>(null)
 const dimensions = ref<V3Dimension[]>([])
 const bands = ref<Map<string, BaselineBand | null>>(new Map())
 const bandsPending = ref(false)
+const sleepReference = ref<SeriesPoint[]>([])
 const loading = ref(true)
 const error = ref<ApiError | null>(null)
 let sequence = 0
 
 function setWindow(value: V3Window): void {
   navigate('/longevity', { window: value })
+}
+
+/* The sleep card shows the average sleep per day, so the window before this
+   one has to be measured the same way. The backend's reference figure is a
+   median, which is a different statistic, so the previous window's daily
+   values are fetched and averaged the same way. */
+async function fetchSleepReference(data: V3Longevity, window: string): Promise<SeriesPoint[]> {
+  const sleep = data.groups.flatMap((group) => group.cards).find((card) => card.metric === 'sleep_total')
+  if (!sleep?.period_start || sleep.reference_value === null) return []
+  const end = new Date(`${sleep.period_start}T00:00:00Z`)
+  end.setUTCDate(end.getUTCDate() - 1)
+  const response = await apiGet<{ points: Array<{ local_date: string; value: number | null }> }>(
+    '/api/v1/metrics/sleep_total/series',
+    { window, end_date: end.toISOString().slice(0, 10) },
+  )
+  return response.points.map((point) => ({ date: point.local_date, value: point.value }))
 }
 
 /* The cards come from the data, and the bands are fetched after them: the
@@ -36,6 +54,7 @@ async function load(): Promise<void> {
   loading.value = true
   error.value = null
   bandsPending.value = false
+  sleepReference.value = []
   let metrics: string[] = []
   try {
     const [data, overview] = await Promise.all([fetchV3Longevity(windowKey.value), fetchV3Overview()])
@@ -50,6 +69,10 @@ async function load(): Promise<void> {
       .flatMap((group) => group.cards)
       .filter((card) => chartKindFor(card.metric, card.sparkline) === 'line')
       .map((card) => card.metric)
+    /* the sleep card's comparison; the page does not wait for it */
+    void fetchSleepReference(data, windowKey.value)
+      .then((points) => { if (requestId === sequence) sleepReference.value = points })
+      .catch(() => { if (requestId === sequence) sleepReference.value = [] })
   } catch (caught) {
     if (requestId !== sequence) return
     error.value = asApiError(caught)
@@ -83,6 +106,7 @@ const sections = computed(() => {
     dimensions: dimensions.value,
     bands: bands.value,
     bandsPending: bandsPending.value,
+    sleepReference: sleepReference.value,
   })
 })
 
@@ -103,7 +127,7 @@ function openMetric(metric: string): void {
 
 <template>
   <div class="view-stack">
-    <PageHeading title="长期趋势" description="每张卡片按数据的性质选图：一天累计的量用柱，测得的水平用线，测得太稀的点不连线。" />
+    <PageHeading title="长期趋势" />
 
     <div class="window-tabs" role="group" aria-label="长期趋势时间窗口">
       <button
@@ -135,6 +159,14 @@ function openMetric(metric: string): void {
             :card="card"
             @open="openMetric"
           />
+        </div>
+        <!-- the metrics with nothing to show are gathered at the end, so they
+             do not take the place of the ones that have something -->
+        <div v-if="section.emptyCards.length" class="empty-strip">
+          <span class="empty-strip-label">{{ section.emptyCards.length }} 项无记录</span>
+          <div class="empty-strip-items">
+            <TrendEmptyItem v-for="card in section.emptyCards" :key="card.key" :card="card" />
+          </div>
         </div>
       </section>
 
@@ -209,6 +241,32 @@ function openMetric(metric: string): void {
   gap: var(--space-4);
 }
 
+.empty-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--color-border);
+}
+
+.empty-strip-label {
+  flex: none;
+  padding-top: var(--space-3);
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.empty-strip-items {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  /* auto-fill, not auto-fit: an empty track keeps its width, so one item
+     stays the size of one item instead of stretching across the row */
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-3);
+}
+
 .annual-panel {
   display: grid;
   gap: var(--space-3);
@@ -274,6 +332,11 @@ function openMetric(metric: string): void {
 @media (max-width: 650px) {
   .card-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .empty-strip {
+    flex-direction: column;
+    gap: var(--space-2);
   }
 }
 </style>

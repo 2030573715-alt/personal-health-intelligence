@@ -8,7 +8,7 @@ import TrendChart from './TrendChart.vue'
 import { barOption, lineOption, radarOption, scatterOption, sleepStackOption } from '../charts/options'
 import { domainColor, sleepStageColors, stackSeparator } from '../chartTheme'
 import { metricIcon } from '../metricIcons'
-import type { MetricCard, TrendCard, UnavailableCard } from '../trendModel'
+import type { MetricCard, TrendCard } from '../trendModel'
 import { formatMetricValue, formatNumber, formatPercentRatio, unitLabel } from '../utils/format'
 
 const props = defineProps<{ card: TrendCard }>()
@@ -19,11 +19,7 @@ const emit = defineEmits<{ open: [metric: string] }>()
 const chartWidth = ref(0)
 
 const metric = computed(() => (props.card.kind === 'metric' ? (props.card as MetricCard) : null))
-const empty = computed(() => (props.card.kind === 'unavailable' ? (props.card as UnavailableCard) : null))
-const notes = computed(() => {
-  const card = props.card
-  return card.kind === 'unavailable' ? [] : card.notes
-})
+const notes = computed(() => (props.card.kind === 'unavailable' ? [] : props.card.notes))
 
 const option = computed(() => {
   const card = props.card
@@ -63,9 +59,12 @@ const figure = computed(() => {
   const card = props.card
   if (card.kind === 'sleep') {
     return {
-      value: formatMetricValue(card.current, 'min'),
-      reference: card.reference === null ? null : `上一周期 ${formatMetricValue(card.reference, 'min')}`,
-      change: card.changePercent,
+      value: formatMetricValue(card.dailyAverage, 'min'),
+      reference:
+        card.dailyAverageReference === null
+          ? null
+          : `上一周期 ${formatMetricValue(card.dailyAverageReference, 'min')}`,
+      change: card.dailyAverageChangePercent,
     }
   }
   if (card.kind === 'metric') {
@@ -91,19 +90,6 @@ function open(): void {
 
 <template>
   <article
-    v-if="empty"
-    class="trend-card is-empty glass-card"
-    :aria-label="`${empty.label}：${empty.reason}`"
-  >
-    <header class="card-head">
-      <component :is="metricIcon(empty.key)" class="card-icon" :size="15" :stroke-width="1.75" aria-hidden="true" />
-      <h3>{{ empty.label }}</h3>
-    </header>
-    <p class="empty-reason">{{ empty.reason }}</p>
-  </article>
-
-  <article
-    v-else
     class="trend-card glass-card"
     :class="{ 'is-link': metric, 'is-wide': card.kind === 'radar' || card.kind === 'sleep' }"
     :role="metric ? 'button' : undefined"
@@ -175,10 +161,6 @@ function open(): void {
 .trend-card.is-link:focus-visible {
   border-color: var(--color-accent);
   box-shadow: var(--shadow-focus);
-}
-
-.trend-card.is-empty {
-  gap: var(--space-2);
 }
 
 /* the radar and the sleep stack carry a whole structure rather than one
@@ -279,13 +261,6 @@ function open(): void {
   font-size: var(--font-size-xs);
   line-height: var(--line-normal);
   list-style: none;
-}
-
-.empty-reason {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-normal);
 }
 
 </style>

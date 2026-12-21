@@ -18,7 +18,12 @@ import { insightView, type InsightPoint } from '../insightModel'
 import { formatDateRange, formatDateTime, formatLatency, formatNumber, prettyJson } from '../utils/format'
 import { insightStatusLabel, insightTypeLabel } from '../utils/labels'
 
-const props = defineProps<{ detail: HealthInsightDetail }>()
+const props = defineProps<{
+  detail: HealthInsightDetail
+  /** what the AI is allowed to read. The pages no longer say it in prose, so
+      it is kept here, in the part that is folded away. */
+  privacyNotice?: string
+}>()
 
 const view = computed(() => insightView(props.detail))
 const audit = computed(() => props.detail.evidence_json ?? {})
@@ -209,6 +214,7 @@ function originLabel(origin?: string): string {
           </div>
         </dl>
 
+        <p v-if="props.privacyNotice" class="basis-help">AI 读取范围：{{ props.privacyNotice }}</p>
         <p v-if="evidenceKeys.length" class="basis-help">
           回答中的每个数字都来自以下 {{ evidenceKeys.length }} 项后端证据（E 编号）。
           <template v-if="Object.keys(view.evidencePeriods).length">
