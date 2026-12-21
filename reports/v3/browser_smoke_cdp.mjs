@@ -383,7 +383,12 @@ check('ai: a failed request shows the failure and no insight', !aiFailed.conclus
 await shot('ai-desktop')
 
 await go('#/profile'); await waitFor('健康档案')
-await waitFor('数据来源与覆盖', 12000); await sleep(1500)
+/* the source list follows the slow devices call, which took 3.6-5.7s cold:
+   wait for the rows themselves rather than a fixed spell, so a slow backend
+   is not read as a missing source */
+await waitFor('数据来源与覆盖', 12000)
+for (let k = 0; k < 150 && (await ev(`document.querySelectorAll('.source-row').length`)) === 0; k++) await sleep(100)
+await sleep(300)
 const REC = JSON.parse(await ev(`JSON.stringify({
   sources: Array.from(document.querySelectorAll('.source-row .source-name')).map((n) => n.textContent.trim()),
   sourceRecords: Array.from(document.querySelectorAll('.source-row .source-records')).map((n) => Number(n.textContent.replace(/[^\\d]/g, ''))),
