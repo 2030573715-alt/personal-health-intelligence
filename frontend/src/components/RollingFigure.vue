@@ -10,9 +10,11 @@
 
    Ported from the Figure in Bencho "Budget donut" (MIT): the same wheel
    keying, the same 0.3em roll, the same 0.45s overshoot easing, the same
-   blur and the same 30 ms stagger, done with Vue's <Transition> and CSS
-   instead of framer-motion's AnimatePresence. Under reduced motion the
-   wheel simply shows the new glyph. */
+   30 ms stagger, done with Vue's <Transition> and CSS instead of
+   framer-motion's AnimatePresence. The blur of the original is left out: it
+   makes the figure muddy at the size it is used here, and it costs a filter
+   pass on a box that is repainting anyway. Under reduced motion the wheel
+   simply shows the new glyph. */
 
 import { computed } from 'vue'
 
@@ -72,15 +74,13 @@ const word = computed(() => props.value.length > 1 && !/^[\d.]+$/.test(props.val
 /* a touch past the mark, then back: the number settles like the slice does */
 .digit-enter-active {
   transition: translate 450ms cubic-bezier(0.34, 1.45, 0.64, 1),
-    opacity 450ms ease,
-    filter 450ms ease;
+    opacity 450ms ease;
   transition-delay: var(--d, 0ms);
 }
 
 .digit-enter-from {
   translate: 0 0.3em;
   opacity: 0;
-  filter: blur(3px);
 }
 
 /* the old glyph leaves where it was, out of the flow, so the new one does
@@ -89,13 +89,11 @@ const word = computed(() => props.value.length > 1 && !/^[\d.]+$/.test(props.val
   position: absolute;
   left: 0;
   top: 0;
-  transition: opacity 140ms ease,
-    filter 140ms ease;
+  transition: opacity 140ms ease;
 }
 
 .digit-leave-to {
   opacity: 0;
-  filter: blur(3px);
 }
 
 /* a word is not a figure; it is smaller so it fits the hole */

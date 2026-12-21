@@ -1,0 +1,106 @@
+{
+ "ring": "v4",
+ "base": "http://127.0.0.1:5173",
+ "visibility": "visible",
+ "segmentCount": 4,
+ "band": [
+  {
+   "state": "rest",
+   "pointsOnVisibleBand": 3522,
+   "stolen": 0,
+   "uncovered": 0,
+   "cases": {}
+  },
+  {
+   "state": "picked 0",
+   "pointsOnVisibleBand": 3654,
+   "stolen": 0,
+   "uncovered": 0,
+   "cases": {}
+  },
+  {
+   "state": "picked 1",
+   "pointsOnVisibleBand": 3617,
+   "stolen": 0,
+   "uncovered": 0,
+   "cases": {}
+  },
+  {
+   "state": "picked 2",
+   "pointsOnVisibleBand": 3580,
+   "stolen": 0,
+   "uncovered": 0,
+   "cases": {}
+  },
+  {
+   "state": "picked 3",
+   "pointsOnVisibleBand": 3548,
+   "stolen": 0,
+   "uncovered": 0,
+   "cases": {}
+  }
+ ],
+ "original": [
+  {
+   "segment": 0,
+   "point": [
+    843,
+    273
+   ],
+   "pickedAfterFirstClick": 0,
+   "pointNowUnder": {
+    "segment": -1,
+    "tag": "div",
+    "cls": "ring is-entered"
+   },
+   "pickedAfterSecondClick": 0,
+   "outcome": "unchanged"
+  },
+  {
+   "segment": 1,
+   "point": [
+    731,
+    392
+   ],
+   "pickedAfterFirstClick": 1,
+   "pointNowUnder": {
+    "segment": -1,
+    "tag": "svg",
+    "cls": "ring-svg"
+   },
+   "pickedAfterSecondClick": -1,
+   "outcome": "reset"
+  },
+  {
+   "segment": 2,
+   "point": [
+    663,
+    267
+   ],
+   "pickedAfterFirstClick": 2,
+   "pointNowUnder": {
+    "segment": 2,
+    "tag": "path",
+    "cls": "ring-hit"
+   },
+   "pickedAfterSecondClick": -1,
+   "outcome": "reset"
+  },
+  {
+   "segment": 3,
+   "point": [
+    727,
+    193
+   ],
+   "pickedAfterFirstClick": 3,
+   "pointNowUnder": {
+    "segment": -1,
+    "tag": "svg",
+    "cls": "ring-svg"
+   },
+   "pickedAfterSecondClick": -1,
+   "outcome": "reset"
+  }
+ ],
+ "defects": 0
+}

@@ -1,7 +1,7 @@
-// V3.2 browser smoke: requires Vite at 127.0.0.1:5173 + backend 8000 + Chrome CDP 9222.
+// V4.0 browser smoke: requires Vite at 127.0.0.1:5173 + backend 8000 + Chrome CDP 9222.
 // The home page is three layers: a one-line conclusion, the weighted score
-// donut, and 2-3 change cards. Scores come from the backend; nothing here
-// recomputes them.
+// ring with its detail panel, and 2-3 change cards (or the picked dimension's
+// factors). Scores come from the backend; nothing here recomputes them.
 import fs from 'node:fs'
 const outDir = new URL('./screenshots/', import.meta.url).pathname
 const pages = await (await fetch('http://127.0.0.1:9222/json/list')).json()
@@ -24,12 +24,20 @@ async function viewport(width, height, mobile) { await send('Emulation.setDevice
    reload, and the page would keep whatever the last run left on it */
 async function go(hash) { await send('Page.navigate', { url: 'about:blank' }); await sleep(150); await send('Page.navigate', { url: `http://127.0.0.1:5173/${hash}` }); await sleep(1600); await ev('window.scrollTo(0,0)') }
 async function shot(name) { const m = await send('Page.getLayoutMetrics'); const s = m.cssContentSize; const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: Math.ceil(s.width), height: Math.ceil(s.height), scale: 1 } }); fs.writeFileSync(`${outDir}/${name}.png`, Buffer.from(r.data, 'base64')); console.log('SHOT', name) }
+/* The viewport as a phone shows it. A full-page capture stitches the whole
+   document together and paints the fixed bottom rail wherever the stitching
+   puts it, which looks like the rail covering content when it never does. */
+async function shotViewport(name) { const r = await send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(`${outDir}/${name}.png`, Buffer.from(r.data, 'base64')); console.log('SHOT', name) }
 function check(name, ok, detail) { console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail === undefined ? '' : ' :: ' + JSON.stringify(detail))); if (!ok) failures.push(name) }
 async function state() { return JSON.parse(await ev(`JSON.stringify({url:location.href,innerWidth,innerHeight,scrollWidth:document.documentElement.scrollWidth,bodyScrollWidth:document.body.scrollWidth,textLength:document.body.innerText.length,loading:document.body.innerText.includes('正在加载'),errorText:document.body.innerText.includes('加载失败'),hasCanvas:!!document.querySelector('.metric-chart canvas')})`)) }
 
-/* the ring as the browser sees it: one entry per slice, with the geometry
-   read back from the path itself (the drawing's centre is 180,160) */
-const RING = `JSON.stringify(Array.from(document.querySelectorAll('.donut-slice')).map((p) => {
+/* the ring as the browser sees it: one entry per segment, with the geometry
+   read back from the path itself (the drawing's centre is 180,160). The paths
+   never change, so these angles are the ones the weights give, before any
+   turn. */
+const RING = `JSON.stringify(Array.from(document.querySelectorAll('.ring-segment')).map((g) => {
+  const p = g.querySelector('.ring-shape');
+  const hit = g.querySelector('.ring-hit');
   const cs = getComputedStyle(p);
   const n = (p.getAttribute('d').match(/-?\\d+(\\.\\d+)?/g) || []).map(Number);
   const pts = []; for (let k = 0; k + 1 < n.length; k += 2) pts.push([n[k], n[k + 1]]);
@@ -38,11 +46,29 @@ const RING = `JSON.stringify(Array.from(document.querySelectorAll('.donut-slice'
   const outer = pts.filter((q) => reach(q) > 117.99).map(turn);
   const box = p.getBoundingClientRect();
   const from = Math.min(...outer), to = Math.max(...outer);
-  return { label: p.getAttribute('aria-label'), pressed: p.getAttribute('aria-pressed'), dim: p.classList.contains('is-dim'), empty: p.classList.contains('is-empty'), fill: cs.fill, strokeDash: cs.strokeDasharray, opacity: Number(cs.opacity), mid: (from + to) / 2, from, to, reach: Math.max(...pts.map(reach)), left: box.left, right: box.right };
+  return { label: hit.getAttribute('aria-label'), pressed: hit.getAttribute('aria-pressed'), dim: g.classList.contains('is-dim'), empty: g.classList.contains('is-empty'), fill: cs.fill, strokeDash: cs.strokeDasharray, opacity: Number(cs.opacity), mid: (from + to) / 2, from, to, reach: Math.max(...pts.map(reach)), left: box.left, right: box.right };
 }))`
-/* rgb() → hue in degrees, so the red→amber→green order can be checked */
-const HUE = (rgb) => { const [r, g, b] = rgb.match(/\d+(\.\d+)?/g).map(Number).map((v) => v / 255); const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min; if (!d) return 0; const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360 }
-const MID = `JSON.stringify({ label: document.querySelector('.donut-fig')?.getAttribute('aria-label'), name: document.querySelector('.donut-name')?.textContent.trim(), rating: document.querySelector('.donut-rating')?.textContent.trim() ?? null, keys: Array.from(document.querySelectorAll('.donut-key')).map((b) => b.textContent.trim()) })`
+const MID = `JSON.stringify({ label: document.querySelector('.ring-figure')?.getAttribute('aria-label'), name: document.querySelector('.ring-name')?.textContent.trim(), keys: Array.from(document.querySelectorAll('.ring-key')).map((b) => b.textContent.trim()) })`
+/* where the ring, the connector and the panel are on screen, and how far the
+   drawing has been turned */
+const GEOM = `JSON.stringify((function () {
+  var stage = document.querySelector('.overview-stage').getBoundingClientRect();
+  var svg = document.querySelector('.ring-svg').getBoundingClientRect();
+  var k = svg.width / 360;
+  var m = new DOMMatrix(getComputedStyle(document.querySelector('.ring-turn')).transform);
+  var angle = Math.round(Math.atan2(m.b, m.a) * 180 / Math.PI * 100) / 100;
+  var slide = new DOMMatrix(getComputedStyle(document.querySelector('.ring')).transform);
+  var panel = document.querySelector('.overview-panel');
+  var line = document.querySelector('.connector-line');
+  var n = line ? (line.getAttribute('d').match(/-?\\d+(\\.\\d+)?/g) || []).map(Number) : [];
+  return {
+    scale: k, turnDeg: angle, slideX: slide.e,
+    centreX: svg.left + 180 * k, centreY: svg.top + 160 * k,
+    stageLeft: stage.left, stageWidth: stage.width,
+    connector: line ? { open: document.querySelector('.connector').classList.contains('is-open'), opacity: Number(getComputedStyle(document.querySelector('.connector')).opacity), dash: getComputedStyle(line).strokeDashoffset, fromX: stage.left + n[0], fromY: stage.top + n[1], toX: stage.left + n[6], toY: stage.top + n[7] } : null,
+    panel: panel ? { open: panel.classList.contains('is-open'), left: panel.getBoundingClientRect().left, textLeft: panel.querySelector('.detail-name').getBoundingClientRect().left, name: panel.querySelector('.detail-name').textContent.trim(), rating: panel.querySelector('.detail-rating').textContent.trim(), bar: panel.querySelector('.energy-fill').style.transform, panelText: panel.innerText.replace(/\\n+/g, ' / ') } : null
+  };
+})())`
 /* the factor area under the ring, shown for the picked dimension */
 const FACTORS = `JSON.stringify({ names: Array.from(document.querySelectorAll('.factor-name')).map((n) => n.textContent.trim()), scores: Array.from(document.querySelectorAll('.factor-score strong')).map((n) => n.textContent.trim()), unscored: document.querySelectorAll('.factor-unscored').length, notices: Array.from(document.querySelectorAll('.factors .notice')).map((n) => n.textContent.trim()), changes: document.querySelectorAll('.change-card').length })`
 /* what the backend stores for a dimension, ordered the way the page orders it */
@@ -52,78 +78,28 @@ async function storedFactors(dim) {
     .sort((a, b) => Number(b.included_in_dimension) - Number(a.included_in_dimension) || b.weight - a.weight)
     .slice(0, 3)
 }
-const HOME_TEXT = `document.querySelector('.v3-home')?.innerText ?? ''`
-
-await send('Page.enable'); await send('Runtime.enable')
-/* a previous run may have left dark / reduced-motion emulation on */
-await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'no-preference' }] })
-await viewport(1440, 1100, false)
-
-/* ── desktop home ─────────────────────────────────────────────────────── */
-await go('#/dashboard')
-check('home: conclusion line arrives', await waitFor('最值得关注'))
-let s = await state(); console.log('desktop/dashboard', JSON.stringify(s))
-await waitFor(`document.querySelectorAll('.donut-slice').length === 4 && Array.from(document.querySelectorAll('.donut-slice')).every((p) => Number(getComputedStyle(p).opacity) > 0.99)`, 6000)
-const ring = JSON.parse(await ev(RING))
-const mid = JSON.parse(await ev(MID))
-console.log('ring', JSON.stringify(ring)); console.log('mid', JSON.stringify(mid))
-const homeText = await ev(HOME_TEXT)
-console.log('home text', JSON.stringify(homeText))
-
-check('home: four slices, real scores, no overflow', ring.length === 4 && !s.loading && !s.errorText && s.scrollWidth <= s.innerWidth && homeText.includes('69.0'), { slices: ring.length, scrollWidth: s.scrollWidth, innerWidth: s.innerWidth })
-check('home: slice angles follow the weights 40/30/20/10', (() => {
-  /* mid-angles 72/198/288/342, and each outer arc is its span (144/108/72/36)
-     less the two rounded corners (about 6° each) */
-  const mid = [72, 198, 288, 342]; const span = [144, 108, 72, 36]
-  return ring.length === 4 && ring.every((r, i) => Math.abs(r.mid - mid[i]) < 0.5 && Math.abs((r.to - r.from) - (span[i] - 12.11)) < 0.5)
-})(), ring.map((r) => [r.label.slice(0, 2), Number(r.mid?.toFixed(1)), Number(r.from?.toFixed(1)), Number(r.to?.toFixed(1))]))
-check('home: the overall score is shown once, in the middle', mid.label === '总分 69.0' && mid.name === '总分' && mid.rating === null, mid)
-check('home: every dimension figure is on its own key only', mid.keys.join('|') === '恢复65.4|运动81.3|行为62.5|压力59.4', mid.keys)
-check('home: 10-second read: score, rating, worst dimension, data date, all above the fold', (() => {
-  const scores = mid.keys.map((k) => [k.slice(0, 2), Number(k.slice(2))])
-  const worst = scores.reduce((a, b) => (b[1] < a[1] ? b : a))[0]
-  return homeText.includes('一般') && worst === '压力' && homeText.includes('压力') && homeText.includes('数据截至 2026-12-16')
-})() && (await ev(`document.querySelector('.donut-date').getBoundingClientRect().bottom <= innerHeight && Array.from(document.querySelectorAll('.donut-key')).every((b) => b.getBoundingClientRect().bottom <= innerHeight)`)), { keys: mid.keys, fold: await ev(`innerHeight`) })
-check('home: the rating is not repeated inside the ring', !mid.label.includes('一般') && !mid.label.includes('比较健康'), mid.label)
-/* the footer is one line of text now, not a row of spans */
-check('home: no process labels, no long explanation, one disclaimer line', !/维度有效|数据覆盖 \d|不是临床量表|不是疾病风险|有效 \d+\/\d+ 天|连续 \d+ 天/.test(homeText) && (await ev(`document.querySelector('.app-footer').innerText.trim().split('\\n').length`)) === 1 && await ev(`document.querySelector('.app-footer').innerText.includes('不提供医疗诊断')`), { footer: await ev(`document.querySelector('.app-footer').innerText`) })
-check('home: 2-3 change cards with value, comparison and direction only', (await ev(`document.querySelectorAll('.change-card').length`)) === 3 && (await ev(`document.querySelectorAll('.change-why').length`)) === 0 && homeText.includes('上一周期') && homeText.includes('走弱'), await ev(`Array.from(document.querySelectorAll('.change-card')).map((c) => c.innerText.replace(/\\n+/g, ' / '))`))
-check('home: colours run red to green by score', (() => {
-  const byScore = ring.map((r) => [Number(r.label.match(/([\d.]+)$/)[1]), HUE(r.fill)]).sort((a, b) => a[0] - b[0])
-  return byScore.every(([, h], i) => i === 0 || h > byScore[i - 1][1])
-})(), ring.map((r) => [r.label.slice(0, 2), r.fill, Math.round(HUE(r.fill))]))
-await shot('dashboard-desktop')
-
-/* ── pick a slice ─────────────────────────────────────────────────────── */
-await ev(`document.querySelectorAll('.donut-slice')[1].dispatchEvent(new MouseEvent('click',{bubbles:true}))`)
-await sleep(900)
-const picked = JSON.parse(await ev(MID)); const pickedRing = JSON.parse(await ev(RING))
-console.log('picked', JSON.stringify(picked))
-check('picked slice: middle rolls to that dimension with its rating', picked.label === '运动与体能 81.3 比较健康' && picked.name === '运动' && picked.rating === '比较健康', picked)
-check('picked slice: the others step back to one grey, the picked one keeps its colour', pickedRing[1].pressed === 'true' && [0, 2, 3].every((i) => pickedRing[i].dim) && pickedRing[1].fill !== pickedRing[0].fill, pickedRing.map((r) => [r.pressed, r.dim, r.fill]))
-check('picked slice: its own key hands the figure to the middle', picked.keys[1] === '运动', picked.keys)
-/* the change cards make way for the picked dimension's factors */
-const exerciseFactors = JSON.parse(await ev(FACTORS))
-const exerciseStored = await storedFactors('exercise')
-console.log('exercise factors', JSON.stringify(exerciseFactors))
-check('picked slice: the area under the ring becomes that dimension\'s factors', exerciseFactors.changes === 0 && exerciseFactors.names.length === 3 && exerciseFactors.scores.length === 3 && (await state()).url.includes('dimension=exercise'), exerciseFactors)
-/* compared with what the API stores, so the check cannot pass on a hard-coded list */
-check('picked slice: the factors are the stored ones, in weight order, with their stored scores',
-  exerciseFactors.names.join('|') === exerciseStored.map((f) => f.factor_name).join('|') &&
-  exerciseFactors.scores.join('|') === exerciseStored.map((f) => f.score.toFixed(1)).join('|'),
-  { shown: exerciseFactors, stored: exerciseStored.map((f) => [f.factor_name, f.score]) })
-await shot('dashboard-picked-desktop')
-
-/* ── pick again: back to the total ────────────────────────────────────── */
-await ev(`document.querySelectorAll('.donut-slice')[1].dispatchEvent(new MouseEvent('click',{bubbles:true}))`)
-await sleep(900)
-const back = JSON.parse(await ev(MID))
-check('picked again: settles back to the overall score and the change cards', back.label === '总分 69.0' && back.name === '总分' && back.keys.join('|') === '恢复65.4|运动81.3|行为62.5|压力59.4' && (await ev(`document.querySelectorAll('.change-card').length`)) === 3 && !(await state()).url.includes('dimension='), back)
-
-/* ── a real pointer: hit testing, hover swell, the lifted slice on top ──── */
-/* a point inside a slice, by its mid-angle, in client coordinates */
-const at = async (deg, radius = 90) => JSON.parse(await ev(`(() => { const r = document.querySelector('.donut-plot svg').getBoundingClientRect(); const k = r.width / 360; const a = (${deg} - 90) * Math.PI / 180; return JSON.stringify([r.left + (180 + Math.cos(a) * ${radius}) * k, r.top + (160 + Math.sin(a) * ${radius}) * k]) })()`))
-/* what the browser itself would send to: the element under a point */
+/* a point that really hits segment i, found with the browser's own hit
+   testing, nearest the middle of everything that hits. The ring turns and
+   slides, so this is looked up again before every click. */
+const hitPoint = async (i) => JSON.parse(await ev(`JSON.stringify((function () {
+  var el = document.querySelectorAll('.ring-hit')[${i}];
+  if (!el) return null;
+  var b = el.getBoundingClientRect();
+  var pts = [];
+  for (var y = b.top + 2; y <= b.bottom - 2; y += 4) for (var x = b.left + 2; x <= b.right - 2; x += 4) if (document.elementFromPoint(x, y) === el) pts.push([x, y]);
+  if (!pts.length) return null;
+  var cx = 0, cy = 0; pts.forEach(function (p) { cx += p[0]; cy += p[1]; }); cx /= pts.length; cy /= pts.length;
+  var best = pts[0], bestD = Infinity;
+  pts.forEach(function (p) { var d = (p[0] - cx) * (p[0] - cx) + (p[1] - cy) * (p[1] - cy); if (d < bestD) { bestD = d; best = p; } });
+  return [Math.round(best[0]), Math.round(best[1])];
+})())`))
+/* a point in the ring's own box that is not on any segment: the hole, or the
+   air outside the band */
+const blankPoint = async (dx, dy) => JSON.parse(await ev(`JSON.stringify((function () {
+  var r = document.querySelector('.ring-svg').getBoundingClientRect();
+  var k = r.width / 360;
+  return [r.left + (180 + ${dx}) * k, r.top + (160 + ${dy}) * k];
+})())`))
 const under = async ([x, y]) => ev(`(() => { const el = document.elementFromPoint(${x}, ${y}); return el ? (el.getAttribute('aria-label') || el.getAttribute('class') || el.tagName) : null })()`)
 /* a move carries no button; a press and a release are two events */
 async function move([x, y]) { await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'none', buttons: 0 }) }
@@ -132,35 +108,139 @@ async function tap([x, y]) {
   await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 })
   await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 })
 }
+const HOME_TEXT = `document.querySelector('.v3-home')?.innerText ?? ''`
+const hexToRgb = (hex) => { const h = hex.trim().replace('#', ''); return `rgb(${parseInt(h.slice(0, 2), 16)}, ${parseInt(h.slice(2, 4), 16)}, ${parseInt(h.slice(4, 6), 16)})` }
+const offTarget = (deg) => { const d = (((90 - deg) % 360) + 540) % 360 - 180; return Math.abs(d) }
 
-await move([5, 5]); await sleep(600)
-await move(await at(288)); await sleep(800)
-const hovered = JSON.parse(await ev(RING))
-check('hover swells the slice under the pointer, and only that one', hovered[2].reach > 118.5 && [0, 1, 3].every((i) => hovered[i].reach < 118.5) && hovered.every((r) => r.pressed === 'false'), hovered.map((r) => +r.reach.toFixed(1)))
-await tap(await at(288)); await sleep(1000)
-check('a real click on a slice picks it', (JSON.parse(await ev(MID))).name === '行为', JSON.parse(await ev(MID)))
-/* the lifted slice is drawn again on top, and it takes the pointer too: out
-   past the ring's own radius there is only the lifted slice to hit */
-const out = await at(288, 132)
-check('the lifted slice is on top where it has grown out past the ring', (await under(out)) === 'donut-cap', { hit: await under(out) })
-await tap(out); await sleep(1000)
-check('a click on the lifted slice settles it back', (JSON.parse(await ev(MID))).name === '总分', JSON.parse(await ev(MID)))
-await tap(await at(342)); await sleep(1000)
-check('a click on a neighbour while one is lifted picks the neighbour', (JSON.parse(await ev(MID))).name === '压力', JSON.parse(await ev(MID)))
-await move([5, 5]); await tap(await at(0, 40)); await sleep(1000)
-check('a click in the hole settles it back', (JSON.parse(await ev(MID))).name === '总分', JSON.parse(await ev(MID)))
+await send('Page.enable'); await send('Runtime.enable')
+/* A headless page can report visibilityState "hidden". In that state CSS
+   transitions do not advance and computed style jumps straight to the end
+   value, so anything timed from a transition would be fiction. Focus
+   emulation makes the page visible; the check below refuses to measure
+   without it. */
+await send('Emulation.setFocusEmulationEnabled', { enabled: true })
+await send('Page.bringToFront')
+/* a previous run may have left dark / reduced-motion emulation on */
+await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'no-preference' }] })
+await viewport(1440, 1100, false)
+
+/* ── desktop home ─────────────────────────────────────────────────────── */
+await go('#/dashboard')
+check('home: conclusion line arrives', await waitFor('最值得关注'))
+let s = await state(); console.log('desktop/dashboard', JSON.stringify(s))
+await waitFor(`document.querySelectorAll('.ring-shape').length === 4 && Number(getComputedStyle(document.querySelector('.ring-svg')).opacity) > 0.99`, 8000)
+const ring = JSON.parse(await ev(RING))
+const mid = JSON.parse(await ev(MID))
+console.log('ring', JSON.stringify(ring)); console.log('mid', JSON.stringify(mid))
+const homeText = await ev(HOME_TEXT)
+console.log('home text', JSON.stringify(homeText))
+
+check('home: four segments, real scores, no overflow', ring.length === 4 && !s.loading && !s.errorText && s.scrollWidth <= s.innerWidth && homeText.includes('69.0'), { slices: ring.length, scrollWidth: s.scrollWidth, innerWidth: s.innerWidth })
+check('home: segment angles follow the weights 40/30/20/10', (() => {
+  /* mid-angles 72/198/288/342, and each outer arc is its span (144/108/72/36)
+     less the two rounded corners (about 6° each) */
+  const mid = [72, 198, 288, 342]; const span = [144, 108, 72, 36]
+  return ring.length === 4 && ring.every((r, i) => Math.abs(r.mid - mid[i]) < 0.5 && Math.abs((r.to - r.from) - (span[i] - 12.11)) < 0.5)
+})(), ring.map((r) => [r.label.slice(0, 2), Number(r.mid?.toFixed(1)), Number(r.from?.toFixed(1)), Number(r.to?.toFixed(1))]))
+check('home: the overall score is shown once, in the middle', mid.label === '总分 69.0' && mid.name === '总分' && (homeText.match(/69\.0/g) || []).length === 1, mid)
+check('home: every dimension figure is on its own key only', mid.keys.join('|') === '恢复65.4|运动81.3|行为62.5|压力59.4', mid.keys)
+check('home: 10-second read: score, rating, worst dimension, data date, all above the fold', (() => {
+  const scores = mid.keys.map((k) => [k.slice(0, 2), Number(k.slice(2))])
+  const worst = scores.reduce((a, b) => (b[1] < a[1] ? b : a))[0]
+  return homeText.includes('一般') && worst === '压力' && homeText.includes('压力') && homeText.includes('数据截至 2026-12-16')
+})() && (await ev(`document.querySelector('.ring-date').getBoundingClientRect().bottom <= innerHeight && Array.from(document.querySelectorAll('.ring-key')).every((b) => b.getBoundingClientRect().bottom <= innerHeight)`)), { keys: mid.keys, fold: await ev(`innerHeight`) })
+check('home: the rating is not repeated inside the ring', !mid.label.includes('一般') && !mid.label.includes('比较健康'), mid.label)
+check('home: no panel and no connector at rest', (await ev(`!document.querySelector('.detail') && !document.querySelector('.connector')`)))
+/* the footer is one line of text now, not a row of spans */
+check('home: no process labels, no long explanation, one disclaimer line', !/维度有效|数据覆盖 \d|不是临床量表|不是疾病风险|有效 \d+\/\d+ 天|连续 \d+ 天/.test(homeText) && (await ev(`document.querySelector('.app-footer').innerText.trim().split('\\n').length`)) === 1 && await ev(`document.querySelector('.app-footer').innerText.includes('不提供医疗诊断')`), { footer: await ev(`document.querySelector('.app-footer').innerText`) })
+check('home: 2-3 change cards with value, comparison and direction only', (await ev(`document.querySelectorAll('.change-card').length`)) === 3 && (await ev(`document.querySelectorAll('.change-why').length`)) === 0 && homeText.includes('上一周期') && homeText.includes('走弱'), await ev(`Array.from(document.querySelectorAll('.change-card')).map((c) => c.innerText.replace(/\\n+/g, ' / '))`))
+/* a dimension's colour says which dimension it is, the same on every page;
+   the score is a number and never a hue */
+check('home: each segment wears its own dimension colour', await (async () => {
+  const tokens = JSON.parse(await ev(`JSON.stringify(['--color-recovery', '--color-activity', '--color-behavior', '--color-mental'].map((t) => getComputedStyle(document.documentElement).getPropertyValue(t)))`))
+  return ring.every((r, i) => r.fill === hexToRgb(tokens[i]))
+})(), ring.map((r) => [r.label.slice(0, 2), r.fill]))
+check('home: a segment carries its name, weight and score for a reader that cannot see it', ring.every((r) => /权重 \d+%/.test(r.label) && /[\d.]+ 分$/.test(r.label)), ring.map((r) => r.label))
+await shot('now-default-desktop')
+
+/* ── the hit area is wider than the drawn band ─────────────────────────── */
+/* at rest the ring is centred and unturned, so a point can be placed by angle */
+const at = async (deg, radius) => blankPoint(Math.cos(((deg - 90) * Math.PI) / 180) * radius, Math.sin(((deg - 90) * Math.PI) / 180) * radius)
+const stressHit = (await ev(`document.querySelectorAll('.ring-hit')[3].getAttribute('aria-label')`))
+check('the hit area reaches past the visible band, so a narrow segment is not a narrow target', (await under(await at(342, 126))) === stressHit && (await under(await at(342, 140))) !== stressHit, { inside: await under(await at(342, 126)), outside: await under(await at(342, 140)) })
+
+/* ── pick a segment ────────────────────────────────────────────────────── */
+await ev(`document.querySelectorAll('.ring-hit')[1].dispatchEvent(new MouseEvent('click',{bubbles:true}))`)
+await sleep(1000)
+const picked = JSON.parse(await ev(MID)); const pickedRing = JSON.parse(await ev(RING)); const geom = JSON.parse(await ev(GEOM))
+console.log('picked', JSON.stringify(picked)); console.log('geom', JSON.stringify(geom))
+check('picked: the middle hands over to that dimension', picked.label === '运动与体能 81.3' && picked.name === '运动', picked)
+check('picked: the segment is turned to three o\'clock', offTarget(pickedRing[1].mid + geom.turnDeg) < 0.5, { mid: pickedRing[1].mid, turn: geom.turnDeg })
+check('picked: the ring slides left to make room, in the same motion', geom.slideX < -100 && Math.abs(geom.centreX - (geom.stageLeft + (geom.stageWidth - 440) / 2)) < 1.5, { slideX: geom.slideX, centreX: geom.centreX })
+check('picked: the others step back to one grey, the picked one keeps its colour', pickedRing[1].pressed === 'true' && [0, 2, 3].every((i) => pickedRing[i].dim) && pickedRing[1].fill !== pickedRing[0].fill, pickedRing.map((r) => [r.pressed, r.dim, r.fill]))
+check('picked: its own key hands the figure to the middle', picked.keys[1] === '运动' && picked.keys.join('|') === '恢复65.4|运动|行为62.5|压力59.4', picked.keys)
+check('picked: the connector runs from the segment\'s outer edge to the panel\'s left edge', geom.connector !== null && geom.connector.open && geom.connector.opacity > 0.99 && Math.abs(geom.connector.fromX - (geom.centreX + 118 * 1.04 * geom.scale)) < 1.5 && Math.abs(geom.connector.fromY - geom.centreY) < 1.5 && Math.abs(geom.connector.toX - geom.panel.left) < 1.5 && Math.abs(geom.connector.toY - geom.centreY) < 1.5 && geom.connector.toX > geom.connector.fromX, geom.connector)
+check('picked: the panel opens with the dimension, its rating and a bar as long as its score', geom.panel !== null && geom.panel.open && geom.panel.name === '运动与体能' && geom.panel.rating === '比较健康' && geom.panel.bar === 'scaleX(0.8126)', geom.panel)
+check('picked: the panel prints no figure the ring already shows', !/\d+\.\d/.test(geom.panel.panelText) && !geom.panel.panelText.includes('81.3'), geom.panel.panelText)
+check('picked: the connector\'s dot lands on the panel\'s edge, not on its text', geom.panel.textLeft > geom.connector.toX + 3.5, { dot: geom.connector.toX, text: geom.panel.textLeft })
+/* the change cards make way for the picked dimension's factors */
+const exerciseFactors = JSON.parse(await ev(FACTORS))
+const exerciseStored = await storedFactors('exercise')
+console.log('exercise factors', JSON.stringify(exerciseFactors))
+check('picked: the area under the ring becomes that dimension\'s factors', exerciseFactors.changes === 0 && exerciseFactors.names.length === 3 && exerciseFactors.scores.length === 3 && (await state()).url.includes('dimension=exercise'), exerciseFactors)
+/* compared with what the API stores, so the check cannot pass on a hard-coded list */
+check('picked: the factors are the stored ones, in weight order, with their stored scores',
+  exerciseFactors.names.join('|') === exerciseStored.map((f) => f.factor_name).join('|') &&
+  exerciseFactors.scores.join('|') === exerciseStored.map((f) => f.score.toFixed(1)).join('|'),
+  { shown: exerciseFactors, stored: exerciseStored.map((f) => [f.factor_name, f.score]) })
+await shot('now-exercise-desktop')
+
+/* ── pick again: back to the total ────────────────────────────────────── */
+await ev(`document.querySelectorAll('.ring-hit')[1].dispatchEvent(new MouseEvent('click',{bubbles:true}))`)
+await sleep(1000)
+const back = JSON.parse(await ev(MID)); const backGeom = JSON.parse(await ev(GEOM))
+check('picked again: settles back to the overall score and the change cards', back.label === '总分 69.0' && back.name === '总分' && back.keys.join('|') === '恢复65.4|运动81.3|行为62.5|压力59.4' && (await ev(`document.querySelectorAll('.change-card').length`)) === 3 && !(await state()).url.includes('dimension='), back)
+check('picked again: the ring is upright and centred, the panel closed, the connector gone', backGeom.turnDeg === 0 && backGeom.slideX === 0 && backGeom.panel !== null && !backGeom.panel.open && backGeom.connector !== null && !backGeom.connector.open && backGeom.connector.opacity < 0.01, { turn: backGeom.turnDeg, slide: backGeom.slideX, connector: backGeom.connector })
+
+/* ── a real pointer ───────────────────────────────────────────────────── */
+await move([5, 5]); await sleep(400)
+let point = await hitPoint(2)
+await tap(point); await sleep(1000)
+check('a real click on a segment picks it', (JSON.parse(await ev(MID))).name === '行为', JSON.parse(await ev(MID)))
+/* the picked segment has turned to three o'clock: its hit area is there now */
+point = await hitPoint(2)
+await tap(point); await sleep(1000)
+check('a real click on the picked segment settles it back', (JSON.parse(await ev(MID))).name === '总分', JSON.parse(await ev(MID)))
+point = await hitPoint(3)
+await tap(point); await sleep(1000)
+check('a real click on the narrowest segment, 10 % of the ring, picks it', (JSON.parse(await ev(MID))).name === '压力', JSON.parse(await ev(MID)))
+point = await hitPoint(0)
+await tap(point); await sleep(1000)
+check('a real click on a neighbour while one is picked switches to it', (JSON.parse(await ev(MID))).name === '恢复', JSON.parse(await ev(MID)))
+await move([5, 5]); await tap(await blankPoint(0, 0)); await sleep(1000)
+check('a real click in the hole settles it back', (JSON.parse(await ev(MID))).name === '总分', JSON.parse(await ev(MID)))
+await ev(`document.querySelectorAll('.ring-key')[3].click()`); await sleep(1000)
+check('a key under the ring picks a dimension too', (JSON.parse(await ev(MID))).name === '压力')
+await tap(await blankPoint(0, -140)); await sleep(1000)
+check('a real click on the air outside the band settles it back', (JSON.parse(await ev(MID))).name === '总分', JSON.parse(await ev(MID)))
+
+/* ── a burst: four clicks, no pause, must end on the last ─────────────── */
+for (let i = 0; i < 4; i++) { const p = await hitPoint(i); await tap(p); await sleep(90) }
+await sleep(1300)
+const burstMid = JSON.parse(await ev(MID)); const burstRing = JSON.parse(await ev(RING)); const burstGeom = JSON.parse(await ev(GEOM))
+check('a burst of four clicks ends on the last segment, turned to three o\'clock', burstMid.name === '压力' && burstRing[3].pressed === 'true' && offTarget(burstRing[3].mid + burstGeom.turnDeg) < 0.5 && burstGeom.panel?.name === '心理与压力状态', { mid: burstMid, turn: burstGeom.turnDeg, panel: burstGeom.panel?.name })
+await ev(`document.querySelectorAll('.ring-hit')[3].dispatchEvent(new MouseEvent('click',{bubbles:true}))`); await sleep(900)
 
 /* ── keyboard path ────────────────────────────────────────────────────── */
-await ev(`document.querySelectorAll('.donut-key')[3].click()`); await sleep(700)
-const viaKey = JSON.parse(await ev(MID))
-check('key under the ring picks a dimension too', viaKey.name === '压力' && viaKey.label === '心理与压力状态 59.4 一般', viaKey)
-await ev(`document.querySelector('.donut-plot').dispatchEvent(new MouseEvent('click',{bubbles:true}))`); await sleep(700)
-check('a tap on the hole settles it back', (JSON.parse(await ev(MID))).name === '总分')
-await ev(`document.querySelectorAll('.donut-slice')[0].focus()`)
+await ev(`document.querySelectorAll('.ring-hit')[0].focus()`)
 await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
 await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
-await sleep(700)
-check('Enter on a focused slice picks it', (JSON.parse(await ev(MID))).name === '恢复')
+await sleep(900)
+check('Enter on a focused segment picks it', (JSON.parse(await ev(MID))).name === '恢复')
+await send('Input.dispatchKeyEvent', { type: 'keyDown', key: ' ', code: 'Space', windowsVirtualKeyCode: 32 })
+await send('Input.dispatchKeyEvent', { type: 'keyUp', key: ' ', code: 'Space', windowsVirtualKeyCode: 32 })
+await sleep(900)
+check('Space on the picked segment settles it back', (JSON.parse(await ev(MID))).name === '总分')
 
 /* ── the four dimensions, from the ring ───────────────────────────────── */
 /* a retired page address must land on Now with that dimension picked, and
@@ -169,8 +249,10 @@ for (const dim of ['recovery', 'exercise', 'behavior', 'stress']) {
   await go(`#/assessment/${dim}`)
   await waitFor(`document.querySelectorAll('.factor-name').length > 0`, 8000)
   s = await state(); console.log('desktop/dimension/' + dim, JSON.stringify(s))
-  const f = JSON.parse(await ev(FACTORS))
-  check(`an old link to ${dim} opens Now with that dimension picked`, s.url.includes('#/dashboard?dimension=' + dim) && (JSON.parse(await ev(MID))).name !== '总分' && f.names.length === 3 && s.scrollWidth <= s.innerWidth && !s.errorText, { url: s.url, f })
+  const f = JSON.parse(await ev(FACTORS)); const g = JSON.parse(await ev(GEOM)); const r = JSON.parse(await ev(RING)); const m = JSON.parse(await ev(MID))
+  const i = ['recovery', 'exercise', 'behavior', 'stress'].indexOf(dim)
+  check(`an old link to ${dim} opens Now with that dimension picked`, s.url.includes('#/dashboard?dimension=' + dim) && m.name !== '总分' && f.names.length === 3 && s.scrollWidth <= s.innerWidth && !s.errorText, { url: s.url, f })
+  check(`${dim}: turned to three o'clock, panel open, bar as long as the score`, offTarget(r[i].mid + g.turnDeg) < 0.5 && g.panel?.open && g.panel.name === r[i].label.slice(0, 4) + r[i].label.slice(4).split('，')[0] && g.connector?.open, { turn: g.turnDeg, panel: g.panel?.name, bar: g.panel?.bar })
   if (dim === 'stress') check('stress shows its own auxiliary-inference caveat', f.notices.some((n) => n.includes('辅助推断')) && !f.notices.some((n) => n.includes('临床量表')), f.notices)
   await shot(`now-${dim}-desktop`)
 }
@@ -178,7 +260,7 @@ for (const dim of ['recovery', 'exercise', 'behavior', 'stress']) {
 await go('#/dashboard'); await waitFor('最值得关注')
 const depthBefore = await ev('history.length')
 for (const dim of ['recovery', 'exercise', 'behavior', 'stress']) {
-  await ev(`document.querySelectorAll('.donut-key')[['recovery','exercise','behavior','stress'].indexOf('${dim}')].click()`); await sleep(400)
+  await ev(`document.querySelectorAll('.ring-key')[['recovery','exercise','behavior','stress'].indexOf('${dim}')].click()`); await sleep(400)
 }
 await sleep(900)
 check('picking through four dimensions adds no history entries', (await ev('history.length')) === depthBefore && (JSON.parse(await ev(MID))).name === '压力' && (await state()).url.includes('dimension=stress'), { before: depthBefore, after: await ev('history.length') })
@@ -189,7 +271,6 @@ check('metric drilldown has real ECharts chart and window tabs', s.hasCanvas && 
 await shot('metric-hrv-desktop')
 await ev(`Array.from(document.querySelectorAll('.window-tab')).find(b=>b.textContent.includes('7 天')).click()`); await sleep(1500)
 check('metric window switch updates URL', (await state()).url.includes('window=7'), (await state()).url)
-await ev(`document.querySelector('.change-card')?.click()`); await sleep(200)
 
 await go('#/metric/vo2max?window=30'); await waitFor('每日值走势')
 s = await state()
@@ -218,19 +299,30 @@ check('404 renders', await ev(`document.body.innerText.includes('页面不存在
 
 /* ── mobile pass ──────────────────────────────────────────────────────── */
 await viewport(390, 844, true)
-const routes = [['dashboard', '#/dashboard', '最值得关注'], ['longevity', '#/longevity?window=90', '长期趋势'], ['recovery', '#/assessment/recovery', '最值得关注'], ['stress', '#/assessment/stress', '最值得关注'], ['metric', '#/metric/hrv_sdnn?window=90', '每日值走势'], ['ai', '#/ai', 'AI 洞察与对话'], ['profile', '#/profile', '健康档案']]
+const routes = [['dashboard', '#/dashboard', '最值得关注'], ['longevity', '#/longevity?window=90', '长期趋势'], ['recovery', '#/dashboard?dimension=recovery', '最值得关注'], ['stress', '#/dashboard?dimension=stress', '最值得关注'], ['metric', '#/metric/hrv_sdnn?window=90', '每日值走势'], ['ai', '#/ai', 'AI 洞察与对话'], ['profile', '#/profile', '健康档案']]
 for (const [name, hash, marker] of routes) {
-  await go(hash); await waitFor(marker); s = await state(); console.log('mobile/' + name, JSON.stringify(s)); check(`mobile ${name}: no horizontal overflow`, s.scrollWidth <= s.innerWidth && !s.errorText, {scrollWidth:s.scrollWidth,innerWidth:s.innerWidth})
+  await go(hash); await waitFor(marker); s = await state(); console.log('mobile/' + name, JSON.stringify(s)); check(`mobile ${name}: no horizontal overflow`, s.scrollWidth <= s.innerWidth && !s.errorText, { scrollWidth: s.scrollWidth, innerWidth: s.innerWidth })
 }
 await go('#/dashboard'); await waitFor('最值得关注'); await sleep(1200)
 const mRing = JSON.parse(await ev(RING))
-check('mobile: four slices, all inside the viewport', mRing.length === 4 && mRing.every((r) => r.left >= -1 && r.right <= 391), mRing.map((r) => [Math.round(r.left), Math.round(r.right)]))
-await shot('dashboard-mobile')
-/* a real press at the slice's centre, where a finger would land */
-await tap(await at(198)); await sleep(1000)
-const mPicked = JSON.parse(await ev(MID))
-check('mobile: tapping a slice shows that dimension in the middle and its factors below', mPicked.name === '运动' && mPicked.label === '运动与体能 81.3 比较健康' && (await ev(`document.querySelectorAll('.factor-name').length`)) === 3 && (await state()).scrollWidth <= (await state()).innerWidth, mPicked)
-await shot('dashboard-picked-mobile')
+check('mobile: four segments, all inside the viewport', mRing.length === 4 && mRing.every((r) => r.left >= -1 && r.right <= 391), mRing.map((r) => [Math.round(r.left), Math.round(r.right)]))
+await shotViewport('now-default-mobile')
+/* a real press at the segment's middle, where a finger would land */
+await tap(await hitPoint(1)); await sleep(1100)
+const mPicked = JSON.parse(await ev(MID)); const mGeom = JSON.parse(await ev(GEOM))
+check('mobile: tapping a segment shows that dimension in the middle, its panel under the ring and its factors below', mPicked.name === '运动' && mPicked.label === '运动与体能 81.3' && mGeom.panel?.open && mGeom.slideX === 0 && mGeom.connector === null && (await ev(`document.querySelectorAll('.factor-name').length`)) === 3 && (await state()).scrollWidth <= (await state()).innerWidth, { mid: mPicked, panel: mGeom.panel?.name, slide: mGeom.slideX })
+check('mobile: the segment still turns to three o\'clock without the ring leaving the screen', offTarget(mRing[1].mid + mGeom.turnDeg) < 0.5 && (await ev(`document.querySelector('.ring-svg').getBoundingClientRect().right <= innerWidth`)), { turn: mGeom.turnDeg })
+await shotViewport('now-exercise-mobile')
+/* scrolled to the foot of the page, the last line must clear the rail */
+await ev(`window.scrollTo(0, document.documentElement.scrollHeight)`); await sleep(400)
+const rail = JSON.parse(await ev(`JSON.stringify((function () {
+  var r = document.querySelector('.rail').getBoundingClientRect();
+  var f = document.querySelector('.app-footer').getBoundingClientRect();
+  return { railTop: r.top, footerBottom: f.bottom };
+})())`))
+check('mobile: the bottom rail never covers the page\'s last line', rail.footerBottom <= rail.railTop, rail)
+await shotViewport('now-exercise-mobile-foot')
+await ev('window.scrollTo(0,0)')
 
 /* ── canvas and reduced motion ────────────────────────────────────────── */
 /* There is no dark theme in V4.0: the palette is a white canvas with light
@@ -239,16 +331,17 @@ await shot('dashboard-picked-mobile')
 await viewport(1440, 1100, false)
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }, { name: 'prefers-reduced-motion', value: 'reduce' }] })
 await go('#/dashboard'); await waitFor('最值得关注'); await sleep(600)
-const dark = JSON.parse(await ev(`JSON.stringify({dark:matchMedia('(prefers-color-scheme: dark)').matches, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches, canvas:getComputedStyle(document.documentElement).getPropertyValue('--color-canvas').trim(), body:getComputedStyle(document.body).backgroundColor, glass:getComputedStyle(document.querySelector('.glass-card')).backgroundColor, transition:getComputedStyle(document.querySelector('.donut-slice')).transitionDuration, landed:Array.from(document.querySelectorAll('.donut-slice')).every((p)=>Number(getComputedStyle(p).opacity)>0.99)})`))
+const dark = JSON.parse(await ev(`JSON.stringify({dark:matchMedia('(prefers-color-scheme: dark)').matches, reduced:matchMedia('(prefers-reduced-motion: reduce)').matches, canvas:getComputedStyle(document.documentElement).getPropertyValue('--color-canvas').trim(), body:getComputedStyle(document.body).backgroundColor, glass:getComputedStyle(document.querySelector('.glass-card')).backgroundColor, transition:getComputedStyle(document.querySelector('.ring-turn')).transitionDuration, landed:Number(getComputedStyle(document.querySelector('.ring-svg')).opacity) > 0.99})`))
 console.log('theme', JSON.stringify(dark))
 check('the canvas stays pure white and the cards stay light under a dark preference', dark.dark && dark.canvas === '#ffffff' && dark.body === 'rgb(255, 255, 255)' && dark.glass === 'rgba(255, 255, 255, 0.72)', dark)
-check('reduced-motion media takes effect and the ring is already at rest', dark.reduced && dark.landed && !dark.transition.includes('0.26s'), dark)
-const before = await ev(`Array.from(document.querySelectorAll('.donut-slice')).map((p)=>p.getAttribute('d')).join('|')`)
-await ev(`document.querySelectorAll('.donut-slice')[2].dispatchEvent(new MouseEvent('click',{bubbles:true}))`)
-await sleep(300)
-const after = await ev(`Array.from(document.querySelectorAll('.donut-slice')).map((p)=>p.getAttribute('d')).join('|')`)
-check('reduced motion: the pick is placed at once and does not keep moving', after !== before && (JSON.parse(await ev(MID))).name === '行为' && (await ev(`Array.from(document.querySelectorAll('.donut-slice')).map((p)=>p.getAttribute('d')).join('|')`)) === after, JSON.parse(await ev(MID)))
-await shot('dashboard-reduced-motion-desktop')
+check('reduced-motion media takes effect and the ring is already at rest', dark.reduced && dark.landed && !dark.transition.includes('0.62s'), dark)
+await ev(`document.querySelectorAll('.ring-hit')[2].dispatchEvent(new MouseEvent('click',{bubbles:true}))`)
+await sleep(120)
+const reducedFirst = JSON.parse(await ev(GEOM))
+await sleep(500)
+const reducedAgain = JSON.parse(await ev(GEOM))
+check('reduced motion: the pick is placed at once and does not keep moving', reducedFirst.panel?.open && reducedFirst.turnDeg === reducedAgain.turnDeg && reducedFirst.slideX === reducedAgain.slideX && (JSON.parse(await ev(MID))).name === '行为' && reducedAgain.panel?.bar === 'scaleX(0.6253)', { first: reducedFirst.turnDeg, again: reducedAgain.turnDeg, bar: reducedAgain.panel?.bar })
+await shot('now-reduced-motion-desktop')
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'no-preference' }] })
 console.log('EXCEPTIONS', JSON.stringify(exceptions)); console.log('CONSOLE_ERRORS', JSON.stringify(consoleErrors)); console.log('FAILURES', JSON.stringify(failures)); console.log('FINAL', JSON.stringify({failures:failures.length, exceptions:exceptions.length, consoleErrors:consoleErrors.length}))
 ws.close(); if (failures.length || exceptions.length || consoleErrors.length) process.exitCode = 1

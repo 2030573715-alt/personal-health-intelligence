@@ -1,24 +1,26 @@
-$ vitest run
 
  RUN  v5.1.2 /Users/a1-6/Documents/deepseek-harness/default-workspace/personal-health-intelligence/frontend
 
- ✓ src/api/health.test.ts (3 tests) 7ms
- ✓ src/api/client.test.ts (7 tests) 13ms
- ✓ src/donutGeometry.test.ts (6 tests) 25ms
- ✓ src/utils/format.test.ts (5 tests) 65ms
- ✓ src/components/WindowSwitch.test.ts (2 tests) 21ms
- ✓ src/components/StatePanel.test.ts (3 tests) 22ms
+ ✓ src/ringGeometry.test.ts (10 tests) 25ms
+ ✓ src/utils/format.test.ts (5 tests) 22ms
+ ✓ src/healthLayout.test.ts (6 tests) 59ms
+ ✓ src/components/StatePanel.test.ts (3 tests) 17ms
+ ✓ src/components/HealthStatus.test.ts (2 tests) 37ms
  ✓ src/components/InsightDetail.test.ts (2 tests) 35ms
- ✓ src/router.test.ts (5 tests) 3ms
- ✓ src/components/HealthStatus.test.ts (2 tests) 42ms
- ✓ src/components/ScoreDonut.test.ts (5 tests) 6133ms
-   ✓ ScoreDonut (5)
-     ✓ sizes every slice by its weight and shows the overall score once, in the middle 1434ms
-     ✓ lifts a picked slice, greys the rest, rolls the middle to that dimension and settles back 1725ms
-     ✓ works from the keyboard and from the keys under the ring, and opens the dimension page 1407ms
-     ✓ never invents a score for a dimension without data 1397ms
+ ✓ src/components/WeightedHealthRing.test.ts (14 tests) 121ms
+ ✓ src/components/DimensionFactors.test.ts (8 tests) 72ms
+ ✓ src/components/HealthOverview.test.ts (11 tests) 202ms
+ ✓ src/api/client.test.ts (7 tests) 5ms
+ ✓ src/api/health.test.ts (3 tests) 3ms
+ ✓ src/router.test.ts (10 tests) 5ms
+ ✓ src/components/WindowSwitch.test.ts (2 tests) 15ms
+ ✓ src/connectorGeometry.test.ts (5 tests) 3ms
 
- Test Files  10 passed (10)
-      Tests  40 passed (40)
-   Start at  19:53:00
-   Duration  7.65s (environment 58%, tests 34%, import 7%, transform 1%)
+ Test Files  14 passed (14)
+      Tests  88 passed (88)
+   Start at  10:49:46
+   Duration  1.48s (environment 84%, import 6%, tests 6%, transform 3%)
+
+Environment  jsdom was created 14 times · 8.63s total, 84% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments

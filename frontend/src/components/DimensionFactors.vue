@@ -2,76 +2,36 @@
 import { computed, ref, watch } from 'vue'
 import { ChevronRight } from 'lucide-vue-next'
 
-import { asApiError, type ApiError } from '../api/client'
-import { fetchV3Dimension, type V3DimensionDetail, type V3DimensionKey, type V3Factor } from '../api/v3'
+import { useDimensionDetail } from '../composables/useDimensionDetail'
+import { orderedFactors } from '../factorOrder'
 import { navigate } from '../router'
 import { formatMetricValue } from '../utils/format'
 import { exclusionLabel } from '../v3Constants'
+import type { V3DimensionKey, V3Factor } from '../api/v3'
 
 /* The factors of the picked dimension, shown under the ring in place of the
    overview cards. Everything is read from the stored factor results: the
-   frontend does not compute, rescale or fill in a score. */
+   frontend does not compute, rescale or fill in a score.
+
+   The payload comes from the shared dimension reader, so the digest in the
+   detail panel and these cards are the same request, not two. */
 
 const props = defineProps<{ dimensionKey: V3DimensionKey }>()
 
-/* a dimension already looked at this visit is not fetched again */
-const cache = new Map<string, V3DimensionDetail>()
-const detail = ref<V3DimensionDetail | null>(null)
-const loading = ref(false)
-const error = ref<ApiError | null>(null)
+const { detail, loading, error } = useDimensionDetail(computed(() => props.dimensionKey))
 const expanded = ref(false)
-let sequence = 0
-
-async function load(): Promise<void> {
-  const key = props.dimensionKey
-  const cached = cache.get(key)
-  if (cached) {
-    detail.value = cached
-    error.value = null
-    loading.value = false
-    return
-  }
-  const requestId = ++sequence
-  loading.value = true
-  error.value = null
-  try {
-    const data = await fetchV3Dimension(key)
-    if (requestId !== sequence) return
-    cache.set(key, data)
-    detail.value = data
-  } catch (caught) {
-    if (requestId !== sequence) return
-    error.value = asApiError(caught)
-    detail.value = null
-  } finally {
-    if (requestId === sequence) loading.value = false
-  }
-}
 
 watch(
   () => props.dimensionKey,
   () => {
     expanded.value = false
-    void load()
   },
-  { immediate: true },
 )
-
-/* Scored factors first, heaviest first. Factors of equal weight keep the order
-   the backend declares them in, so the list does not reshuffle when a score
-   moves: Array.prototype.sort is stable and no other key is compared. */
-const ordered = computed<V3Factor[]>(() => {
-  const items = [...(detail.value?.factors ?? [])]
-  return items.sort(
-    (a, b) =>
-      Number(b.included_in_dimension) - Number(a.included_in_dimension) ||
-      b.weight - a.weight,
-  )
-})
 
 /* the three that carry the most weight, scored ones first. A dimension whose
    factors all failed to score still shows three, each with its reason, which
    is more use than an empty message */
+const ordered = computed<V3Factor[]>(() => orderedFactors(detail.value?.factors ?? []))
 const shown = computed(() => (expanded.value ? ordered.value : ordered.value.slice(0, 3)))
 const hiddenCount = computed(() => ordered.value.length - shown.value.length)
 
@@ -235,6 +195,12 @@ function showsValue(factor: V3Factor): boolean {
 @media (max-width: 980px) {
   .factor-list {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .factor {
+    transition: none;
   }
 }
 </style>

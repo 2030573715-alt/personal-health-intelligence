@@ -1,0 +1,195 @@
+{
+ "tag": "v4",
+ "base": "http://127.0.0.1:5173",
+ "slice": ".ring-hit",
+ "visibility": "visible",
+ "segmentCount": 4,
+ "cyclesBeforeBurst": 4,
+ "runs": [
+  {
+   "mode": "fresh",
+   "gapMs": 110,
+   "clicks": [
+    {
+     "intended": 0,
+     "at": [
+      831,
+      265
+     ],
+     "under": 0,
+     "underTag": "path"
+    },
+    {
+     "intended": 1,
+     "at": [
+      675,
+      390
+     ],
+     "under": 1,
+     "underTag": "path"
+    },
+    {
+     "intended": 2,
+     "at": [
+      509,
+      384
+     ],
+     "under": 2,
+     "underTag": "path"
+    },
+    {
+     "intended": 3,
+     "at": [
+      537,
+      409
+     ],
+     "under": 3,
+     "underTag": "path"
+    }
+   ],
+   "picked": 3,
+   "expected": 3,
+   "ok": true,
+   "mid": "压力"
+  },
+  {
+   "mode": "stale",
+   "gapMs": 110,
+   "clicks": [
+    {
+     "intended": 0,
+     "at": [
+      831,
+      265
+     ],
+     "under": 0,
+     "underTag": "path"
+    },
+    {
+     "intended": 1,
+     "at": [
+      731,
+      392
+     ],
+     "under": 0,
+     "underTag": "path"
+    },
+    {
+     "intended": 2,
+     "at": [
+      663,
+      267
+     ],
+     "under": 2,
+     "underTag": "path"
+    },
+    {
+     "intended": 3,
+     "at": [
+      727,
+      193
+     ],
+     "under": -1,
+     "underTag": "svg"
+    }
+   ],
+   "picked": -1,
+   "expected": 3,
+   "ok": false,
+   "mid": "总分"
+  },
+  {
+   "mode": "fresh",
+   "gapMs": 110,
+   "clicks": [
+    {
+     "intended": 0,
+     "at": [
+      831,
+      265
+     ],
+     "under": 0,
+     "underTag": "path"
+    },
+    {
+     "intended": 1,
+     "at": [
+      600,
+      384
+     ],
+     "under": 1,
+     "underTag": "path"
+    },
+    {
+     "intended": 2,
+     "at": [
+      490,
+      381
+     ],
+     "under": 2,
+     "underTag": "path"
+    },
+    {
+     "intended": 3,
+     "at": [
+      533,
+      412
+     ],
+     "under": 3,
+     "underTag": "path"
+    }
+   ],
+   "picked": 3,
+   "expected": 3,
+   "ok": true,
+   "mid": "压力"
+  },
+  {
+   "mode": "stale",
+   "gapMs": 110,
+   "clicks": [
+    {
+     "intended": 0,
+     "at": [
+      831,
+      265
+     ],
+     "under": 0,
+     "underTag": "path"
+    },
+    {
+     "intended": 1,
+     "at": [
+      731,
+      392
+     ],
+     "under": 0,
+     "underTag": "path"
+    },
+    {
+     "intended": 2,
+     "at": [
+      663,
+      267
+     ],
+     "under": 2,
+     "underTag": "path"
+    },
+    {
+     "intended": 3,
+     "at": [
+      727,
+      193
+     ],
+     "under": -1,
+     "underTag": "svg"
+    }
+   ],
+   "picked": -1,
+   "expected": 3,
+   "ok": false,
+   "mid": "总分"
+  }
+ ],
+ "exceptions": []
+}

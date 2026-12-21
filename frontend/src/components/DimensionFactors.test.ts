@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import DimensionFactors from './DimensionFactors.vue'
+import { resetDimensionCache } from '../composables/useDimensionDetail'
 import * as v3 from '../api/v3'
 import type { V3DimensionDetail, V3Factor } from '../api/v3'
 
@@ -52,6 +53,8 @@ function detail(over: Partial<V3DimensionDetail> = {}): V3DimensionDetail {
 
 afterEach(() => {
   vi.restoreAllMocks()
+  /* the dimension reader caches for the whole visit, and a test is not a visit */
+  resetDimensionCache()
 })
 
 describe('DimensionFactors', () => {

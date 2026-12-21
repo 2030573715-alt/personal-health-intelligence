@@ -1,0 +1,111 @@
+{
+ "ring": "v32",
+ "base": "http://127.0.0.1:5174",
+ "visibility": "visible",
+ "segmentCount": 4,
+ "band": [
+  {
+   "state": "rest",
+   "pointsOnVisibleBand": 3522,
+   "stolen": 0,
+   "uncovered": 0,
+   "cases": {},
+   "caps": 0
+  },
+  {
+   "state": "picked 0",
+   "pointsOnVisibleBand": 3444,
+   "stolen": 0,
+   "uncovered": 0,
+   "cases": {},
+   "caps": 1
+  },
+  {
+   "state": "picked 1",
+   "pointsOnVisibleBand": 3343,
+   "stolen": 0,
+   "uncovered": 0,
+   "cases": {},
+   "caps": 1
+  },
+  {
+   "state": "picked 2",
+   "pointsOnVisibleBand": 3259,
+   "stolen": 0,
+   "uncovered": 0,
+   "cases": {},
+   "caps": 1
+  },
+  {
+   "state": "picked 3",
+   "pointsOnVisibleBand": 3153,
+   "stolen": 0,
+   "uncovered": 0,
+   "cases": {},
+   "caps": 1
+  }
+ ],
+ "original": [
+  {
+   "segment": 0,
+   "point": [
+    843,
+    275
+   ],
+   "pickedAfterFirstClick": 0,
+   "pointNowUnder": {
+    "segment": -1,
+    "tag": "svg",
+    "cls": ""
+   },
+   "pickedAfterSecondClick": -1,
+   "outcome": "reset"
+  },
+  {
+   "segment": 1,
+   "point": [
+    732,
+    388
+   ],
+   "pickedAfterFirstClick": 1,
+   "pointNowUnder": {
+    "segment": -1,
+    "tag": "path",
+    "cls": "donut-cap"
+   },
+   "pickedAfterSecondClick": -1,
+   "outcome": "reset"
+  },
+  {
+   "segment": 2,
+   "point": [
+    665,
+    266
+   ],
+   "pickedAfterFirstClick": 2,
+   "pointNowUnder": {
+    "segment": -1,
+    "tag": "path",
+    "cls": "donut-cap"
+   },
+   "pickedAfterSecondClick": -1,
+   "outcome": "reset"
+  },
+  {
+   "segment": 3,
+   "point": [
+    730,
+    199
+   ],
+   "pickedAfterFirstClick": 3,
+   "pointNowUnder": {
+    "segment": -1,
+    "tag": "path",
+    "cls": "donut-cap"
+   },
+   "pickedAfterSecondClick": -1,
+   "outcome": "reset"
+  }
+ ],
+ "defects": 0
+}

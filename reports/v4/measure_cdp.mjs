@@ -19,11 +19,12 @@ const base = args.base ?? 'http://127.0.0.1:5173'
 
 /* what counts as "shell", "core" and "ready" on each page */
 const PAGES = [
-  { name: 'now', hash: '#/dashboard', shell: '.app-layout', core: '.donut-slice', ready: '.donut-key', secondary: '.change-card' },
+  { name: 'now', hash: '#/dashboard', shell: '.app-layout', core: '.ring-shape', ready: '.ring-key', secondary: '.change-card' },
+  /* a dimension is a state of Now now, not a page of its own */
+  { name: 'dimension', hash: '#/dashboard?dimension=recovery', shell: '.app-layout', core: '.ring-shape', ready: '.detail.is-open', secondary: '.factor-name' },
   { name: 'trends', hash: '#/longevity?window=90', shell: '.app-layout', core: '.long-card', ready: '.annual-table', secondary: '.annual-table tbody tr' },
   { name: 'ai', hash: '#/ai', shell: '.app-layout', core: '.view-stack', ready: '.view-stack', secondary: null },
   { name: 'profile', hash: '#/profile', shell: '.app-layout', core: '.v3-record', ready: '.data-table', secondary: '.data-table tbody tr' },
-  { name: 'dimension', hash: '#/assessment/recovery', shell: '.app-layout', core: '.factor-card', ready: '.factor-card', secondary: null },
   { name: 'metric', hash: '#/metric/hrv_sdnn?window=90', shell: '.app-layout', core: '.metric-chart canvas', ready: '.window-tab', secondary: null },
 ]
 
@@ -62,6 +63,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 async function ev(expression) { const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails)); return r.result.value }
 
 await send('Page.enable'); await send('Runtime.enable')
+/* A headless page can report visibilityState "hidden". In that state CSS
+   transitions do not advance and computed style jumps straight to the end
+   value, so anything timed from a transition would be fiction. Focus
+   emulation makes the page visible; the check below refuses to measure
+   without it. */
+await send('Emulation.setFocusEmulationEnabled', { enabled: true })
+await send('Page.bringToFront')
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'no-preference' }] })
 if (shotDir) fs.mkdirSync(shotDir, { recursive: true })
 fs.mkdirSync(path.dirname(outFile), { recursive: true })
@@ -99,7 +107,8 @@ for (const viewport of [{ name: 'desktop', width: 1440, height: 1100, mobile: fa
     const marks = JSON.parse(last || '{}')
     await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: probe.identifier })
     const resources = JSON.parse(await ev(`JSON.stringify(performance.getEntriesByType('resource').filter((r) => r.name.includes('/api/')).map((r) => ({ name: r.name.replace(location.origin, ''), start: Math.round(r.startTime), end: Math.round(r.responseEnd), size: r.transferSize || 0 })))`))
-    const layout = JSON.parse(await ev(`JSON.stringify({ scrollWidth: document.documentElement.scrollWidth, innerWidth, scrollHeight: document.documentElement.scrollHeight, textLength: document.body.innerText.length, nodes: document.getElementsByTagName('*').length })`))
+    const layout = JSON.parse(await ev(`JSON.stringify({ scrollWidth: document.documentElement.scrollWidth, innerWidth, scrollHeight: document.documentElement.scrollHeight, textLength: document.body.innerText.length, nodes: document.getElementsByTagName('*').length, visibility: document.visibilityState })`))
+    if (layout.visibility !== 'visible') throw new Error(`page is ${layout.visibility}: CSS transitions do not advance, timings would be fiction`)
     if (shotDir) {
       const m = await send('Page.getLayoutMetrics')
       const s = m.cssContentSize

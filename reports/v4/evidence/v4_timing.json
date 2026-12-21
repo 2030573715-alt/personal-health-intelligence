@@ -1,0 +1,612 @@
+{
+ "tag": "v4",
+ "base": "http://127.0.0.1:5173",
+ "chrome": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+ "results": [
+  {
+   "page": "now",
+   "viewport": "desktop",
+   "url": "#/dashboard",
+   "marks": {
+    "shell": 38.4,
+    "first-paint": 100.5,
+    "first-contentful-paint": 100.6,
+    "core": 1556.4,
+    "ready": 1556.4,
+    "secondary": 1556.4
+   },
+   "api": [
+    {
+     "name": "/src/api/client.ts",
+     "start": 59,
+     "end": 60,
+     "size": 300
+    },
+    {
+     "name": "/src/api/v3.ts",
+     "start": 59,
+     "end": 60,
+     "size": 300
+    },
+    {
+     "name": "/api/v1/v3/dashboard/current-status",
+     "start": 75,
+     "end": 1486,
+     "size": 8047
+    }
+   ],
+   "layout": {
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "scrollHeight": 1100,
+    "textLength": 338,
+    "nodes": 137,
+    "visibility": "visible"
+   },
+   "wallMs": 2592
+  },
+  {
+   "page": "dimension",
+   "viewport": "desktop",
+   "url": "#/dashboard?dimension=recovery",
+   "marks": {
+    "shell": 33.5,
+    "first-paint": 68.2,
+    "first-contentful-paint": 68.2,
+    "core": 381.6,
+    "ready": 381.6,
+    "secondary": 418.6
+   },
+   "api": [
+    {
+     "name": "/src/api/v3.ts",
+     "start": 52,
+     "end": 54,
+     "size": 300
+    },
+    {
+     "name": "/src/api/client.ts",
+     "start": 52,
+     "end": 54,
+     "size": 300
+    },
+    {
+     "name": "/api/v1/v3/dashboard/current-status",
+     "start": 67,
+     "end": 358,
+     "size": 8047
+    },
+    {
+     "name": "/api/v1/v3/assessments/recovery",
+     "start": 368,
+     "end": 373,
+     "size": 14042
+    }
+   ],
+   "layout": {
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "scrollHeight": 1100,
+    "textLength": 313,
+    "nodes": 170,
+    "visibility": "visible"
+   },
+   "wallMs": 1465
+  },
+  {
+   "page": "trends",
+   "viewport": "desktop",
+   "url": "#/longevity?window=90",
+   "marks": {
+    "shell": 27.9,
+    "first-paint": 65.6,
+    "first-contentful-paint": 65.6,
+    "core": 116.7,
+    "ready": 116.7,
+    "secondary": 116.7
+   },
+   "api": [
+    {
+     "name": "/src/api/v3.ts",
+     "start": 45,
+     "end": 46,
+     "size": 300
+    },
+    {
+     "name": "/src/api/client.ts",
+     "start": 45,
+     "end": 46,
+     "size": 300
+    },
+    {
+     "name": "/api/v1/v3/longevity/cards?window=90",
+     "start": 57,
+     "end": 92,
+     "size": 82889
+    }
+   ],
+   "layout": {
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "scrollHeight": 3468,
+    "textLength": 3196,
+    "nodes": 580,
+    "visibility": "visible"
+   },
+   "wallMs": 1412
+  },
+  {
+   "page": "ai",
+   "viewport": "desktop",
+   "url": "#/ai",
+   "marks": {
+    "shell": 36.8,
+    "core": 67.6,
+    "ready": 67.6,
+    "first-paint": 77.3,
+    "first-contentful-paint": 77.3
+   },
+   "api": [
+    {
+     "name": "/src/api/client.ts",
+     "start": 55,
+     "end": 57,
+     "size": 300
+    },
+    {
+     "name": "/src/api/ai.ts",
+     "start": 55,
+     "end": 57,
+     "size": 300
+    },
+    {
+     "name": "/src/api/healthData.ts?t=1797789351733",
+     "start": 55,
+     "end": 58,
+     "size": 300
+    },
+    {
+     "name": "/api/v1/ai/status",
+     "start": 67,
+     "end": 72,
+     "size": 690
+    },
+    {
+     "name": "/api/v1/insights?limit=20&offset=0",
+     "start": 68,
+     "end": 73,
+     "size": 8887
+    },
+    {
+     "name": "/api/v1/metrics",
+     "start": 68,
+     "end": 78,
+     "size": 12215
+    },
+    {
+     "name": "/api/v1/insights/11",
+     "start": 79,
+     "end": 82,
+     "size": 13819
+    }
+   ],
+   "layout": {
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "scrollHeight": 3521,
+    "textLength": 5558,
+    "nodes": 347,
+    "visibility": "visible"
+   },
+   "wallMs": 1339
+  },
+  {
+   "page": "profile",
+   "viewport": "desktop",
+   "url": "#/profile",
+   "marks": {
+    "shell": 39.2,
+    "core": 118.3,
+    "ready": 118.3,
+    "secondary": 118.3,
+    "first-paint": 118.4,
+    "first-contentful-paint": 118.4
+   },
+   "api": [
+    {
+     "name": "/src/api/client.ts",
+     "start": 57,
+     "end": 59,
+     "size": 300
+    },
+    {
+     "name": "/src/api/healthData.ts?t=1797789351733",
+     "start": 57,
+     "end": 59,
+     "size": 300
+    },
+    {
+     "name": "/src/api/imports.ts",
+     "start": 57,
+     "end": 59,
+     "size": 300
+    },
+    {
+     "name": "/src/api/health.ts",
+     "start": 59,
+     "end": 61,
+     "size": 300
+    },
+    {
+     "name": "/src/api/ai.ts",
+     "start": 60,
+     "end": 61,
+     "size": 300
+    },
+    {
+     "name": "/src/api/v3.ts",
+     "start": 60,
+     "end": 61,
+     "size": 300
+    },
+    {
+     "name": "/api/v1/metrics",
+     "start": 70,
+     "end": 77,
+     "size": 12215
+    },
+    {
+     "name": "/api/v1/imports?limit=100&offset=0",
+     "start": 70,
+     "end": 73,
+     "size": 8065
+    },
+    {
+     "name": "/api/v1/v3/health-record/coverage",
+     "start": 118,
+     "end": 149,
+     "size": 7330
+    },
+    {
+     "name": "/api/v1/ai/status",
+     "start": 118,
+     "end": 123,
+     "size": 690
+    },
+    {
+     "name": "/api/v1/system/health",
+     "start": 118,
+     "end": 123,
+     "size": 439
+    }
+   ],
+   "layout": {
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "scrollHeight": 3249,
+    "textLength": 2856,
+    "nodes": 495,
+    "visibility": "visible"
+   },
+   "wallMs": 1266
+  },
+  {
+   "page": "metric",
+   "viewport": "desktop",
+   "url": "#/metric/hrv_sdnn?window=90",
+   "marks": {
+    "shell": 28.4,
+    "first-paint": 65.9,
+    "first-contentful-paint": 65.9,
+    "ready": 165.5,
+    "core": 2829
+   },
+   "api": [
+    {
+     "name": "/src/api/client.ts",
+     "start": 46,
+     "end": 48,
+     "size": 300
+    },
+    {
+     "name": "/src/api/v3.ts",
+     "start": 46,
+     "end": 49,
+     "size": 300
+    },
+    {
+     "name": "/src/api/healthData.ts?t=1797789351733",
+     "start": 46,
+     "end": 48,
+     "size": 300
+    },
+    {
+     "name": "/api/v1/metrics",
+     "start": 164,
+     "end": 175,
+     "size": 12215
+    },
+    {
+     "name": "/api/v1/metrics/hrv_sdnn/baselines",
+     "start": 164,
+     "end": 169,
+     "size": 1907
+    },
+    {
+     "name": "/api/v1/metrics/hrv_sdnn/series?window=90",
+     "start": 164,
+     "end": 171,
+     "size": 24378
+    },
+    {
+     "name": "/api/v1/v3/health-record/devices",
+     "start": 164,
+     "end": 2726,
+     "size": 10640
+    },
+    {
+     "name": "/api/v1/v3/assessments/recovery/factors/hrv_sdnn",
+     "start": 2727,
+     "end": 2730,
+     "size": 3740
+    }
+   ],
+   "layout": {
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "scrollHeight": 1103,
+    "textLength": 722,
+    "nodes": 99,
+    "visibility": "visible"
+   },
+   "wallMs": 3962
+  },
+  {
+   "page": "now",
+   "viewport": "mobile",
+   "url": "#/dashboard",
+   "marks": {
+    "shell": 32.1,
+    "first-paint": 72,
+    "first-contentful-paint": 72,
+    "core": 419.4,
+    "ready": 419.4,
+    "secondary": 419.4
+   },
+   "api": [
+    {
+     "name": "/src/api/client.ts",
+     "start": 51,
+     "end": 52,
+     "size": 300
+    },
+    {
+     "name": "/src/api/v3.ts",
+     "start": 51,
+     "end": 52,
+     "size": 300
+    },
+    {
+     "name": "/api/v1/v3/dashboard/current-status",
+     "start": 67,
+     "end": 342,
+     "size": 8047
+    }
+   ],
+   "layout": {
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "scrollHeight": 1191,
+    "textLength": 334,
+    "nodes": 137,
+    "visibility": "visible"
+   },
+   "wallMs": 1424
+  },
+  {
+   "page": "trends",
+   "viewport": "mobile",
+   "url": "#/longevity?window=90",
+   "marks": {
+    "shell": 29.4,
+    "first-paint": 98.1,
+    "first-contentful-paint": 98.1,
+    "core": 117.8,
+    "ready": 117.8,
+    "secondary": 117.8
+   },
+   "api": [
+    {
+     "name": "/src/api/client.ts",
+     "start": 46,
+     "end": 47,
+     "size": 300
+    },
+    {
+     "name": "/src/api/v3.ts",
+     "start": 46,
+     "end": 47,
+     "size": 300
+    },
+    {
+     "name": "/api/v1/v3/longevity/cards?window=90",
+     "start": 58,
+     "end": 92,
+     "size": 82889
+    }
+   ],
+   "layout": {
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "scrollHeight": 7429,
+    "textLength": 3192,
+    "nodes": 580,
+    "visibility": "visible"
+   },
+   "wallMs": 1307
+  },
+  {
+   "page": "ai",
+   "viewport": "mobile",
+   "url": "#/ai",
+   "marks": {
+    "shell": 35.9,
+    "core": 66.6,
+    "ready": 66.6,
+    "first-paint": 74.5,
+    "first-contentful-paint": 74.5
+   },
+   "api": [
+    {
+     "name": "/src/api/client.ts",
+     "start": 53,
+     "end": 55,
+     "size": 300
+    },
+    {
+     "name": "/src/api/ai.ts",
+     "start": 53,
+     "end": 55,
+     "size": 300
+    },
+    {
+     "name": "/src/api/healthData.ts?t=1797789351733",
+     "start": 53,
+     "end": 55,
+     "size": 300
+    },
+    {
+     "name": "/api/v1/ai/status",
+     "start": 66,
+     "end": 70,
+     "size": 690
+    },
+    {
+     "name": "/api/v1/insights?limit=20&offset=0",
+     "start": 67,
+     "end": 72,
+     "size": 8887
+    },
+    {
+     "name": "/api/v1/metrics",
+     "start": 67,
+     "end": 76,
+     "size": 12215
+    },
+    {
+     "name": "/api/v1/insights/11",
+     "start": 77,
+     "end": 81,
+     "size": 13819
+    }
+   ],
+   "layout": {
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "scrollHeight": 5579,
+    "textLength": 5554,
+    "nodes": 347,
+    "visibility": "visible"
+   },
+   "wallMs": 1255
+  },
+  {
+   "page": "profile",
+   "viewport": "mobile",
+   "url": "#/profile",
+   "marks": {
+    "shell": 36.8,
+    "core": 115.7,
+    "ready": 115.7,
+    "secondary": 115.7,
+    "first-paint": 128.5,
+    "first-contentful-paint": 128.5
+   },
+   "api": [
+    {
+     "name": "/src/api/client.ts",
+     "start": 55,
+     "end": 57,
+     "size": 300
+    },
+    {
+     "name": "/src/api/healthData.ts?t=1797789351733",
+     "start": 55,
+     "end": 58,
+     "size": 300
+    },
+    {
+     "name": "/src/api/imports.ts",
+     "start": 55,
+     "end": 59,
+     "size": 300
+    },
+    {
+     "name": "/src/api/health.ts",
+     "start": 57,
+     "end": 59,
+     "size": 300
+    },
+    {
+     "name": "/src/api/ai.ts",
+     "start": 58,
+     "end": 59,
+     "size": 300
+    },
+    {
+     "name": "/src/api/v3.ts",
+     "start": 58,
+     "end": 59,
+     "size": 300
+    },
+    {
+     "name": "/api/v1/metrics",
+     "start": 66,
+     "end": 74,
+     "size": 12215
+    },
+    {
+     "name": "/api/v1/imports?limit=100&offset=0",
+     "start": 66,
+     "end": 70,
+     "size": 8065
+    },
+    {
+     "name": "/api/v1/v3/health-record/coverage",
+     "start": 115,
+     "end": 129,
+     "size": 7330
+    },
+    {
+     "name": "/api/v1/v3/health-record/devices",
+     "start": 115,
+     "end": 1585,
+     "size": 10640
+    },
+    {
+     "name": "/api/v1/ai/status",
+     "start": 116,
+     "end": 120,
+     "size": 690
+    },
+    {
+     "name": "/api/v1/system/health",
+     "start": 116,
+     "end": 119,
+     "size": 439
+    }
+   ],
+   "layout": {
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "scrollHeight": 5311,
+    "textLength": 4371,
+    "nodes": 608,
+    "visibility": "visible"
+   },
+   "wallMs": 6479
+  }
+ ],
+ "exceptions": [],
+ "consoleErrors": []
+}

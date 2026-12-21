@@ -1,0 +1,185 @@
+{
+ "tag": "v32",
+ "base": "http://127.0.0.1:5174",
+ "slice": ".donut-slice, [data-segment]",
+ "visibility": "visible",
+ "segmentCount": 4,
+ "cyclesBeforeBurst": 4,
+ "runs": [
+  {
+   "mode": "fresh",
+   "gapMs": 110,
+   "clicks": [
+    {
+     "intended": 0,
+     "at": [
+      839,
+      269
+     ],
+     "under": 0,
+     "underTag": "path"
+    },
+    {
+     "intended": 1,
+     "at": [
+      734,
+      378
+     ],
+     "under": 1,
+     "underTag": "path"
+    },
+    {
+     "intended": 2,
+     "at": [
+      668,
+      262
+     ],
+     "under": 2,
+     "underTag": "path"
+    },
+    {
+     "intended": 3,
+     "at": [
+      729,
+      197
+     ],
+     "under": 3,
+     "underTag": "path"
+    }
+   ],
+   "picked": 3,
+   "expected": 3,
+   "ok": true,
+   "mid": "压力"
+  },
+  {
+   "mode": "stale",
+   "gapMs": 110,
+   "clicks": [
+    {
+     "intended": 0,
+     "at": [
+      839,
+      269
+     ],
+     "under": 0,
+     "underTag": "path"
+    },
+    {
+     "intended": 1,
+     "at": [
+      734,
+      378
+     ],
+     "under": 1,
+     "underTag": "path"
+    },
+    {
+     "intended": 2,
+     "at": [
+      668,
+      262
+     ],
+     "under": 2,
+     "underTag": "path"
+    },
+    {
+     "intended": 3,
+     "error": "no hit point"
+    }
+   ],
+   "picked": 2,
+   "expected": 3,
+   "ok": false,
+   "mid": "行为"
+  },
+  {
+   "mode": "fresh",
+   "gapMs": 110,
+   "clicks": [
+    {
+     "intended": 0,
+     "at": [
+      839,
+      269
+     ],
+     "under": 0,
+     "underTag": "path"
+    },
+    {
+     "intended": 1,
+     "at": [
+      734,
+      378
+     ],
+     "under": 1,
+     "underTag": "path"
+    },
+    {
+     "intended": 2,
+     "at": [
+      668,
+      262
+     ],
+     "under": 2,
+     "underTag": "path"
+    },
+    {
+     "intended": 3,
+     "at": [
+      729,
+      197
+     ],
+     "under": 3,
+     "underTag": "path"
+    }
+   ],
+   "picked": 3,
+   "expected": 3,
+   "ok": true,
+   "mid": "压力"
+  },
+  {
+   "mode": "stale",
+   "gapMs": 110,
+   "clicks": [
+    {
+     "intended": 0,
+     "at": [
+      839,
+      269
+     ],
+     "under": 0,
+     "underTag": "path"
+    },
+    {
+     "intended": 1,
+     "at": [
+      734,
+      378
+     ],
+     "under": 1,
+     "underTag": "path"
+    },
+    {
+     "intended": 2,
+     "at": [
+      668,
+      262
+     ],
+     "under": 2,
+     "underTag": "path"
+    },
+    {
+     "intended": 3,
+     "error": "no hit point"
+    }
+   ],
+   "picked": 2,
+   "expected": 3,
+   "ok": false,
+   "mid": "行为"
+  }
+ ],
+ "exceptions": []
+}
