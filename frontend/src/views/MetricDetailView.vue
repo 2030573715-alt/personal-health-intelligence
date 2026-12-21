@@ -24,6 +24,9 @@ const baseline = ref<HealthBaseline | null>(null)
 const devices = ref<V3Devices | null>(null)
 const loading = ref(true)
 const error = ref<ApiError | null>(null)
+/* the device list is the slow call, and it only adds a marker to the chart
+   and one line to the notes: the chart is drawn without waiting for it */
+const devicesPending = ref(false)
 let sequence = 0
 const comparability = computed(() => devices.value?.comparability.find((item) => item.metric === metric.value) ?? null)
 const deviceMarkers = computed(() => (devices.value?.watch_transitions ?? []).map((t) => ({ date: t.overlap_start ?? t.to_first_date, label: 'Watch 设备切换' })))
@@ -34,24 +37,30 @@ function setWindow(value: V3Window): void { navigate(`/metric/${metric.value}`, 
 async function load(): Promise<void> {
   const requestId = ++sequence
   loading.value = true; error.value = null; series.value = null; factor.value = null
+  devicesPending.value = true
   try {
-    const [metrics, seriesResponse, baselines, deviceResponse] = await Promise.all([
+    const [metrics, seriesResponse, baselines] = await Promise.all([
       fetchMetrics(),
       apiGet<MetricSeriesResponse>(`/api/v1/metrics/${encodeURIComponent(metric.value)}/series`, { window: windowKey.value }),
       apiGet<{ items: HealthBaseline[] }>(`/api/v1/metrics/${encodeURIComponent(metric.value)}/baselines`),
-      fetchV3Devices(),
     ])
     if (requestId !== sequence) return
     definition.value = metrics.items.find((item) => item.key === metric.value) ?? null
     series.value = seriesResponse
     baseline.value = baselines.items.find((item) => item.window === windowKey.value) ?? baselines.items.find((item) => item.window === '90') ?? null
-    devices.value = deviceResponse
     const map = dimensionForMetric(metric.value)
     if (map) {
       try { factor.value = (await fetchV3Factor(map.dimension, map.factor)).factor } catch { factor.value = null }
     }
   } catch (caught) { if (requestId === sequence) { error.value = asApiError(caught); series.value = null } }
   finally { if (requestId === sequence) loading.value = false }
+  /* after the page is on screen, and never at the cost of it: a failure here
+     leaves the chart as it is rather than replacing it with an error */
+  try {
+    const deviceResponse = await fetchV3Devices()
+    if (requestId === sequence) devices.value = deviceResponse
+  } catch { /* the notes simply have nothing to add */ }
+  finally { if (requestId === sequence) devicesPending.value = false }
 }
 watch([metric, windowKey], () => void load(), { immediate: true })
 onMounted(() => { if (!series.value && !loading.value) void load() })
@@ -90,7 +99,12 @@ onMounted(() => { if (!series.value && !loading.value) void load() })
           <div><dt>统计算法</dt><dd>{{ series.daily_algorithm_version }} · {{ series.value_field }}</dd></div>
           <div><dt>当前窗口有效天数</dt><dd>{{ series.valid_days }} 天 / {{ series.calendar_days }} 天 · 样本量 {{ series.sample_count }}</dd></div>
           <div><dt>个人基线</dt><dd>{{ baseline ? `${baseline.window} 天快照 · 有效 ${baseline.valid_day_count} 天` : '—' }}</dd></div>
-          <div><dt>设备可比性</dt><dd>{{ comparability?.status ?? '—' }}<small>{{ comparability?.note ?? '' }}</small></dd></div>
+          <div>
+            <dt>设备可比性</dt>
+            <!-- no figure until the slow call has answered: a dash reads as
+                 "not stated", where an empty value would look like a fact -->
+            <dd>{{ devicesPending ? '读取中…' : comparability?.status ?? '—' }}<small v-if="comparability?.note">{{ comparability.note }}</small></dd>
+          </div>
         </dl>
         <p class="muted small">{{ devices?.watch_device_handover_note }}</p>
       </section>

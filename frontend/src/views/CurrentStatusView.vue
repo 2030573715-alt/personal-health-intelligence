@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 
 import HealthOverview from '../components/HealthOverview.vue'
+import NowSkeleton from '../components/NowSkeleton.vue'
 import StatePanel from '../components/StatePanel.vue'
 import { asApiError, type ApiError } from '../api/client'
 import { fetchV3CurrentStatus, type V3CurrentStatus, type V3DimensionKey } from '../api/v3'
@@ -68,7 +69,8 @@ onMounted(load)
 
 <template>
   <div class="view-stack v3-home">
-    <StatePanel v-if="loading" kind="loading" />
+    <!-- the space the page will take, so nothing moves when the scores land -->
+    <NowSkeleton v-if="loading" />
     <StatePanel v-else-if="error" kind="error" :error="error" action-label="重新加载" @retry="load" />
 
     <template v-else-if="status && evaluation">

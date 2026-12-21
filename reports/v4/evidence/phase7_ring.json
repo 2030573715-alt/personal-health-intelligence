@@ -1,0 +1,82 @@
+{
+ "tag": "phase7",
+ "sliceSelector": ".ring-hit",
+ "segmentCount": 4,
+ "picks": [
+  {
+   "index": 0,
+   "name": "基础生命体征与恢复，权重 40%，65.4 分",
+   "pickedAfter": 0,
+   "settleMs": 704.7,
+   "frames": 92,
+   "geometryChanges": 34,
+   "avgFps": 56.3,
+   "worstGapMs": 50.1,
+   "p95GapMs": 33.2,
+   "driverMs": 1746
+  },
+  {
+   "index": 1,
+   "name": "运动与体能，权重 30%，81.3 分",
+   "pickedAfter": 1,
+   "settleMs": 696.9,
+   "frames": 93,
+   "geometryChanges": 34,
+   "avgFps": 56.9,
+   "worstGapMs": 33.3,
+   "p95GapMs": 33.3,
+   "driverMs": 1733
+  },
+  {
+   "index": 2,
+   "name": "日常行为与生活环境，权重 20%，62.5 分",
+   "pickedAfter": 2,
+   "settleMs": 688.9,
+   "frames": 94,
+   "geometryChanges": 35,
+   "avgFps": 57.5,
+   "worstGapMs": 33.4,
+   "p95GapMs": 16.8,
+   "driverMs": 1722
+  },
+  {
+   "index": 3,
+   "name": "心理与压力状态，权重 10%，59.4 分",
+   "pickedAfter": 3,
+   "settleMs": 717,
+   "frames": 91,
+   "geometryChanges": 35,
+   "avgFps": 56.8,
+   "worstGapMs": 33.4,
+   "p95GapMs": 33.3,
+   "driverMs": 1737
+  }
+ ],
+ "burst": {
+  "order": [
+   "基础生命体征与恢复，权重 40%，65.4 分",
+   "运动与体能，权重 30%，81.3 分",
+   "日常行为与生活环境，权重 20%，62.5 分",
+   "心理与压力状态，权重 10%，59.4 分"
+  ],
+  "intended": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "under": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "picked": 3,
+  "expected": 3,
+  "ok": true,
+  "settleMs": 1165.5,
+  "frames": 86,
+  "worstGapMs": 33.4
+ },
+ "exceptions": []
+}

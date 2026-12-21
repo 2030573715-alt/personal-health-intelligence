@@ -185,11 +185,16 @@ const panelStyle = computed(() =>
 }
 
 /* under the ring the panel takes room only while it is open, and gives it
-   back in one motion: the row folds to nothing while the content fades */
+   back at once.
+
+   Measured: animating `grid-template-rows` here changed the stage's height
+   on 12 frames in 188 ms while the panel closed, so every frame of that
+   motion reflowed the page under it. A fold that is not animated costs one
+   layout instead of twelve; the content still fades, and the ring's own
+   motion is on transform and opacity as before. */
 .overview-panel:not(.is-side) {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows var(--duration-base) var(--ease-out);
 }
 
 .overview-panel:not(.is-side).is-open {
@@ -211,11 +216,5 @@ const panelStyle = computed(() =>
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .overview-panel:not(.is-side) {
-    transition: none;
-  }
 }
 </style>

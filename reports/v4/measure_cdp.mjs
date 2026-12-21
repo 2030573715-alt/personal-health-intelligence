@@ -26,7 +26,9 @@ const PAGES = [
      thing to appear: that is what "ready" means on this page */
   { name: 'trends', hash: '#/longevity?window=90', shell: '.app-layout', core: '.trend-card', ready: '.trend-card canvas', secondary: '.annual-table tbody tr' },
   { name: 'ai', hash: '#/ai', shell: '.app-layout', core: '.view-stack', ready: '.view-stack', secondary: null },
-  { name: 'profile', hash: '#/profile', shell: '.app-layout', core: '.v3-record', ready: '.data-table', secondary: '.data-table tbody tr' },
+  /* the record's own facts are the first thing a reader needs; the source
+     list needs the slow devices call, so it is what "ready" waits for */
+  { name: 'profile', hash: '#/profile', shell: '.app-layout', core: '.record-facts', ready: '.source-row', secondary: '.record-table tbody tr' },
   { name: 'metric', hash: '#/metric/hrv_sdnn?window=90', shell: '.app-layout', core: '.metric-chart canvas', ready: '.window-tab', secondary: null },
 ]
 
@@ -51,6 +53,12 @@ let id = 1
 const pending = new Map()
 const exceptions = []
 const consoleErrors = []
+/* a resource the browser could not load, or loaded with an error status.
+   The guidance asks for these to be recorded alongside exceptions and
+   console errors, so a page that silently fails to fetch something cannot
+   pass as a clean run. */
+const failedRequests = []
+const badResponses = []
 ws.onmessage = (event) => {
   const msg = JSON.parse(event.data)
   if (msg.id && pending.has(msg.id)) {
@@ -59,12 +67,17 @@ ws.onmessage = (event) => {
     msg.error ? p.reject(new Error(JSON.stringify(msg.error))) : p.resolve(msg.result)
   } else if (msg.method === 'Runtime.exceptionThrown') exceptions.push(msg.params.exceptionDetails?.text ?? 'exception')
   else if (msg.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(msg.params.type)) consoleErrors.push((msg.params.args || []).map((a) => a.value ?? a.description ?? '').join(' ').slice(0, 300))
+  else if (msg.method === 'Network.loadingFailed') failedRequests.push(`${msg.params.errorText} ${msg.params.type ?? ''}`.trim())
+  else if (msg.method === 'Network.responseReceived' && msg.params.response.status >= 400) {
+    badResponses.push(`${msg.params.response.status} ${msg.params.response.url.replace(msg.params.response.url.split('/api/')[0], '')}`)
+  }
 }
 function send(method, params = {}) { return new Promise((resolve, reject) => { const i = id++; pending.set(i, { resolve, reject }); ws.send(JSON.stringify({ id: i, method, params })) }) }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 async function ev(expression) { const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails)); return r.result.value }
 
 await send('Page.enable'); await send('Runtime.enable')
+await send('Network.enable')
 /* A headless page can report visibilityState "hidden". In that state CSS
    transitions do not advance and computed style jumps straight to the end
    value, so anything timed from a transition would be fiction. Focus
@@ -119,10 +132,20 @@ for (const viewport of [{ name: 'desktop', width: 1440, height: 1100, mobile: fa
     }
     const row = { page: p.name, viewport: viewport.name, url: p.hash, marks, api: resources, layout, wallMs: Date.now() - t0 }
     results.push(row)
-    console.log(viewport.name.padEnd(8), p.name.padEnd(10), JSON.stringify(marks), `api=${resources.length}`, `nodes=${layout.nodes}`, `scroll=${layout.scrollWidth}/${layout.innerWidth}`)
+    /* the failures are read per page and then cleared, so the summary says
+       which page had them rather than only that some page did */
+    const failed = failedRequests.splice(0)
+    const bad = badResponses.splice(0)
+    row.failedRequests = failed
+    row.badResponses = bad
+    console.log(viewport.name.padEnd(8), p.name.padEnd(10), JSON.stringify(marks), `api=${resources.length}`, `nodes=${layout.nodes}`, `scroll=${layout.scrollWidth}/${layout.innerWidth}`, failed.length || bad.length ? `FAILED=${failed.length} BAD=${bad.length}` : '')
   }
 }
 const summary = { tag, base, chrome: await ev('navigator.userAgent'), results, exceptions, consoleErrors }
 fs.writeFileSync(outFile, `${JSON.stringify(summary, null, 1)}\n`)
-console.log('EXCEPTIONS', JSON.stringify(exceptions)); console.log('CONSOLE_ERRORS', JSON.stringify(consoleErrors)); console.log('OUT', outFile)
+const totalFailed = results.reduce((n, r) => n + r.failedRequests.length + r.badResponses.length, 0)
+console.log('EXCEPTIONS', JSON.stringify(exceptions)); console.log('CONSOLE_ERRORS', JSON.stringify(consoleErrors))
+console.log('FAILED_REQUESTS', totalFailed, JSON.stringify(results.flatMap((r) => r.failedRequests.map((f) => `${r.page}/${r.viewport}: ${f}`))))
+console.log('BAD_RESPONSES', JSON.stringify(results.flatMap((r) => r.badResponses.map((f) => `${r.page}/${r.viewport}: ${f}`))))
+console.log('OUT', outFile)
 ws.close()

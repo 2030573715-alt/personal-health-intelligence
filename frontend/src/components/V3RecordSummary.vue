@@ -31,6 +31,10 @@ const devices = ref<V3Devices | null>(null)
 const ai = ref<AiStatus | null>(null)
 const loading = ref(true)
 const error = ref<ApiError | null>(null)
+/* the device list is the slow call and nothing above it depends on it, so
+   the facts show as soon as the coverage arrives and the sources follow */
+const sourcesPending = ref(false)
+const sourcesError = ref<ApiError | null>(null)
 
 const summary = computed(() => coverageSummary(coverage.value))
 const sources = computed(() => groupSources(devices.value))
@@ -55,15 +59,26 @@ function kindIcon(group: SourceGroup): LucideIcon {
 async function load(): Promise<void> {
   loading.value = true
   error.value = null
+  sourcesError.value = null
+  sourcesPending.value = true
   try {
-    const [cov, dev, aiStatus] = await Promise.all([fetchV3Coverage(), fetchV3Devices(), fetchAiStatus()])
+    /* the two fast calls first: the record's own facts depend on them alone */
+    const [cov, aiStatus] = await Promise.all([fetchV3Coverage(), fetchAiStatus()])
     coverage.value = cov
-    devices.value = dev
     ai.value = aiStatus
   } catch (caught) {
     error.value = asApiError(caught)
   } finally {
     loading.value = false
+  }
+  /* the devices call is slow and independent; a failure there must not hide
+     the facts that are already on screen */
+  try {
+    devices.value = await fetchV3Devices()
+  } catch (caught) {
+    sourcesError.value = asApiError(caught)
+  } finally {
+    sourcesPending.value = false
   }
 }
 
@@ -95,7 +110,9 @@ onMounted(load)
         </div>
         <div>
           <dt>记录总数</dt>
-          <dd>{{ formatCount(totalRecords) }}</dd>
+          <!-- the count comes from the slow device list: no figure until it
+               has arrived, rather than a zero that looks like a real count -->
+          <dd>{{ sourcesPending || sourcesError ? '—' : formatCount(totalRecords) }}</dd>
         </div>
         <div>
           <dt>评分算法</dt>
@@ -110,7 +127,11 @@ onMounted(load)
 
       <!-- every source, including the ones with three records -->
       <div class="record-block">
-        <h3>数据来源（{{ sources.length }} 个）</h3>
+        <h3>数据来源<template v-if="!sourcesPending && !sourcesError">（{{ sources.length }} 个）</template></h3>
+        <p v-if="sourcesError" class="notice notice-danger" role="alert">
+          数据来源暂不可用：{{ sourcesError.message }}。上方的数据截至与覆盖不受影响。
+        </p>
+        <p v-else-if="sourcesPending" class="muted" role="status">正在读取数据来源…</p>
         <ul class="source-list">
           <li v-for="group in sources" :key="group.name" class="source-row">
             <component :is="kindIcon(group)" class="source-icon" :size="16" :stroke-width="1.75" aria-hidden="true" />
