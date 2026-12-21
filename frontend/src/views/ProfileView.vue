@@ -17,7 +17,6 @@ import {
   formatDate,
   formatDateRange,
   formatDateTime,
-  formatPercentRatio,
   parseBackendDateTime,
   unitLabel,
 } from '../utils/format'
@@ -33,18 +32,14 @@ const fileInput = ref<HTMLInputElement | null>(null)
 const selectedFile = ref<File | null>(null)
 const uploading = ref(false)
 const uploadError = ref<ApiError | null>(null)
-const uploadMessage = ref('')
 const uploadSuccess = ref<ImportBatch | null>(null)
 
 const availableMetrics = computed(() => metrics.value.filter((item) => item.available))
 const coreMetrics = computed(() => metrics.value.filter((item) => item.is_core))
 const availableCore = computed(() => availableMetrics.value.filter((item) => item.is_core))
+const unavailableMetrics = computed(() => metrics.value.filter((item) => !item.available))
 const totalSamples = computed(() => metrics.value.reduce((sum, item) => sum + item.sample_count, 0))
 const metricDays = computed(() => metrics.value.reduce((sum, item) => sum + item.valid_days, 0))
-const coverageRatio = computed(() =>
-  metrics.value.length ? availableMetrics.value.length / metrics.value.length : 0,
-)
-const coverageLabel = computed(() => formatPercentRatio(coverageRatio.value))
 
 const sortedImports = computed(() => {
   const items = imports.value?.items ?? []
@@ -78,7 +73,6 @@ function onFileChange(event: Event): void {
   const input = event.target as HTMLInputElement
   selectedFile.value = input.files?.[0] ?? null
   uploadError.value = null
-  uploadMessage.value = ''
   uploadSuccess.value = null
 }
 
@@ -114,12 +108,10 @@ async function submitUpload(): Promise<void> {
   if (!selectedFile.value || uploading.value) return
   uploading.value = true
   uploadError.value = null
-  uploadMessage.value = ''
   uploadSuccess.value = null
   try {
     const batch = await uploadAppleHealth(selectedFile.value)
     uploadSuccess.value = batch
-    uploadMessage.value = `导入批次 #${batch.id} 已完成：读取 ${formatCount(batch.records_seen)} 条，新增 ${formatCount(batch.records_inserted)} 条，跳过重复 ${formatCount(batch.records_skipped_duplicate)} 条。`
     selectedFile.value = null
     if (fileInput.value) fileInput.value.value = ''
     await loadData(false)
@@ -150,10 +142,10 @@ onMounted(() => {
 
       <section class="panel profile-hero">
         <div class="profile-copy">
-          <h2>基于 Apple Health 的个人数据档案</h2>
+          <h2>数据概况</h2>
           <p>
-            当前档案由本地后端保存的每日指标、个人基线与趋势评估组成。数据只在本地使用；
-            AI 仅在用户主动请求时读取任务所需的结构化摘要。
+            档案由本地后端保存的每日指标、个人基线与趋势评估组成。数据只在本地使用；
+            AI 仅在你主动请求时读取任务所需的结构化摘要。
           </p>
         </div>
         <dl class="profile-meta">
@@ -162,11 +154,7 @@ onMounted(() => {
             <dd>{{ formatDateRange(firstDataDate, latestDataDate) }}</dd>
           </div>
           <div>
-            <dt>最后数据日期</dt>
-            <dd>{{ formatDate(latestDataDate) }}</dd>
-          </div>
-          <div>
-            <dt>最后导入时间</dt>
+            <dt>最后导入</dt>
             <dd>{{ latestImportTime }}</dd>
           </div>
         </dl>
@@ -176,46 +164,37 @@ onMounted(() => {
         <div class="stat-card">
           <div class="stat-label">可用指标</div>
           <div class="stat-value">{{ availableMetrics.length }} / {{ metrics.length }}</div>
-          <div class="stat-note">指标目录覆盖率 {{ coverageLabel }}</div>
         </div>
         <div class="stat-card">
           <div class="stat-label">核心指标</div>
           <div class="stat-value">{{ availableCore.length }} / {{ coreMetrics.length }}</div>
-          <div class="stat-note">其余为扩展指标</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">累计指标日记录</div>
+          <div class="stat-label">累计有效天</div>
           <div class="stat-value">{{ formatCount(metricDays) }}</div>
-          <div class="stat-note">按 24 个指标的 daily_metrics 有值天数相加</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">指标日级样本合计</div>
+          <div class="stat-label">累计样本</div>
           <div class="stat-value">{{ formatCount(totalSamples) }}</div>
-          <div class="stat-note">按 metrics.items 的 sample_count 相加</div>
         </div>
       </div>
 
-      <section class="panel">
-        <div class="section-head">
-          <div>
-            <h2>指标档案</h2>
-            <p>指标可用性与覆盖来自后端 /api/v1/metrics；这里的“可用”仅表示有历史记录，窗口是否充分请在趋势页查看。</p>
-          </div>
-        </div>
-        <StatePanel
-          v-if="!metrics.length"
-          kind="empty"
-          title="尚无指标档案"
-          message="请先导入 Apple Health 数据并运行每日指标/评估重建。"
-        />
-        <div v-else class="table-scroll">
+      <!-- twenty-four rows of raw figures are a reference, not something to
+           read on arrival: folded, and named so the reader knows what is in
+           it. The limits that matter are already stated above. -->
+      <details v-if="metrics.length" class="long-detail metrics-detail">
+        <summary>指标档案（{{ metrics.length }} 项，逐项有效天与样本数）</summary>
+        <p class="metrics-note">
+          有历史记录的 {{ availableMetrics.length }} 项<template v-if="unavailableMetrics.length">，尚无记录的 {{ unavailableMetrics.length }} 项已在表中标出</template>。
+          “有记录”只说明存在历史数据；最近窗口是否充分，见上方数据不足或稀疏的指标。
+        </p>
+        <div class="table-scroll">
           <table class="data-table">
             <thead>
               <tr>
                 <th>指标</th>
                 <th>维度</th>
                 <th>类型</th>
-                <th>可用性</th>
                 <th class="numeric">有效天</th>
                 <th class="numeric">样本数</th>
                 <th>最早数据</th>
@@ -226,16 +205,11 @@ onMounted(() => {
               <tr v-for="item in metrics" :key="item.key">
                 <td>
                   <strong>{{ item.label }}</strong>
-                  <div class="metric-key">{{ item.key }} · {{ unitLabel(item.unit) }}</div>
+                  <div class="metric-key">{{ unitLabel(item.unit) }}</div>
+                  <StatusPill v-if="!item.available" text="尚无记录" tone="muted" />
                 </td>
                 <td>{{ dimensionName(item.key) }}</td>
                 <td>{{ item.is_core ? '核心' : '扩展' }}</td>
-                <td>
-                  <StatusPill
-                    :text="item.available ? '可用' : '不可用'"
-                    :tone="item.available ? 'positive' : 'muted'"
-                  />
-                </td>
                 <td class="numeric">{{ formatCount(item.valid_days) }}</td>
                 <td class="numeric">{{ formatCount(item.sample_count) }}</td>
                 <td>{{ formatDate(item.first_date) }}</td>
@@ -244,7 +218,13 @@ onMounted(() => {
             </tbody>
           </table>
         </div>
-      </section>
+      </details>
+      <StatePanel
+        v-else
+        kind="empty"
+        title="尚无指标档案"
+        message="请先导入 Apple Health 数据并运行每日指标/评估重建。"
+      />
 
       <section class="panel import-panel">
         <div class="section-head">
@@ -276,23 +256,23 @@ onMounted(() => {
           </div>
           <p v-if="selectedFile" class="file-meta">已选择：{{ selectedFile.name }} · {{ formatBytes(selectedFile.size) }}</p>
           <p class="import-note">
-            浏览器上传适合较小的 ZIP/XML。大型导出包请使用项目 README 中的 CLI 导入命令；重复文件会按 source_hash 幂等跳过。
+            浏览器上传适合较小的 ZIP/XML；大型导出包请使用项目 README 中的命令行导入。重复的文件会被跳过。
           </p>
         </div>
 
-        <div v-if="uploadMessage" class="notice upload-success" role="status">
-          {{ uploadMessage }}
+        <div v-if="uploadSuccess" class="notice upload-success" role="status">
+          <div>
+            <strong>本次导入完成</strong>
+            <p>
+              读取 {{ formatCount(uploadSuccess.records_seen) }} · 新增 {{ formatCount(uploadSuccess.records_inserted) }} · 跳过重复 {{ formatCount(uploadSuccess.records_skipped_duplicate) }}<template v-if="uploadSuccess.records_failed"> · 失败 {{ formatCount(uploadSuccess.records_failed) }}</template>
+            </p>
+          </div>
         </div>
         <div v-if="uploadError" class="notice notice-danger upload-error" role="alert">
           <div>
             <strong>导入失败 · {{ uploadError.code }}：{{ uploadError.message }}</strong>
             <p v-if="batchIdOf(uploadError) !== null">失败批次 #{{ batchIdOf(uploadError) }}；历史列表保留了失败记录。</p>
           </div>
-        </div>
-        <div v-if="uploadSuccess" class="upload-summary">
-          <StatusPill text="本次导入完成" tone="positive" />
-          <span>读取 {{ formatCount(uploadSuccess.records_seen) }} · 新增 {{ formatCount(uploadSuccess.records_inserted) }} · 跳过重复 {{ formatCount(uploadSuccess.records_skipped_duplicate) }}</span>
-          <span v-if="uploadSuccess.records_failed">失败 {{ formatCount(uploadSuccess.records_failed) }}</span>
         </div>
       </section>
 
@@ -358,18 +338,7 @@ onMounted(() => {
   background: var(--color-surface-muted);
 }
 
-.profile-copy h2 {
-  color: var(--color-text-primary);
-  font-size: clamp(var(--font-size-xl), 2.5vw, var(--font-size-xl));
-  letter-spacing: -0.02em;
-}
 
-.profile-copy p:last-child {
-  margin-top: var(--space-3);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-relaxed);
-}
 
 .profile-meta {
   display: grid;
@@ -473,18 +442,21 @@ onMounted(() => {
   margin-top: var(--space-1);
 }
 
-.upload-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  margin-top: var(--space-3);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
 
 .imports-table {
   min-width: 960px;
+}
+
+.metrics-detail .metrics-note {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-normal);
+}
+
+.metrics-detail .table-scroll {
+  padding: 0 var(--space-4) var(--space-4);
 }
 
 @media (max-width: 960px) {

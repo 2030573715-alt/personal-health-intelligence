@@ -383,7 +383,33 @@ check('ai: a failed request shows the failure and no insight', !aiFailed.conclus
 await shot('ai-desktop')
 
 await go('#/profile'); await waitFor('健康档案')
-check('health record shows V3 coverage/devices summary', await waitFor('稀疏 / 不足指标', 12000) && await ev(`document.body.innerText.includes('设备变化与可比性')`))
+await waitFor('数据来源与覆盖', 12000); await sleep(1500)
+const REC = JSON.parse(await ev(`JSON.stringify({
+  sources: Array.from(document.querySelectorAll('.source-row .source-name')).map((n) => n.textContent.trim()),
+  sourceRecords: Array.from(document.querySelectorAll('.source-row .source-records')).map((n) => Number(n.textContent.replace(/[^\\d]/g, ''))),
+  limited: Array.from(document.querySelectorAll('.record-table tbody tr td:first-child')).map((n) => n.textContent.trim()),
+  limitedNote: Array.from(document.querySelectorAll('.record-table tbody tr .status-pill')).map((n) => n.textContent.trim()),
+  facts: Array.from(document.querySelectorAll('.record-facts div')).map((d) => d.textContent.replace(/\\s+/g, ' ').trim()),
+  metricRows: document.querySelectorAll('.metrics-detail tbody tr').length,
+  metricSummary: (document.querySelector('.metrics-detail > summary') || {}).textContent || '',
+  pageText: document.body.innerText,
+  overflow: document.documentElement.scrollWidth > window.innerWidth,
+})`))
+/* every source the backend knows is listed, including the ones with a handful
+   of records: a source that is not shown is a source the reader cannot see */
+const apiSources = JSON.parse(await ev(`fetch('/api/v1/v3/health-record/devices').then((r) => r.json()).then((d) => JSON.stringify(d.sources))`))
+const apiNames = [...new Set(apiSources.map((s) => s.source_name))].sort()
+check('profile: every data source the backend knows is listed', REC.sources.length === apiNames.length && apiNames.every((n) => REC.sources.includes(n)), { shown: REC.sources, backend: apiNames })
+/* and no record is lost by grouping them */
+const apiRecords = apiSources.reduce((sum, s) => sum + s.record_count, 0)
+check('profile: the sources account for every record', REC.sourceRecords.reduce((a, b) => a + b, 0) === apiRecords, { shown: REC.sourceRecords.reduce((a, b) => a + b, 0), backend: apiRecords })
+/* what the data cannot tell is stated, and not hidden in a fold */
+check('profile: the limited metrics are named with why', REC.limited.length > 0 && REC.limitedNote.length === REC.limited.length && REC.limitedNote.every((t) => t.includes('数据不足') || t.includes('稀疏')), { limited: REC.limited, notes: REC.limitedNote })
+/* the raw table is a reference: folded, but complete */
+check('profile: the metric table is folded away and still complete', REC.metricSummary.includes('指标档案') && REC.metricRows === 24, { summary: REC.metricSummary, rows: REC.metricRows })
+/* a fact is stated once, and the page shows no internal name */
+check('profile: no internal name or endpoint is rendered', !['/api/v1/metrics', 'source_hash', 'daily_metrics', 'metrics.items', 'sample_count', 'heart_rate'].some((w) => REC.pageText.includes(w)), null)
+check('profile: no horizontal overflow', !REC.overflow, { overflow: REC.overflow })
 await shot('profile-desktop')
 await go('#/factor/behavior/sleep_regularity'); await waitFor('解释')
 s = await state(); check('derived factor page loads', await ev(`document.body.innerText.includes('作息规律性')`) && !s.errorText, s)

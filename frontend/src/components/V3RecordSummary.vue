@@ -1,75 +1,312 @@
 <script setup lang="ts">
+/* ══ Data sources, coverage and limits ════════════════════════════════════
+   This is where the record says what it is built from and where it falls
+   short. Every source the backend knows is listed, including the small
+   ones; every limit is stated in the backend's own words.
+
+   Each fact is stated once. The scoring versions, the date the data runs to
+   and the AI setting are shown here and not again elsewhere on the page. */
 import { computed, onMounted, ref } from 'vue'
 
+import { Layers, Smartphone, Watch, type LucideIcon } from 'lucide-vue-next'
+
+import StatusPill from './StatusPill.vue'
 import { asApiError, type ApiError } from '../api/client'
-import { fetchAiStatus } from '../api/ai'
 import { fetchV3Coverage, fetchV3Devices, type V3Coverage, type V3Devices } from '../api/v3'
 import type { AiStatus } from '../api/types'
-import { formatDate, formatDateTime, formatPercentRatio } from '../utils/format'
+import { fetchAiStatus } from '../api/ai'
+import {
+  coverageSummary,
+  groupSources,
+  kindLabel,
+  limitationOf,
+  limitedComparability,
+  sourceDetail,
+  type SourceGroup,
+} from '../recordModel'
+import { formatDate, formatDateRange, formatCount, formatPercentRatio } from '../utils/format'
 
 const coverage = ref<V3Coverage | null>(null)
 const devices = ref<V3Devices | null>(null)
 const ai = ref<AiStatus | null>(null)
 const loading = ref(true)
 const error = ref<ApiError | null>(null)
-const sparseItems = computed(() => (coverage.value?.items ?? []).filter((item) => item.sparse || !item.sufficient))
-const comparableItems = computed(() => (devices.value?.comparability ?? []).filter((item) => item.status !== 'comparable'))
-const topSources = computed(() => (devices.value?.sources ?? []).filter((item) => item.kind !== 'other').slice(0, 8))
-const completeCount = computed(() => (coverage.value?.items ?? []).filter((item) => item.sufficient).length)
+
+const summary = computed(() => coverageSummary(coverage.value))
+const sources = computed(() => groupSources(devices.value))
+const limited = computed(() => limitedComparability(devices.value))
+const transitions = computed(() => devices.value?.watch_transitions ?? [])
+const totalRecords = computed(() => sources.value.reduce((sum, group) => sum + group.records, 0))
+
+const aiText = computed(() => {
+  if (!ai.value?.enabled) return '未启用'
+  if (!ai.value.configured) return '已启用，未配置模型'
+  return '已启用'
+})
+
+/* A source the backend does not classify as a watch or a phone is drawn
+   neutrally. Guessing a glyph for it would claim more than the data says. */
+function kindIcon(group: SourceGroup): LucideIcon {
+  if (group.kind === 'watch') return Watch
+  if (group.kind === 'iphone') return Smartphone
+  return Layers
+}
 
 async function load(): Promise<void> {
-  loading.value = true; error.value = null
+  loading.value = true
+  error.value = null
   try {
     const [cov, dev, aiStatus] = await Promise.all([fetchV3Coverage(), fetchV3Devices(), fetchAiStatus()])
-    coverage.value = cov; devices.value = dev; ai.value = aiStatus
-  } catch (caught) { error.value = asApiError(caught) }
-  finally { loading.value = false }
+    coverage.value = cov
+    devices.value = dev
+    ai.value = aiStatus
+  } catch (caught) {
+    error.value = asApiError(caught)
+  } finally {
+    loading.value = false
+  }
 }
+
 onMounted(load)
 </script>
 
 <template>
-  <section class="v3-record glass-card">
-    <div class="section-head"><div><h2>四维评分版本与数据质量</h2></div></div>
-    <p v-if="loading" class="muted">正在读取 V3.0 覆盖与设备信息…</p>
-    <p v-else-if="error" class="muted">V3.0 信息暂不可用：{{ error.message }}</p>
-    <template v-else-if="coverage && devices">
-      <dl class="record-grid">
-        <div><dt>算法 / 规则版本</dt><dd>{{ coverage.algorithm_version }} / {{ coverage.rule_version }}</dd></div>
-        <div><dt>数据截至</dt><dd>{{ coverage.as_of }} · 最近 {{ coverage.window_days }} 天窗口</dd></div>
-        <div><dt>数据充分指标</dt><dd>{{ completeCount }} / {{ coverage.items.length }} 个（最近窗口）</dd></div>
-        <div><dt>AI 配置</dt><dd>{{ ai?.enabled ? (ai.configured ? `已启用 · ${ai.model_id}` : '已启用但未配置模型') : '未启用（默认关闭）' }}<small>{{ ai?.privacy_notice }}</small></dd></div>
+  <section class="record glass-card">
+    <div class="section-head">
+      <div>
+        <h2>数据来源与覆盖</h2>
+        <p>档案由哪些设备写入、覆盖到哪天、哪些指标不够。</p>
+      </div>
+    </div>
+
+    <p v-if="loading" class="muted" role="status">正在读取数据来源与覆盖…</p>
+    <p v-else-if="error" class="notice notice-danger" role="alert">数据来源暂不可用：{{ error.message }}</p>
+
+    <template v-else-if="summary">
+      <!-- the record's own facts, each once -->
+      <dl class="record-facts">
+        <div>
+          <dt>数据截至</dt>
+          <dd>{{ formatDate(summary.asOf) }}</dd>
+        </div>
+        <div>
+          <dt>近 {{ summary.windowDays }} 天数据充分</dt>
+          <dd>{{ summary.sufficient }} / {{ summary.total }} 项</dd>
+        </div>
+        <div>
+          <dt>记录总数</dt>
+          <dd>{{ formatCount(totalRecords) }}</dd>
+        </div>
+        <div>
+          <dt>评分算法</dt>
+          <dd>{{ coverage?.algorithm_version }} · {{ coverage?.rule_version }}</dd>
+        </div>
+        <div>
+          <dt>AI</dt>
+          <dd>{{ aiText }}</dd>
+        </div>
       </dl>
-      <div class="table-wrap">
-        <table class="record-table"><thead><tr><th>稀疏 / 不足指标</th><th>近期有效天</th><th>总有效天</th><th>近期覆盖</th><th>最低要求</th><th>说明</th></tr></thead><tbody>
-          <tr v-for="item in sparseItems" :key="item.metric"><td>{{ item.label }}</td><td>{{ item.recent_valid_days }} / {{ item.recent_window_days }}</td><td>{{ item.total_valid_days }}</td><td>{{ formatPercentRatio(item.recent_coverage_ratio) }}</td><td>{{ item.minimum_valid_days }}</td><td>{{ item.sufficient ? '稀疏但达到最低要求' : '数据不足，不评分/不作趋势结论' }}</td></tr>
-        </tbody></table>
+      <p v-if="ai?.privacy_notice" class="muted">AI 读取范围：{{ ai.privacy_notice }}</p>
+
+      <!-- every source, including the ones with three records -->
+      <div class="record-block">
+        <h3>数据来源（{{ sources.length }} 个）</h3>
+        <ul class="source-list">
+          <li v-for="group in sources" :key="group.name" class="source-row">
+            <component :is="kindIcon(group)" class="source-icon" :size="16" :stroke-width="1.75" aria-hidden="true" />
+            <div class="source-main">
+              <span class="source-name">{{ group.name }}</span>
+              <span class="source-meta">
+                {{ kindLabel(group.kind) }}<template v-if="sourceDetail(group)"> · {{ sourceDetail(group) }}</template>
+              </span>
+            </div>
+            <span class="source-records">{{ formatCount(group.records) }} 条</span>
+            <span class="source-dates">{{ formatDateRange(group.firstDate, group.lastDate) }}</span>
+          </li>
+        </ul>
       </div>
-      <div class="record-columns">
-        <div><h3>设备来源（主要）</h3><ul><li v-for="item in topSources" :key="`${item.source_name}-${item.hardware}`"><strong>{{ item.source_name }}</strong> · {{ item.hardware || '无硬件标识' }} · {{ item.record_count }} 条 · {{ formatDate(item.first_date) }} – {{ formatDate(item.last_date) }}</li></ul></div>
-        <div><h3>设备变化与可比性</h3><ul><li v-for="t in devices.watch_transitions" :key="t.to"><strong>{{ t.from }} → {{ t.to }}</strong>：{{ t.to_first_date }} 起；共存窗口 {{ t.overlap_start || '—' }} ~ {{ t.overlap_end || '—' }}。{{ t.note }}</li><li v-for="item in comparableItems" :key="item.metric"><strong>{{ item.metric }}</strong>（{{ item.status }}）：{{ item.note }}</li></ul><p class="muted">{{ devices.watch_device_handover_note }}</p></div>
+
+      <!-- what the data cannot tell: never filled in, never hidden -->
+      <div v-if="summary.limited.length" class="record-block">
+        <h3>数据不足或稀疏的指标（{{ summary.limited.length }} 项）</h3>
+        <div class="table-wrap">
+          <table class="record-table">
+            <thead>
+              <tr>
+                <th>指标</th>
+                <th class="numeric">近 {{ summary.windowDays }} 天</th>
+                <th class="numeric">累计天</th>
+                <th class="numeric">最低要求</th>
+                <th>状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="item in summary.limited" :key="item.metric">
+                <td>{{ item.label }}</td>
+                <td class="numeric">{{ item.recent_valid_days }} / {{ item.recent_window_days }}（{{ formatPercentRatio(item.recent_coverage_ratio) }}）</td>
+                <td class="numeric">{{ formatCount(item.total_valid_days) }}</td>
+                <td class="numeric">{{ item.minimum_valid_days }}</td>
+                <td>
+                  <StatusPill :text="limitationOf(item)" :tone="item.sufficient ? 'muted' : 'warning'" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-      <p class="muted small">最近导入 {{ formatDateTime(coverage.as_of) }} 数据；健康档案保留 V2.0 的导入记录、数据质量与隐私说明。</p>
+
+      <!-- history that cannot be compared across the record, and why -->
+      <div v-if="limited.length || transitions.length" class="record-block">
+        <h3>设备变化与可比性</h3>
+        <ul class="note-list">
+          <li v-for="t in transitions" :key="`${t.from}-${t.to}`">
+            <strong>{{ t.from }} → {{ t.to }}</strong>：{{ formatDate(t.to_first_date) }} 起，共存 {{ formatDate(t.overlap_start) }} – {{ formatDate(t.overlap_end) }}。{{ t.note }}
+          </li>
+          <li v-for="item in limited" :key="item.metric">
+            <strong>{{ item.metric }}</strong>：{{ item.note }}
+          </li>
+        </ul>
+        <p v-if="devices?.watch_device_handover_note" class="muted">{{ devices.watch_device_handover_note }}</p>
+      </div>
     </template>
   </section>
 </template>
 
 <style scoped>
-.v3-record { margin-top: 4px; padding: 20px 23px; }
-.record-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 14px; }
-.record-grid div { border-left: 2px solid var(--color-border); padding-left: 10px; min-width: 0; }
-.record-grid dt { color: var(--color-text-secondary); font-size: 10px; margin-bottom: 3px; }
-.record-grid dd { margin: 0; font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
-.record-grid small { display: block; color: var(--color-text-secondary); font-size: 10px; margin-top: 4px; }
-.table-wrap { overflow-x: auto; }
-.record-table { width: 100%; min-width: 700px; border-collapse: collapse; font-size: 11px; }
-.record-table th, .record-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--color-border); }
-.record-table th { color: var(--color-text-secondary); font-size: 10px; font-weight: 600; }
-.record-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 14px; }
-.record-columns h3 { font-size: 13px; margin: 0 0 7px; }
-.record-columns ul { margin: 0; padding-left: 17px; color: var(--color-text-secondary); font-size: 11px; line-height: 1.65; display: grid; gap: 4px; }
-.muted { color: var(--color-text-secondary); font-size: 12px; margin: 0; line-height: 1.6; }
-.small { font-size: 10px; margin-top: 8px; }
-@media (max-width: 950px) { .record-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .record-columns { grid-template-columns: 1fr; } }
-@media (max-width: 600px) { .record-grid { grid-template-columns: 1fr; } }
+.record {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.record-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+}
+
+.record-facts div {
+  min-width: 0;
+}
+
+.record-facts dt {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.record-facts dd {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.record-block {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.record-block h3 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+}
+
+.source-list,
+.note-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-normal);
+}
+
+.source-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.source-icon {
+  color: var(--color-text-tertiary);
+}
+
+.source-main {
+  display: grid;
+  min-width: 0;
+}
+
+.source-name {
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.source-meta {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  overflow-wrap: anywhere;
+}
+
+.source-records,
+.source-dates {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.record-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.record-table th,
+.record-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.record-table th {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.record-table .numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-normal);
+}
+
+@media (max-width: 640px) {
+  .source-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .source-records,
+  .source-dates {
+    grid-column: 2;
+  }
+}
 </style>

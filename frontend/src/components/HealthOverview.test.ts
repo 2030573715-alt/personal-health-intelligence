@@ -81,10 +81,22 @@ const Harness = defineComponent({
     @update:selected="selected = $event" />`,
 })
 
+/* Wait until nothing more is pending, rather than a fixed number of flushes.
+   The dimension detail arrives through a promise chain with no timer in it,
+   so a fixed count of flushes is a race: under load the chain needs one more
+   turn than usual and an assertion reads the factors before they exist. This
+   waits for the chain to stop changing, with a bound so a genuine hang still
+   fails instead of waiting for ever. */
 async function settle(): Promise<void> {
-  await flushPromises()
-  await nextTick()
-  await flushPromises()
+  let previous = -1
+  for (let round = 0; round < 20; round += 1) {
+    await flushPromises()
+    await nextTick()
+    await flushPromises()
+    const pending = document.querySelectorAll('[aria-busy="true"]').length
+    if (pending === previous) return
+    previous = pending
+  }
 }
 
 function turnOf(wrapper: ReturnType<typeof mount>): number {
