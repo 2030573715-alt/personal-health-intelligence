@@ -22,7 +22,9 @@ const PAGES = [
   { name: 'now', hash: '#/dashboard', shell: '.app-layout', core: '.ring-shape', ready: '.ring-key', secondary: '.change-card' },
   /* a dimension is a state of Now now, not a page of its own */
   { name: 'dimension', hash: '#/dashboard?dimension=recovery', shell: '.app-layout', core: '.ring-shape', ready: '.detail.is-open', secondary: '.factor-name' },
-  { name: 'trends', hash: '#/longevity?window=90', shell: '.app-layout', core: '.long-card', ready: '.annual-table', secondary: '.annual-table tbody tr' },
+  /* the charts are drawn after the cards arrive, so a chart is the last
+     thing to appear: that is what "ready" means on this page */
+  { name: 'trends', hash: '#/longevity?window=90', shell: '.app-layout', core: '.trend-card', ready: '.trend-card canvas', secondary: '.annual-table tbody tr' },
   { name: 'ai', hash: '#/ai', shell: '.app-layout', core: '.view-stack', ready: '.view-stack', secondary: null },
   { name: 'profile', hash: '#/profile', shell: '.app-layout', core: '.v3-record', ready: '.data-table', secondary: '.data-table tbody tr' },
   { name: 'metric', hash: '#/metric/hrv_sdnn?window=90', shell: '.app-layout', core: '.metric-chart canvas', ready: '.window-tab', secondary: null },

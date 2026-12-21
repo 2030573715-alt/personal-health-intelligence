@@ -3,36 +3,88 @@ import { computed, onMounted, ref, watch } from 'vue'
 
 import PageHeading from '../components/PageHeading.vue'
 import StatePanel from '../components/StatePanel.vue'
-import TrendMiniChart from '../components/TrendMiniChart.vue'
+import TrendCardItem from '../components/TrendCardItem.vue'
 import { asApiError, type ApiError } from '../api/client'
-import { fetchV3Longevity, type V3Longevity, type V3LongevityCard } from '../api/v3'
+import { fetchBaselineBands, hasBaselineWindow, type BaselineBand } from '../api/baselines'
+import { fetchV3Longevity, fetchV3Overview, type V3Dimension, type V3Longevity, type V3Window } from '../api/v3'
 import { navigate, useRoute } from '../router'
-import { formatMetricValue, formatPercentRatio, formatNumber } from '../utils/format'
+import { buildTrendSections } from '../trendModel'
+import { chartKindFor } from '../trendCharts'
+import { formatNumber } from '../utils/format'
 import { V3_WINDOWS, V3_WINDOW_LABELS, normalizeV3Window } from '../v3Constants'
-import type { V3Window } from '../api/v3'
 
 const route = useRoute()
 const windowKey = computed<V3Window>(() => normalizeV3Window(route.value.query.window, '90'))
 const payload = ref<V3Longevity | null>(null)
+const dimensions = ref<V3Dimension[]>([])
+const bands = ref<Map<string, BaselineBand | null>>(new Map())
+const bandsPending = ref(false)
 const loading = ref(true)
 const error = ref<ApiError | null>(null)
 let sequence = 0
 
-function setWindow(value: V3Window): void { navigate('/longevity', { window: value }) }
-function tone(card: V3LongevityCard): string {
-  if (card.trend_label === 'declining' || card.trend_label === 'out_of_baseline') return 'warn'
-  if (card.trend_label === 'improving') return 'good'
-  if (card.trend_label === 'fluctuating' || card.trend_label === 'insufficient_data') return 'soft'
-  return 'neutral'
+function setWindow(value: V3Window): void {
+  navigate('/longevity', { window: value })
 }
+
+/* The cards come from the data, and the bands are fetched after them: the
+   page shows as soon as the metrics arrive, and each line picks up its band
+   when it lands. A band is the reader's own range, not a figure on the card,
+   so a line without one is still a true chart. */
 async function load(): Promise<void> {
-  const requestId = ++sequence; loading.value = true; error.value = null
-  try { const data = await fetchV3Longevity(windowKey.value); if (requestId === sequence) payload.value = data }
-  catch (caught) { if (requestId === sequence) { error.value = asApiError(caught); payload.value = null } }
-  finally { if (requestId === sequence) loading.value = false }
+  const requestId = ++sequence
+  loading.value = true
+  error.value = null
+  bandsPending.value = false
+  let metrics: string[] = []
+  try {
+    const [data, overview] = await Promise.all([fetchV3Longevity(windowKey.value), fetchV3Overview()])
+    if (requestId !== sequence) return
+    payload.value = data
+    dimensions.value = overview.dimensions
+    loading.value = false
+    /* only a line carries a band, so only a line's metric is worth a
+       baselines request: bars, dots and the stack would fetch one and never
+       draw it */
+    metrics = data.groups
+      .flatMap((group) => group.cards)
+      .filter((card) => chartKindFor(card.metric, card.sparkline) === 'line')
+      .map((card) => card.metric)
+  } catch (caught) {
+    if (requestId !== sequence) return
+    error.value = asApiError(caught)
+    payload.value = null
+    loading.value = false
+    return
+  }
+
+  if (!hasBaselineWindow(windowKey.value) || metrics.length === 0) {
+    bands.value = new Map()
+    bandsPending.value = false
+    return
+  }
+  bandsPending.value = true
+  const resolved = await fetchBaselineBands(metrics, windowKey.value)
+  if (requestId !== sequence) return
+  bands.value = new Map(metrics.map((metric, index) => [metric, resolved[index] ?? null]))
+  bandsPending.value = false
 }
+
 watch(windowKey, () => void load(), { immediate: true })
-onMounted(() => { if (!payload.value && !loading.value) void load() })
+onMounted(() => {
+  if (!payload.value && !loading.value) void load()
+})
+
+const sections = computed(() => {
+  if (!payload.value) return []
+  return buildTrendSections({
+    payload: payload.value,
+    window: windowKey.value,
+    dimensions: dimensions.value,
+    bands: bands.value,
+    bandsPending: bandsPending.value,
+  })
+})
 
 const annualByMetric = computed(() => {
   const map = new Map<string, { label: string; unit: string; years: Array<{ year: number; value: number; median: number; days: number; complete: boolean; statistic: string }> }>()
@@ -43,75 +95,185 @@ const annualByMetric = computed(() => {
   }
   return [...map.entries()]
 })
+
+function openMetric(metric: string): void {
+  navigate(`/metric/${metric}`, { window: windowKey.value })
+}
 </script>
 
 <template>
   <div class="view-stack">
-    <PageHeading title="长期趋势" description="按类别组织的指标卡片墙；每个窗口只展示后端真实计算，稀疏数据不会给出过度确定的结论。" />
+    <PageHeading title="长期趋势" description="每张卡片按数据的性质选图：一天累计的量用柱，测得的水平用线，测得太稀的点不连线。" />
 
     <div class="window-tabs" role="group" aria-label="长期趋势时间窗口">
-      <button v-for="item in V3_WINDOWS" :key="item" type="button" class="window-tab" :class="{ active: item === windowKey }" :aria-pressed="item === windowKey" @click="setWindow(item)">{{ V3_WINDOW_LABELS[item] }}</button>
+      <button
+        v-for="item in V3_WINDOWS"
+        :key="item"
+        type="button"
+        class="window-tab"
+        :class="{ active: item === windowKey }"
+        :aria-pressed="item === windowKey"
+        @click="setWindow(item)"
+      >
+        {{ V3_WINDOW_LABELS[item] }}
+      </button>
     </div>
 
     <StatePanel v-if="loading" kind="loading" />
     <StatePanel v-else-if="error" kind="error" :error="error" action-label="重新加载" @retry="load" />
 
     <template v-else-if="payload">
-      <section v-for="group in payload.groups" :key="group.key" class="trend-group">
-        <div class="group-head"><h2>{{ group.label }}</h2><span>{{ group.cards.length }} 个指标</span></div>
+      <section v-for="section in sections" :key="section.key" class="trend-group">
+        <div class="group-head">
+          <h2>{{ section.label }}</h2>
+          <span>{{ section.cards.length }} 张卡片</span>
+        </div>
         <div class="card-grid">
-          <article v-for="card in group.cards" :key="card.metric" class="long-card glass-card" role="button" tabindex="0" :aria-label="`${card.label}，${card.trend_summary}。点击查看指标趋势`" @click="navigate(`/metric/${card.metric}`, { window: windowKey })" @keydown.enter="navigate(`/metric/${card.metric}`, { window: windowKey })" @keydown.space.prevent="navigate(`/metric/${card.metric}`, { window: windowKey })">
-            <div class="card-head"><div><h3>{{ card.label }}</h3><p>{{ card.is_core ? '核心指标' : '辅助指标' }}<template v-if="card.sparse"> · 稀疏</template></p></div><span class="trend-pill" :class="tone(card)">{{ card.trend_summary }}</span></div>
-            <div class="card-value">{{ formatMetricValue(card.current_value, card.unit) }}</div>
-            <div class="card-compare"><span v-if="card.reference_value !== null">上一周期 {{ formatMetricValue(card.reference_value, card.unit) }}</span><span v-if="card.difference_percent !== null"> {{ card.difference_percent > 0 ? '+' : '' }}{{ card.difference_percent.toFixed(1) }}%</span></div>
-            <TrendMiniChart :points="card.sparkline" :label="card.label" :height="48" />
-            <div class="card-foot"><span>有效 {{ card.valid_days }}/{{ card.calendar_days }} 天（{{ formatPercentRatio(card.coverage_ratio) }}）</span><span v-if="card.sparse || !card.sufficient">样本 {{ formatNumber(card.sample_count, 0) }} · 最低 {{ card.minimum_valid_days }} 天</span></div>
-            <p v-if="!card.sufficient" class="insufficient-note">数据不足：不给出趋势结论，不补 0。</p>
-          </article>
+          <TrendCardItem
+            v-for="card in section.cards"
+            :key="card.key"
+            :card="card"
+            @open="openMetric"
+          />
         </div>
       </section>
 
       <section class="annual-panel glass-card">
-        <div class="section-head"><div><h2>年度独立复算（2024–2026）</h2><p>年度值按日历年独立计算；不完整年度与设备切换均已标注。</p></div></div>
-        <div class="annual-scroll">
-          <table class="annual-table"><thead><tr><th>指标</th><th>年</th><th>统计</th><th>年度值</th><th>中位</th><th>有效天</th><th>年度完整性</th></tr></thead><tbody>
-            <template v-for="[metric, item] in annualByMetric" :key="metric"><tr v-for="year in item.years" :key="year.year"><td>{{ item.label }}</td><td>{{ year.year }}</td><td>{{ year.statistic === 'sum' ? '日值之和' : '日均值 mean' }}</td><td>{{ formatNumber(year.value, 2) }} {{ item.unit }}</td><td>{{ formatNumber(year.median, 2) }}</td><td>{{ year.days }}</td><td><span class="completeness" :class="{ partial: !year.complete }">{{ year.complete ? '完整年度' : '不完整年度' }}</span></td></tr></template>
-          </tbody></table>
+        <div class="section-head">
+          <div>
+            <h2>年度独立复算（2024–2026）</h2>
+            <p>年度值按日历年独立计算；不完整年度与设备切换均已标注。</p>
+          </div>
         </div>
-        <ul class="notes"><li v-for="note in payload.annual_notes" :key="note">{{ note }}</li><li>{{ payload.device_note }}</li></ul>
+        <div class="annual-scroll">
+          <table class="annual-table">
+            <thead>
+              <tr><th>指标</th><th>年</th><th>统计</th><th>年度值</th><th>中位</th><th>有效天</th><th>年度完整性</th></tr>
+            </thead>
+            <tbody>
+              <template v-for="[metric, item] in annualByMetric" :key="metric">
+                <tr v-for="year in item.years" :key="year.year">
+                  <td>{{ item.label }}</td>
+                  <td>{{ year.year }}</td>
+                  <td>{{ year.statistic === 'sum' ? '日值之和' : '日均值 mean' }}</td>
+                  <td>{{ formatNumber(year.value, 2) }} {{ item.unit }}</td>
+                  <td>{{ formatNumber(year.median, 2) }}</td>
+                  <td>{{ year.days }}</td>
+                  <td>
+                    <span class="completeness" :class="{ partial: !year.complete }">
+                      {{ year.complete ? '完整年度' : '不完整年度' }}
+                    </span>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+        <ul class="notes">
+          <li v-for="note in payload.annual_notes" :key="note">{{ note }}</li>
+          <li>{{ payload.device_note }}</li>
+        </ul>
       </section>
     </template>
   </div>
 </template>
 
 <style scoped>
-.trend-group { display: grid; gap: 10px; }
-.group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.group-head h2 { margin: 0; font-size: 19px; }
-.group-head span { color: var(--color-text-secondary); font-size: 11px; }
-.card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
-.long-card { padding: 16px 17px; display: grid; gap: 7px; cursor: pointer; outline: none; transition: transform .2s ease, border-color .2s ease; }
-.long-card:hover { transform: translateY(-2px); border-color: var(--color-accent); }
-.long-card:focus-visible { border-color: var(--color-accent); box-shadow: var(--shadow-focus); }
-.card-head { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
-.card-head h3 { margin: 0 0 2px; font-size: 15px; }
-.card-head p { margin: 0; color: var(--color-text-secondary); font-size: 10px; }
-.trend-pill { font-size: 10px; padding: 3px 7px; border-radius: 99px; background: var(--color-surface-muted); color: var(--color-text-secondary); text-align: right; line-height: 1.4; }
-.trend-pill.warn { background: var(--tone-warn-bg); color: var(--tone-warn-text); }
-.trend-pill.good { background: var(--tone-good-bg); color: var(--tone-good-text); }
-.trend-pill.soft { background: var(--color-accent-soft); color: var(--color-accent-strong); }
-.card-value { font-size: 25px; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; }
-.card-compare { display: flex; flex-wrap: wrap; gap: 3px 8px; color: var(--color-text-secondary); font-size: 11px; }
-.card-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 8px; color: var(--color-text-secondary); font-size: 10px; line-height: 1.45; }
-.insufficient-note { margin: 0; color: var(--tone-warn-text); font-size: 10px; }
-.annual-panel { padding: 22px 24px; }
-.annual-scroll { overflow-x: auto; }
-.annual-table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 12px; }
-.annual-table th { text-align: left; padding: 8px 8px; color: var(--color-text-secondary); font-size: 10px; border-bottom: 1px solid var(--color-border); }
-.annual-table td { padding: 8px 8px; border-bottom: 1px solid var(--color-border); font-variant-numeric: tabular-nums; }
-.completeness { display: inline-block; padding: 2px 7px; border-radius: 99px; background: var(--tone-good-bg); color: var(--tone-good-text); font-size: 10px; white-space: nowrap; }
-.completeness.partial { background: var(--tone-warn-bg); color: var(--tone-warn-text); }
-.notes { margin: 12px 0 0; padding-left: 18px; color: var(--color-text-secondary); font-size: 11px; line-height: 1.7; }
-@media (max-width: 1100px) { .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 650px) { .card-grid { grid-template-columns: 1fr; } .card-head { flex-direction: column; } .trend-pill { text-align: left; } }
+.trend-group {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.group-head h2 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.group-head span {
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.annual-panel {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.annual-scroll {
+  overflow-x: auto;
+}
+
+.annual-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+}
+
+.annual-table th {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+}
+
+.annual-table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  font-variant-numeric: tabular-nums;
+}
+
+.completeness {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--tone-good-bg);
+  color: var(--tone-good-text);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.completeness.partial {
+  background: var(--tone-warn-bg);
+  color: var(--tone-warn-text);
+}
+
+.notes {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-4);
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-relaxed);
+}
+
+@media (max-width: 1100px) {
+  .card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 </style>

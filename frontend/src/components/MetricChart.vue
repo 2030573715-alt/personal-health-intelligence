@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import * as echarts from 'echarts'
-import type { EChartsOption, EChartsType } from 'echarts'
 
+/* The same engine the Trends charts use, registered once with only the
+   pieces the app draws. Importing `echarts` whole here would put a second
+   copy of the library in the bundle alongside that registry. */
+import { init, type ChartOption, type EChartsType } from '../charts/echarts'
+import { chartChrome, domainColor, resolveColor } from '../chartTheme'
 import { formatMetricValue, formatNumber } from '../utils/format'
 
 export interface MetricChartPoint {
@@ -15,6 +18,8 @@ const props = withDefaults(
     points: MetricChartPoint[]
     label: string
     unit: string
+    /** the metric this series is, so the line takes its family's colour */
+    metric?: string
     referenceValue?: number | null
     baselineCenter?: number | null
     baselineLow?: number | null
@@ -22,7 +27,7 @@ const props = withDefaults(
     deviceMarkers?: Array<{ date: string; label: string }>
     height?: number
   }>(),
-  { referenceValue: null, baselineCenter: null, baselineLow: null, baselineHigh: null, deviceMarkers: () => [], height: 320 },
+  { metric: '', referenceValue: null, baselineCenter: null, baselineLow: null, baselineHigh: null, deviceMarkers: () => [], height: 320 },
 )
 
 const chartRoot = ref<HTMLDivElement | null>(null)
@@ -31,28 +36,30 @@ let resizeObserver: ResizeObserver | null = null
 
 function markLines(): Array<Record<string, unknown>> {
   const items: Array<Record<string, unknown>> = []
+  const warning = resolveColor('var(--color-warning)')
+  const info = resolveColor('var(--color-info)')
   if (props.referenceValue !== null) {
     items.push({
       yAxis: props.referenceValue,
       name: '参考周期中位数',
-      lineStyle: { color: '#d39c37', type: 'dashed', width: 1.5 },
-      label: { formatter: '参考周期', position: 'insideEndTop', color: '#936718', fontSize: 10 },
+      lineStyle: { color: warning, type: 'dashed', width: 1.5 },
+      label: { formatter: '参考周期', position: 'insideEndTop', color: warning, fontSize: 10 },
     })
   }
   if (props.baselineCenter !== null) {
     items.push({
       yAxis: props.baselineCenter,
       name: '个人基线中心',
-      lineStyle: { color: '#6f64c9', type: 'dotted', width: 1.5 },
-      label: { formatter: '基线中心', position: 'insideEndTop', color: '#564da6', fontSize: 10 },
+      lineStyle: { color: info, type: 'dotted', width: 1.5 },
+      label: { formatter: '基线中心', position: 'insideEndTop', color: info, fontSize: 10 },
     })
   }
   for (const marker of props.deviceMarkers ?? []) {
     items.push({
       xAxis: marker.date,
       name: marker.label,
-      lineStyle: { color: '#8b5cf6', type: 'dashed', width: 1.5 },
-      label: { formatter: '设备', position: 'insideEndTop', color: '#6d28d9', fontSize: 10 },
+      lineStyle: { color: info, type: 'dashed', width: 1.5 },
+      label: { formatter: '设备', position: 'insideEndTop', color: info, fontSize: 10 },
     })
   }
   return items
@@ -61,9 +68,12 @@ function markLines(): Array<Record<string, unknown>> {
 function renderChart(): void {
   if (!chartRoot.value) return
   if (!chart) {
-    chart = echarts.init(chartRoot.value, undefined, { renderer: 'canvas' })
+    chart = init(chartRoot.value, undefined, { renderer: 'canvas' })
   }
-  const option: EChartsOption = {
+  const chrome = chartChrome()
+  /* the same colour this metric has on its Trends card */
+  const color = domainColor(props.metric)
+  const option: ChartOption = {
     animationDuration: 260,
     grid: { left: 58, right: 28, top: 20, bottom: 42 },
     tooltip: {
@@ -76,15 +86,15 @@ function renderChart(): void {
       type: 'category',
       boundaryGap: false,
       data: props.points.map((point) => point.date),
-      axisLine: { lineStyle: { color: '#c9d5e7' } },
+      axisLine: { lineStyle: { color: chrome.grid } },
       axisTick: { show: false },
-      axisLabel: { color: '#738199', fontSize: 10, hideOverlap: true },
+      axisLabel: { color: chrome.axis, fontSize: 10, hideOverlap: true },
     },
     yAxis: {
       type: 'value',
       scale: true,
-      splitLine: { lineStyle: { color: '#e9eff8' } },
-      axisLabel: { color: '#738199', fontSize: 10, formatter: (value: number) => formatNumber(Number(value), 1) },
+      splitLine: { lineStyle: { color: chrome.grid } },
+      axisLabel: { color: chrome.axis, fontSize: 10, formatter: (value: number) => formatNumber(Number(value), 1) },
     },
     series: [
       {
@@ -95,9 +105,9 @@ function renderChart(): void {
         showSymbol: props.points.length <= 14,
         symbolSize: 5,
         smooth: false,
-        lineStyle: { color: '#2562ce', width: 2.2 },
-        itemStyle: { color: '#2562ce' },
-        areaStyle: { color: 'rgba(71, 127, 231, 0.08)' },
+        lineStyle: { color, width: 2.2 },
+        itemStyle: { color },
+        areaStyle: { color, opacity: 0.08 },
         markLine: {
           silent: true,
           symbol: 'none',
@@ -107,7 +117,7 @@ function renderChart(): void {
           props.baselineLow != null && props.baselineHigh != null
             ? {
                 silent: true,
-                itemStyle: { color: 'rgba(111, 100, 201, 0.08)' },
+                itemStyle: { color: chrome.band },
                 data: [[{ yAxis: props.baselineLow }, { yAxis: props.baselineHigh }]],
               }
             : undefined,

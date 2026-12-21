@@ -79,7 +79,7 @@ onMounted(() => { if (!series.value && !loading.value) void load() })
 
       <section v-if="series.sufficient" class="chart-panel glass-card">
         <div class="section-head"><div><h2>每日值走势</h2><p>点只来自后端真实 daily_metrics；虚线/带来自个人基线；空白日期不补 0。</p></div></div>
-        <MetricChart :points="chartPoints" :label="definition.label" :unit="definition.unit" :baseline-center="baseline?.center_value ?? null" :baseline-low="baseline?.dispersion_low ?? null" :baseline-high="baseline?.dispersion_high ?? null" :device-markers="deviceMarkers" :height="330" />
+        <MetricChart :points="chartPoints" :label="definition.label" :unit="definition.unit" :metric="metric" :baseline-center="baseline?.center_value ?? null" :baseline-low="baseline?.dispersion_low ?? null" :baseline-high="baseline?.dispersion_high ?? null" :device-markers="deviceMarkers" :height="330" />
         <p v-if="baseline" class="muted small">参考带：{{ baseline.window }} 基线（中心 {{ formatMetricValue(baseline.center_value, baseline.unit) }}，P25–P75 {{ formatMetricValue(baseline.dispersion_low, baseline.unit) }} ~ {{ formatMetricValue(baseline.dispersion_high, baseline.unit) }}；有效 {{ baseline.valid_day_count }} 天）。</p>
       </section>
       <StatePanel v-else kind="empty" title="数据不足，未绘制趋势图" :message="`本窗口有效 ${series.valid_days} 天，最低要求 ${series.minimum_valid_days} 天；不展示趋势方向或周期比较，也不补 0。`" />

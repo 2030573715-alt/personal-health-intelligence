@@ -225,7 +225,28 @@ await tap(await blankPoint(0, -140)); await sleep(1000)
 check('a real click on the air outside the band settles it back', (JSON.parse(await ev(MID))).name === '总分', JSON.parse(await ev(MID)))
 
 /* ── a burst: four clicks, no pause, must end on the last ─────────────── */
-for (let i = 0; i < 4; i++) { const p = await hitPoint(i); await tap(p); await sleep(90) }
+/* The ring turns and slides while it is clicked, so a point looked up before
+   the press can be off the segment by the time the press arrives. The probe
+   therefore records what the browser actually delivered each press to, and
+   looks the point up again when the press missed the segment it aimed at.
+   What is asserted is the ring's state after four presses that all landed;
+   a press that landed on the background is a probe miss, not a ring fault. */
+await ev(`(function () { window.__pressed = []; document.addEventListener('mousedown', (e) => { window.__pressed.push(Array.from(document.querySelectorAll('.ring-hit')).indexOf(e.target)); }, true); return true; })()`)
+const burstLanded = []
+for (let i = 0; i < 4; i++) {
+  let landed = -1
+  for (let attempt = 0; attempt < 4 && landed !== i; attempt++) {
+    const p = await hitPoint(i)
+    if (!p) break
+    const seen = (await ev('window.__pressed.length'))
+    await tap(p)
+    const target = JSON.parse(await ev(`JSON.stringify(window.__pressed.slice(${seen}))`))[0]
+    if (target === i) landed = i
+  }
+  burstLanded.push(landed)
+  await sleep(90)
+}
+check('a burst: every press landed on the segment it aimed at', burstLanded.join(',') === '0,1,2,3', burstLanded)
 await sleep(1300)
 const burstMid = JSON.parse(await ev(MID)); const burstRing = JSON.parse(await ev(RING)); const burstGeom = JSON.parse(await ev(GEOM))
 check('a burst of four clicks ends on the last segment, turned to three o\'clock', burstMid.name === '压力' && burstRing[3].pressed === 'true' && offTarget(burstRing[3].mid + burstGeom.turnDeg) < 0.5 && burstGeom.panel?.name === '心理与压力状态', { mid: burstMid, turn: burstGeom.turnDeg, panel: burstGeom.panel?.name })
@@ -277,14 +298,53 @@ s = await state()
 check('sparse vo2max 30d hides chart and shows data-insufficient message', !s.hasCanvas && await ev(`document.body.innerText.includes('数据不足，未绘制趋势图')`), s)
 await shot('metric-vo2max-insufficient-desktop')
 
+/* ── Trends: the charts, and what they must not do ─────────────────────── */
 await go('#/longevity?window=90'); await waitFor('长期趋势')
 s = await state(); console.log('longevity', JSON.stringify(s))
-check('longevity groups cards and annual table are present', (await ev(`document.querySelectorAll('.trend-group').length`)) >= 5 && (await ev(`document.querySelectorAll('.long-card').length`)) === 24 && !s.errorText && s.scrollWidth <= s.innerWidth, await ev(`document.querySelectorAll('.long-card').length`))
+const TRENDS = `JSON.stringify({
+  cards: document.querySelectorAll('.trend-card').length,
+  empty: document.querySelectorAll('.trend-card.is-empty').length,
+  drawn: document.querySelectorAll('.trend-card canvas').length,
+  titles: Array.from(document.querySelectorAll('.trend-card h3')).map((h) => h.textContent),
+  wide: Array.from(document.querySelectorAll('.trend-card.is-wide h3')).map((h) => h.textContent),
+  figures: Array.from(document.querySelectorAll('.trend-card .figure-value')).map((f) => f.textContent),
+  banded: Array.from(document.querySelectorAll('.trend-card')).filter((c) => (c.textContent || '').includes('个人基线四分位区间')).length,
+  clipped: Array.from(document.querySelectorAll('.trend-card h3')).filter((h) => h.scrollWidth > h.clientWidth + 1).map((h) => h.textContent),
+  shapes: Array.from(document.querySelectorAll('.trend-card .trend-chart')).map((d) => { const l = d.getAttribute('aria-label') || ''; return /柱状图/.test(l) ? 'bar' : /折线图/.test(l) ? 'line' : /点阵图/.test(l) ? 'scatter' : l.includes('每晚睡眠') ? 'stack' : l.includes('四个维度') ? 'radar' : 'other'; }),
+  /* the backend's own codes for a unit; a symbol like mL/min·kg is read as
+     itself and is not one of them */
+  unitCode: Array.from(document.querySelectorAll('.trend-card .trend-chart')).map((d) => d.getAttribute('aria-label') || '').filter((l) => ['count/min', 'dBASPL', 'km/h'].some((code) => l.includes(code))),
+})`
+const trends = JSON.parse(await ev(TRENDS))
+check('longevity groups cards and annual table are present', (await ev(`document.querySelectorAll('.trend-group').length`)) >= 5 && trends.cards === 23 && !s.errorText && s.scrollWidth <= s.innerWidth, trends)
+/* every card with data has a chart, and every card without data says so */
+check('longevity: each card either draws a chart or explains why it has none', trends.drawn + trends.empty === trends.cards && trends.empty > 0, { drawn: trends.drawn, empty: trends.empty })
+/* the point of the page: the charts are not all the same shape */
+check('longevity: the charts are chosen by data, not all one kind', ['bar', 'line', 'scatter', 'stack', 'radar'].every((k) => trends.shapes.includes(k)), trends.shapes.reduce((a, k) => ({ ...a, [k]: (a[k] || 0) + 1 }), {}))
+/* a chart's name is read out by a screen reader, so the unit is spoken in
+   Chinese rather than read as the backend's code */
+check('longevity: no chart name speaks a unit as a code', trends.unitCode.length === 0, trends.unitCode)
+/* one card for the night, not a card per stage */
+check('longevity: the sleep stages share one card, and the routine card is an empty state', trends.titles.includes('睡眠总时长') && !trends.titles.includes('核心睡眠') && !trends.titles.includes('深睡') && trends.titles.includes('作息规律'), trends.titles)
+check('longevity: the radar and the sleep stack take the row', trends.wide.includes('四维得分') && trends.wide.includes('睡眠总时长'), trends.wide)
+check('longevity: no metric name is cut off', trends.clipped.length === 0, trends.clipped)
 await shot('longevity-desktop')
+/* A tooltip must print what the backend sent. The reader is pointed at a day
+   with a value and the tooltip text is read back, then compared with the
+   API's own value for that date. The tooltip prints two decimals, so the API
+   value is compared at that precision rather than by string identity. */
+await ev(`Array.from(document.querySelectorAll('.trend-card')).find((c) => (c.querySelector('h3') || {}).textContent === '静息心率').scrollIntoView({ block: 'center' })`); await sleep(400)
+const hrBox = JSON.parse(await ev(`JSON.stringify((function () { var b = Array.from(document.querySelectorAll('.trend-card')).find((c) => (c.querySelector('h3') || {}).textContent === '静息心率').querySelector('canvas').getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; })())`))
+await move([hrBox.x + hrBox.w * 0.5, hrBox.y + hrBox.h * 0.5]); await sleep(350)
+const tipText = await ev(`(function () { var t = Array.from(document.querySelectorAll('div')).filter((d) => { var s = getComputedStyle(d); return s.position === 'absolute' && s.visibility === 'visible' && /^\\d{4}-\\d{2}-\\d{2}/.test((d.textContent || '').trim()) && (d.textContent || '').includes('静息心率'); }); return t.length ? (t[t.length - 1].textContent || '').replace(/\\s+/g, ' ').trim() : ''; })()`)
+const tipDate = (tipText.match(/^\d{4}-\d{2}-\d{2}/) || [''])[0]
+const tipNumber = (tipText.match(/静息心率\s*([\d,.]+)/) || ['', ''])[1].replace(/,/g, '')
+const apiValue = tipDate ? await ev(`fetch('/api/v1/v3/longevity/cards?window=90').then((r) => r.json()).then((d) => { const c = d.groups.flatMap((g) => g.cards).find((x) => x.metric === 'resting_heart_rate'); const p = c.sparkline.find((x) => x.date === ${JSON.stringify(tipDate)}); return p ? p.value : null; })`) : null
+check('trends: the tooltip shows the value the backend sent for that date', tipDate !== '' && apiValue !== null && Number(tipNumber) === Math.round(apiValue * 100) / 100, { tip: tipText, api: apiValue, read: tipNumber })
 await ev(`Array.from(document.querySelectorAll('.window-tab')).find(b=>b.textContent.includes('365 天')).click()`); await sleep(1800)
-s = await state(); check('longevity window 365 switch works', s.url.includes('window=365') && (await ev(`document.querySelectorAll('.long-card').length`)) === 24, s.url)
+s = await state(); check('longevity window 365 switch works', s.url.includes('window=365') && (await ev(`document.querySelectorAll('.trend-card').length`)) === 23, s.url)
 await ev(`Array.from(document.querySelectorAll('.window-tab')).find(b=>b.textContent.includes('全部历史')).click()`); await sleep(1800)
-check('longevity all-history window works', (await state()).url.includes('window=all') && (await ev(`document.querySelectorAll('.long-card').length`)) === 24)
+check('longevity all-history window works', (await state()).url.includes('window=all') && (await ev(`document.querySelectorAll('.trend-card').length`)) === 23)
 
 await go('#/ai'); check('AI page loads without auto generation', await waitFor('AI 洞察与对话'))
 s = await state(); console.log('ai', JSON.stringify(s))
