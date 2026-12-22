@@ -477,6 +477,19 @@ check('ai: a failed request shows the failure and no insight', !aiFailed.conclus
 await shot('ai-desktop')
 
 await go('#/profile'); await waitFor('健康档案')
+/* the AI settings sit at the foot of the page, and the key is never in the DOM */
+await waitFor('AI 设置', 12000); await sleep(1500)
+const AI_SETTINGS = JSON.parse(await ev(`JSON.stringify({
+  present: !!document.querySelector('.ai-settings'),
+  last: (function () { var kids = Array.from(document.querySelectorAll('.view-stack > *')); return kids.length > 0 && kids[kids.length - 1].classList.contains('ai-settings'); })(),
+  fields: ['ai-base-url', 'ai-model', 'ai-key'].map(function (id) { return !!document.getElementById(id); }),
+  keyIsPassword: (document.getElementById('ai-key') || {}).type === 'password',
+  keyFieldEmpty: ((document.getElementById('ai-key') || {}).value || '') === '',
+  testButton: Array.from(document.querySelectorAll('.ai-settings button')).some(function (b) { return b.textContent.includes('测试连通性'); }),
+  note: (document.querySelector('.ai-settings .field-note') || {}).textContent || '',
+})`))
+check('profile: the AI settings are the last thing on the page, with an address, a model and a key field', AI_SETTINGS.present && AI_SETTINGS.last && AI_SETTINGS.fields.every(Boolean) && AI_SETTINGS.testButton, AI_SETTINGS)
+check('profile: the key field is a password field, starts empty, and the page is told no more than its last four characters', AI_SETTINGS.keyIsPassword && AI_SETTINGS.keyFieldEmpty && (!AI_SETTINGS.note.includes('密钥') || /尾号 ….{0,4}$/.test(AI_SETTINGS.note) || AI_SETTINGS.note.includes('还没有')), { note: AI_SETTINGS.note })
 /* the source list follows the slow devices call, which took 3.6-5.7s cold:
    wait for the rows themselves rather than a fixed spell, so a slow backend
    is not read as a missing source */

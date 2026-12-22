@@ -68,3 +68,45 @@ class AIStatusOut(BaseModel):
     prompt_versions: dict[str, str]
     fallback_message: str
     privacy_notice: str
+
+
+class AISettingsOut(BaseModel):
+    """What the page is told about the AI configuration. Never the key."""
+
+    enabled: bool
+    base_url: str
+    model: str
+    has_key: bool
+    key_hint: str | None
+    #: where the key in force comes from: the page, `.env`, or nowhere
+    key_source: Literal["page", "env", "none"]
+    configured: bool
+
+
+class AISettingsUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    enabled: bool
+    base_url: str = Field(min_length=1, max_length=500)
+    model: str = Field(min_length=1, max_length=200)
+    #: omitted or null keeps the key already stored; an empty string clears it
+    api_key: str | None = Field(default=None, max_length=500)
+
+
+class AISettingsTestRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    #: what is in the form; anything left out falls back to what is stored
+    base_url: str | None = Field(default=None, max_length=500)
+    model: str | None = Field(default=None, max_length=200)
+    api_key: str | None = Field(default=None, max_length=500)
+
+
+class AISettingsTestOut(BaseModel):
+    ok: bool
+    #: what the model actually answered, when it did
+    reply: str | None = None
+    model: str | None = None
+    latency_ms: int = 0
+    error_code: str | None = None
+    error_message: str | None = None

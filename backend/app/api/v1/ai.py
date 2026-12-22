@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+import time
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from app.ai.dependencies import get_ai_provider, get_ai_settings
+from app.ai.client import ZhipuClient
+from app.ai.dependencies import get_ai_provider, get_ai_settings, reset_ai_provider
 from app.ai.errors import AIError
 from app.ai.prompts import PROMPT_VERSIONS
+from app.ai.runtime_settings import apply_overrides, key_hint, key_source, read_store, write_store
 from app.ai.service import AIService
 from app.analytics.metrics import METRICS
 from app.core.config import Settings
@@ -14,6 +18,10 @@ from app.db.session import get_db
 from app.schemas.ai import (
     AIChatOut,
     AIChatRequest,
+    AISettingsOut,
+    AISettingsTestOut,
+    AISettingsTestRequest,
+    AISettingsUpdate,
     AIStatusOut,
     HealthInsightDetailOut,
     InsightGenerateRequest,
@@ -109,6 +117,129 @@ def chat(
         prompt_version=row.prompt_version or "",
         request_id=evidence.get("request_id"),
         usage=evidence.get("usage"),
+    )
+
+
+#: what the connectivity test sends. It carries no health data at all: the
+#: point of it is to find out whether the address, the model and the key work.
+PING = "这是一次连通性测试。请只回复四个字：连通正常。"
+
+#: the answer is shown on the page, so it is cut rather than pasted whole
+REPLY_LIMIT = 200
+
+
+def _settings_out(settings) -> AISettingsOut:
+    key = settings.zhipu_api_key_value
+    return AISettingsOut(
+        enabled=settings.ai_enabled,
+        base_url=settings.zhipu_base_url,
+        model=settings.zhipu_model,
+        has_key=bool(key),
+        key_hint=key_hint(key),
+        key_source=key_source(settings),
+        configured=settings.ai_configured,
+    )
+
+
+@router.get("/settings", response_model=AISettingsOut)
+def read_ai_settings(settings=Depends(get_ai_settings)) -> AISettingsOut:
+    """The configuration in force. The key itself is never returned."""
+    return _settings_out(settings)
+
+
+@router.put("/settings", response_model=AISettingsOut)
+def write_ai_settings(
+    payload: AISettingsUpdate,
+    settings=Depends(get_ai_settings),
+) -> AISettingsOut:
+    """Keep what the page asked for, and use it from the next request on.
+
+    A key is only replaced when the page sends one: leaving it out keeps the
+    key already stored, so the address and the model can be changed without
+    typing the key again. An empty string clears it.
+    """
+    stored = read_store()
+    data: dict = {
+        "enabled": payload.enabled,
+        "base_url": payload.base_url.strip(),
+        "model": payload.model.strip(),
+    }
+    if payload.api_key is not None:
+        data["api_key"] = payload.api_key.strip()
+    elif isinstance(stored.get("api_key"), str):
+        data["api_key"] = stored["api_key"]
+    write_store(data)
+    # the client holds the address, the model and the key it was built with
+    reset_ai_provider()
+    return _settings_out(apply_overrides(settings))
+
+
+@router.post("/settings/test", response_model=AISettingsTestOut)
+def test_ai_settings(
+    payload: AISettingsTestRequest,
+    settings=Depends(get_ai_settings),
+) -> AISettingsTestOut:
+    """Call the model for real with what is in the form, and bring back what
+    it answered.
+
+    Anything the form leaves out falls back to what is stored, so the test
+    can be run with the key already saved and not retyped. Nothing about the
+    reader's health is sent: the whole message is `PING`.
+    """
+    # a field the form left out falls back to what is stored; a field the
+    # form sent empty is empty, and is reported as missing rather than
+    # quietly testing something the reader did not ask for
+    base_url = (settings.zhipu_base_url if payload.base_url is None else payload.base_url).strip()
+    model = (settings.zhipu_model if payload.model is None else payload.model).strip()
+    key = settings.zhipu_api_key_value if payload.api_key is None else payload.api_key.strip()
+    if not key or not model or not base_url:
+        missing = [name for name, value in (("接口地址", base_url), ("模型", model), ("API Key", key)) if not value]
+        return AISettingsTestOut(
+            ok=False,
+            model=model or None,
+            error_code="ai_not_configured",
+            error_message=f"还缺少：{'、'.join(missing)}。",
+        )
+    client = ZhipuClient(
+        api_key=key,
+        base_url=base_url,
+        model=model,
+        # a test is one short call: it neither waits a minute nor retries
+        timeout=min(30.0, settings.ai_request_timeout),
+        max_retries=0,
+        thinking=settings.ai_thinking,
+    )
+    started = time.perf_counter()
+    try:
+        result = client.complete(
+            [{"role": "user", "content": PING}],
+            max_tokens=min(64, settings.ai_max_output_tokens),
+            temperature=0.0,
+        )
+    except AIError as exc:
+        return AISettingsTestOut(
+            ok=False,
+            model=model,
+            latency_ms=int((time.perf_counter() - started) * 1000),
+            error_code=exc.code,
+            error_message=exc.message,
+        )
+    except Exception as exc:  # a client that cannot even be built
+        return AISettingsTestOut(
+            ok=False,
+            model=model,
+            latency_ms=int((time.perf_counter() - started) * 1000),
+            error_code="ai_client_error",
+            error_message=f"无法连接：{type(exc).__name__}",
+        )
+    finally:
+        client.close()
+    reply = (result.content or "").strip()
+    return AISettingsTestOut(
+        ok=True,
+        reply=reply[:REPLY_LIMIT] or None,
+        model=model,
+        latency_ms=int((time.perf_counter() - started) * 1000),
     )
 
 

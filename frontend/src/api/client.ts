@@ -105,6 +105,14 @@ export function apiPost<T>(path: string, body: unknown): Promise<T> {
   })
 }
 
+export function apiPut<T>(path: string, body: unknown): Promise<T> {
+  return apiRequest<T>(buildApiUrl(path), {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
 export function apiUpload<T>(path: string, formData: FormData): Promise<T> {
   return apiRequest<T>(buildApiUrl(path), { method: 'POST', body: formData })
 }

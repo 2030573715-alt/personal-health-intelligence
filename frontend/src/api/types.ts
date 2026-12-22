@@ -309,6 +309,45 @@ export interface AiAnswer {
   data_gaps: string[]
 }
 
+/** What the page is told about the AI configuration. Never the key itself:
+    only whether one is set and its last four characters. */
+export interface AiSettings {
+  enabled: boolean
+  base_url: string
+  model: string
+  has_key: boolean
+  key_hint: string | null
+  /** where the key in force comes from: the page, `.env`, or nowhere */
+  key_source: 'page' | 'env' | 'none'
+  configured: boolean
+}
+
+/** `api_key` left out keeps the key already stored; an empty string clears
+    it; a value replaces it. */
+export interface AiSettingsUpdate {
+  enabled: boolean
+  base_url: string
+  model: string
+  api_key?: string | null
+}
+
+/** Anything left out falls back to what is stored, so the test can run with
+    the key already saved and not retyped. */
+export interface AiSettingsTestRequest {
+  base_url?: string | null
+  model?: string | null
+  api_key?: string | null
+}
+
+export interface AiSettingsTestResult {
+  ok: boolean
+  reply: string | null
+  model: string | null
+  latency_ms: number
+  error_code: string | null
+  error_message: string | null
+}
+
 export interface AiStatus {
   enabled: boolean
   configured: boolean

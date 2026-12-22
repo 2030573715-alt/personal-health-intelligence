@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 
+import AiSettingsPanel from '../components/AiSettingsPanel.vue'
 import HealthStatus from '../components/HealthStatus.vue'
 import PageHeading from '../components/PageHeading.vue'
 import StatePanel from '../components/StatePanel.vue'
@@ -321,6 +322,10 @@ onMounted(() => {
       </section>
 
       <HealthStatus />
+
+      <!-- the last thing on the page: it is the one place that changes how
+           the AI is reached, and nothing above it depends on it -->
+      <AiSettingsPanel />
     </template>
   </div>
 </template>

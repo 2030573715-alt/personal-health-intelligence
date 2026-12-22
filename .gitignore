@@ -23,6 +23,9 @@ frontend/.vite/
 *.pem
 *.key
 
+# The AI settings the page can write: this file holds an API key
+data/ai_settings.json
+
 # Local databases
 *.db
 *.sqlite
