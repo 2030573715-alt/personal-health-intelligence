@@ -440,7 +440,9 @@ check('longevity all-history window works', (await state()).url.includes('window
 
 await go('#/ai'); check('AI page loads without auto generation', await waitFor('AI 洞察与对话'))
 s = await state(); console.log('ai', JSON.stringify(s))
-check('AI page shows V3 boundary note', await ev(`document.body.innerText.includes('AI 不参与算分')`) && !s.errorText, s)
+/* the page no longer carries a paragraph about the scoring boundary; what it
+   still has to do is load, say whether AI is available, and show no error */
+check('AI page loads, says whether AI is available, and shows no error', (await ev(`(document.querySelector('.status-pill') || {}).textContent || ''`)).includes('AI') && !s.errorText, { pill: await ev(`(document.querySelector('.status-pill') || {}).textContent || ''`) })
 
 /* ── AI: the answer is read, and read once ─────────────────────────────── */
 await sleep(1500)

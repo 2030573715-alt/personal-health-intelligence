@@ -230,8 +230,6 @@ onMounted(() => {
       </template>
     </PageHeading>
 
-    <p class="notice notice-warning">评分由后端确定性规则计算，AI 不参与算分。可先在 <a href="#/dashboard">当前状态</a> 查看四维结果与数据覆盖；AI 回答只作证据解释，不是诊断。</p>
-
     <StatePanel v-if="initialLoading" kind="loading" title="正在读取 AI 状态与洞察历史" />
     <StatePanel
       v-else-if="initialError"
@@ -252,7 +250,6 @@ onMounted(() => {
         <div class="generator-grid">
           <div class="generator-card">
             <h3>7 天健康周报</h3>
-            <p>读取 V3.0 四维评分（总分/各维/覆盖/缺失维度），结合趋势证据；数据不足必须明确说明。每周需用户主动点击，不会自动生成。</p>
             <button
               type="button"
               class="btn btn-primary"
@@ -265,7 +262,6 @@ onMounted(() => {
 
           <div class="generator-card">
             <h3>指标趋势解读</h3>
-            <p>选择一个指标和窗口，读取当前/参考周期与基线偏离；不把相关性说成因果。</p>
             <div class="generator-controls">
               <label for="ai-metric">指标</label>
               <select id="ai-metric" v-model="selectedMetric" class="select-control" :disabled="generating">
@@ -303,7 +299,6 @@ onMounted(() => {
         <div class="section-head">
           <div>
             <h2>用自然语言问数据</h2>
-            <p>AI 只能通过后端只读工具获取个人数据；没有证据时会明确说数据不足。</p>
           </div>
         </div>
         <form class="chat-form" @submit.prevent="submitQuestion">
@@ -411,7 +406,7 @@ onMounted(() => {
   </div>
 </template>
 
-<style scoped><style scoped>
+<style scoped>
 
 
 .generator-grid {
@@ -434,12 +429,6 @@ onMounted(() => {
 .generator-card h3 {
   color: var(--color-text-primary);
   font-size: var(--font-size-lg);
-}
-
-.generator-card p {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-relaxed);
 }
 
 .generator-card .btn {
