@@ -103,22 +103,22 @@ describe('WeightedHealthRing', () => {
 
   it('asks the page to pick, to switch and to settle back', async () => {
     const wrapper = ring()
-    await wrapper.findAll('.ring-hit')[1]?.trigger('click')
+    await wrapper.findAll('.ring-hit')[1]?.trigger('pointerdown')
     expect(wrapper.emitted('update:selected')).toEqual([['exercise']])
 
     // the same segment again is the way back
     await wrapper.setProps({ selected: 'exercise', turn: -108 })
-    await wrapper.findAll('.ring-hit')[1]?.trigger('click')
+    await wrapper.findAll('.ring-hit')[1]?.trigger('pointerdown')
     expect(wrapper.emitted('update:selected')?.at(-1)).toEqual([null])
 
     // the ring's own background: the hole, or the air between segments
-    await wrapper.find('.ring-stage').trigger('click')
+    await wrapper.find('.ring-stage').trigger('pointerdown')
     expect(wrapper.emitted('update:selected')?.at(-1)).toEqual([null])
   })
 
   it('does not ask for anything when nothing is picked and the background is clicked', async () => {
     const wrapper = ring()
-    await wrapper.find('.ring-stage').trigger('click')
+    await wrapper.find('.ring-stage').trigger('pointerdown')
     expect(wrapper.emitted('update:selected')).toBeUndefined()
   })
 

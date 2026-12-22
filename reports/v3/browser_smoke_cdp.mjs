@@ -170,7 +170,7 @@ const stressHit = (await ev(`document.querySelectorAll('.ring-hit')[3].getAttrib
 check('the hit area reaches past the visible band, so a narrow segment is not a narrow target', (await under(await at(342, 126))) === stressHit && (await under(await at(342, 140))) !== stressHit, { inside: await under(await at(342, 126)), outside: await under(await at(342, 140)) })
 
 /* ── pick a segment ────────────────────────────────────────────────────── */
-await ev(`document.querySelectorAll('.ring-hit')[1].dispatchEvent(new MouseEvent('click',{bubbles:true}))`)
+await ev(`document.querySelectorAll('.ring-hit')[1].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`)
 await sleep(1000)
 const picked = JSON.parse(await ev(MID)); const pickedRing = JSON.parse(await ev(RING)); const geom = JSON.parse(await ev(GEOM))
 console.log('picked', JSON.stringify(picked)); console.log('geom', JSON.stringify(geom))
@@ -196,7 +196,7 @@ check('picked: the factors are the stored ones, in weight order, with their stor
 await shot('now-exercise-desktop')
 
 /* ── pick again: back to the total ────────────────────────────────────── */
-await ev(`document.querySelectorAll('.ring-hit')[1].dispatchEvent(new MouseEvent('click',{bubbles:true}))`)
+await ev(`document.querySelectorAll('.ring-hit')[1].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`)
 await sleep(1000)
 const back = JSON.parse(await ev(MID)); const backGeom = JSON.parse(await ev(GEOM))
 check('picked again: settles back to the overall score and the change cards', back.label === '总分 69.0' && back.name === '总分' && back.keys.join('|') === '恢复65.4|运动81.3|行为62.5|压力59.4' && (await ev(`document.querySelectorAll('.change-card').length`)) === 3 && !(await state()).url.includes('dimension='), back)
@@ -247,10 +247,26 @@ for (let i = 0; i < 4; i++) {
   await sleep(90)
 }
 check('a burst: every press landed on the segment it aimed at', burstLanded.join(',') === '0,1,2,3', burstLanded)
+
 await sleep(1300)
 const burstMid = JSON.parse(await ev(MID)); const burstRing = JSON.parse(await ev(RING)); const burstGeom = JSON.parse(await ev(GEOM))
 check('a burst of four clicks ends on the last segment, turned to three o\'clock', burstMid.name === '压力' && burstRing[3].pressed === 'true' && offTarget(burstRing[3].mid + burstGeom.turnDeg) < 0.5 && burstGeom.panel?.name === '心理与压力状态', { mid: burstMid, turn: burstGeom.turnDeg, panel: burstGeom.panel?.name })
-await ev(`document.querySelectorAll('.ring-hit')[3].dispatchEvent(new MouseEvent('click',{bubbles:true}))`); await sleep(900)
+await ev(`document.querySelectorAll('.ring-hit')[3].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`); await sleep(900)
+
+/* A press that starts on one segment and releases over the next — which is
+   what the ring's own turning does to a second press — must still pick the
+   segment it started on. Delivering the pick on the click instead sent it to
+   the ring's background, and the press was lost. */
+await ev(`document.querySelectorAll('.ring-hit')[0].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`); await sleep(1200)
+const straddleDown = await hitPoint(1)
+await move(straddleDown); await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: straddleDown[0], y: straddleDown[1], button: 'left', buttons: 1, clickCount: 1 })
+await sleep(260) /* the ring is turning: the next segment is moving under the pointer */
+const straddleUp = (await hitPoint(2)) ?? straddleDown
+await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: straddleUp[0], y: straddleUp[1], button: 'left', buttons: 0, clickCount: 1 })
+await sleep(1200)
+const straddleName = (JSON.parse(await ev(MID))).name
+check('a press that starts on one segment and releases over the next still picks the one it started on', straddleName === '运动', { name: straddleName, releasedOver: straddleUp })
+await ev(`document.querySelectorAll('.ring-hit')[1].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`); await sleep(1000)
 
 /* ── keyboard path ────────────────────────────────────────────────────── */
 await ev(`document.querySelectorAll('.ring-hit')[0].focus()`)
@@ -303,18 +319,24 @@ await go('#/longevity?window=90'); await waitFor('长期趋势')
 s = await state(); console.log('longevity', JSON.stringify(s))
 const TRENDS = `JSON.stringify({
   cards: document.querySelectorAll('.trend-card').length,
-  empty: document.querySelectorAll('.trend-empty').length,
+  empty: document.querySelectorAll('.trend-card.is-empty').length,
   drawn: document.querySelectorAll('.trend-card canvas').length,
   titles: Array.from(document.querySelectorAll('.trend-card h3')).map((h) => h.textContent),
-  emptyTitles: Array.from(document.querySelectorAll('.trend-empty h3')).map((h) => h.textContent),
-  /* the cards with no data sit after the ones with data, in their own strip */
-  strips: Array.from(document.querySelectorAll('.trend-group')).map((g) => {
-    var lastCard = g.querySelector('.card-grid');
-    var strip = g.querySelector('.empty-strip');
-    if (!strip) return null;
-    var cardBottom = lastCard ? lastCard.getBoundingClientRect().bottom : 0;
-    return { label: strip.querySelector('.empty-strip-label').textContent.trim(), items: strip.querySelectorAll('.trend-empty').length, below: strip.getBoundingClientRect().top >= cardBottom - 1 };
-  }).filter(Boolean),
+  emptyTitles: Array.from(document.querySelectorAll('.trend-card.is-empty h3')).map((h) => h.textContent),
+  /* a section with more than three cards is a ring, and the rest are grids */
+  sections: Array.from(document.querySelectorAll('.trend-group')).map((g) => ({
+    label: g.querySelector('h2').textContent.trim(),
+    cards: g.querySelectorAll('.trend-card').length,
+    ring: g.querySelectorAll('.car-slot').length,
+    grid: g.querySelectorAll('.card-grid .trend-card').length,
+    /* the card at the front of a ring is the first one that has data */
+    front: (function () {
+      var slots = Array.from(g.querySelectorAll('.car-slot'));
+      if (!slots.length) return null;
+      var best = slots.reduce((a, b) => (Number(b.style.zIndex || 0) > Number(a.style.zIndex || 0) ? b : a));
+      return { title: (best.querySelector('h3') || {}).textContent, empty: best.querySelector('.trend-card.is-empty') !== null };
+    })(),
+  })),
   wide: Array.from(document.querySelectorAll('.trend-card.is-wide h3')).map((h) => h.textContent),
   figures: Array.from(document.querySelectorAll('.trend-card .figure-value')).map((f) => f.textContent),
   banded: Array.from(document.querySelectorAll('.trend-card')).filter((c) => (c.textContent || '').includes('个人基线四分位区间')).length,
@@ -325,9 +347,9 @@ const TRENDS = `JSON.stringify({
   unitCode: Array.from(document.querySelectorAll('.trend-card .trend-chart')).map((d) => d.getAttribute('aria-label') || '').filter((l) => ['count/min', 'dBASPL', 'km/h'].some((code) => l.includes(code))),
 })`
 const trends = JSON.parse(await ev(TRENDS))
-check('longevity groups cards and annual table are present', (await ev(`document.querySelectorAll('.trend-group').length`)) >= 5 && trends.cards + trends.empty === 23 && !s.errorText && s.scrollWidth <= s.innerWidth, trends)
+check('longevity groups cards and annual table are present', (await ev(`document.querySelectorAll('.trend-group').length`)) >= 5 && trends.cards === 23 && !s.errorText && s.scrollWidth <= s.innerWidth, { cards: trends.cards, empty: trends.empty, drawn: trends.drawn })
 /* every card in the grid has a chart, and the rest say why they have none */
-check('longevity: each card either draws a chart or explains why it has none', trends.drawn === trends.cards && trends.empty > 0, { drawn: trends.drawn, inGrid: trends.cards, empty: trends.empty })
+check('longevity: each card either draws a chart or explains why it has none', trends.drawn + trends.empty === trends.cards && trends.empty > 0, { drawn: trends.drawn, cards: trends.cards, empty: trends.empty })
 /* the point of the page: the charts are not all the same shape */
 check('longevity: the charts are chosen by data, not all one kind', ['bar', 'line', 'scatter', 'stack', 'radar'].every((k) => trends.shapes.includes(k)), trends.shapes.reduce((a, k) => ({ ...a, [k]: (a[k] || 0) + 1 }), {}))
 /* a chart's name is read out by a screen reader, so the unit is spoken in
@@ -336,8 +358,10 @@ check('longevity: no chart name speaks a unit as a code', trends.unitCode.length
 /* one card for the night, not a card per stage */
 check('longevity: the sleep stages share one card, and the routine card is an empty state', trends.titles.includes('日均睡眠时长') && !trends.titles.includes('核心睡眠') && !trends.titles.includes('深睡') && trends.emptyTitles.includes('作息规律'), { titles: trends.titles, empty: trends.emptyTitles })
 check('longevity: the radar and the sleep stack take the row', trends.wide.includes('四维得分') && trends.wide.includes('日均睡眠时长'), trends.wide)
-/* the cards with no data are gathered at the end of their section */
-check('longevity: the cards with no data are gathered at the end of their section', trends.strips.length > 0 && trends.strips.every((s) => s.below && s.items > 0), trends.strips)
+/* more than three cards go on a ring; three or fewer stay a grid */
+check('longevity: a section with more than three cards is a ring, the rest are grids', trends.sections.every((s) => (s.cards > 3 ? s.ring === s.cards && s.grid === 0 : s.ring === 0 && s.grid === s.cards)), trends.sections)
+/* the ring opens on a card that has something to show */
+check('longevity: the front card of a ring is never an empty one', trends.sections.filter((s) => s.ring > 0).every((s) => s.front && !s.front.empty), trends.sections.filter((s) => s.ring > 0).map((s) => s.front))
 check('longevity: no metric name is cut off', trends.clipped.length === 0, trends.clipped)
 await shot('longevity-desktop')
 /* the sleep card shows the average sleep per day, and the window before it is
@@ -362,7 +386,8 @@ const sleepApi = JSON.parse(await ev(`(async function () {
     referenceMean: mean(prev.points.map(function (p) { return p.value; })),
   });
 })()`))
-check('longevity: the sleep card shows the average sleep per day, compared the same way', sleepFigure && sleepApi.dailyMean !== null && Math.abs(Number(sleepFigure.figure.replace(/[^\d.]/g, '')) - sleepApi.dailyMean) < 0.02 && Math.abs(Number(sleepFigure.reference.replace(/[^\d.]/g, '')) - sleepApi.referenceMean) < 0.02, { card: sleepFigure, api: sleepApi })
+/* the card reads in hours; the backend stores minutes */
+check('longevity: the sleep card shows the average sleep per day in hours, compared the same way', sleepFigure && sleepApi.dailyMean !== null && Math.abs(Number(sleepFigure.figure.replace(/[^\d.]/g, '')) - sleepApi.dailyMean / 60) < 0.01 && Math.abs(Number(sleepFigure.reference.replace(/[^\d.]/g, '')) - sleepApi.referenceMean / 60) < 0.01, { card: sleepFigure, api: sleepApi })
 /* A tooltip must print what the backend sent. The reader is pointed at a day
    with a value and the tooltip text is read back, then compared with the
    API's own value for that date. The tooltip prints two decimals, so the API
@@ -375,10 +400,43 @@ const tipDate = (tipText.match(/^\d{4}-\d{2}-\d{2}/) || [''])[0]
 const tipNumber = (tipText.match(/静息心率\s*([\d,.]+)/) || ['', ''])[1].replace(/,/g, '')
 const apiValue = tipDate ? await ev(`fetch('/api/v1/v3/longevity/cards?window=90').then((r) => r.json()).then((d) => { const c = d.groups.flatMap((g) => g.cards).find((x) => x.metric === 'resting_heart_rate'); const p = c.sparkline.find((x) => x.date === ${JSON.stringify(tipDate)}); return p ? p.value : null; })`) : null
 check('trends: the tooltip shows the value the backend sent for that date', tipDate !== '' && apiValue !== null && Number(tipNumber) === Math.round(apiValue * 100) / 100, { tip: tipText, api: apiValue, read: tipNumber })
+
+/* A bar chart frames the column under the pointer and steps the rest of the
+   plot back. The frame is placed from the geometry the chart itself drew, so
+   it has to sit on the bar the tooltip names. */
+const frameCheck = JSON.parse(await ev(`JSON.stringify((function () {
+  var c = Array.from(document.querySelectorAll('.trend-card')).find(function (x) { return (x.querySelector('h3') || {}).textContent === '步数'; });
+  if (!c) return null;
+  c.scrollIntoView({ block: 'center' });
+  return true;
+})())`))
+await sleep(300)
+const barBox = JSON.parse(await ev(`JSON.stringify((function () { var c = Array.from(document.querySelectorAll('.trend-card')).find(function (x) { return (x.querySelector('h3') || {}).textContent === '步数'; }); var b = c.querySelector('canvas').getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; })())`))
+await move([barBox.x + barBox.w * 0.5, barBox.y + barBox.h * 0.55]); await sleep(400)
+const frame = JSON.parse(await ev(`JSON.stringify((function () {
+  var c = Array.from(document.querySelectorAll('.trend-card')).find(function (x) { return (x.querySelector('h3') || {}).textContent === '步数'; });
+  var box = c.querySelector('.trend-chart-box');
+  var ring = box.querySelector('.bar-ring');
+  var veils = Array.from(box.querySelectorAll('.bar-veil'));
+  if (!ring) return { present: false };
+  var b = ring.getBoundingClientRect();
+  var plot = box.getBoundingClientRect();
+  return {
+    present: true,
+    opacity: Number(getComputedStyle(ring).opacity),
+    /* the frame is inside the plot, and narrower than the plot */
+    inside: b.left >= plot.left - 1 && b.right <= plot.right + 1 && b.top >= plot.top - 1 && b.bottom <= plot.bottom + 1,
+    veils: veils.map(function (v) { return Number(getComputedStyle(v).opacity); }),
+  };
+})())`))
+check('trends: a bar chart frames the column under the pointer and steps the rest back', frame && frame.present && frame.opacity === 1 && frame.inside && frame.veils.length === 2 && frame.veils.every((o) => o === 1), frame)
+await move([5, 5]); await sleep(300)
+const frameGone = JSON.parse(await ev(`JSON.stringify((function () { var c = Array.from(document.querySelectorAll('.trend-card')).find(function (x) { return (x.querySelector('h3') || {}).textContent === '步数'; }); var r = c.querySelector('.trend-chart-box .bar-ring'); return r ? Number(getComputedStyle(r).opacity) : null; })())`))
+check('trends: the frame goes when the pointer leaves', frameGone === 0, { opacity: frameGone })
 await ev(`Array.from(document.querySelectorAll('.window-tab')).find(b=>b.textContent.includes('365 天')).click()`); await sleep(1800)
-s = await state(); check('longevity window 365 switch works', s.url.includes('window=365') && (await ev(`document.querySelectorAll('.trend-card').length + document.querySelectorAll('.trend-empty').length`)) === 23, s.url)
+s = await state(); check('longevity window 365 switch works', s.url.includes('window=365') && (await ev(`document.querySelectorAll('.trend-card').length`)) === 23, s.url)
 await ev(`Array.from(document.querySelectorAll('.window-tab')).find(b=>b.textContent.includes('全部历史')).click()`); await sleep(1800)
-check('longevity all-history window works', (await state()).url.includes('window=all') && (await ev(`document.querySelectorAll('.trend-card').length + document.querySelectorAll('.trend-empty').length`)) === 23)
+check('longevity all-history window works', (await state()).url.includes('window=all') && (await ev(`document.querySelectorAll('.trend-card').length`)) === 23)
 
 await go('#/ai'); check('AI page loads without auto generation', await waitFor('AI 洞察与对话'))
 s = await state(); console.log('ai', JSON.stringify(s))
@@ -493,7 +551,7 @@ const dark = JSON.parse(await ev(`JSON.stringify({dark:matchMedia('(prefers-colo
 console.log('theme', JSON.stringify(dark))
 check('the canvas stays pure white and the cards stay light under a dark preference', dark.dark && dark.canvas === '#ffffff' && dark.body === 'rgb(255, 255, 255)' && dark.glass === 'rgba(255, 255, 255, 0.72)', dark)
 check('reduced-motion media takes effect and the ring is already at rest', dark.reduced && dark.landed && !dark.transition.includes('0.62s'), dark)
-await ev(`document.querySelectorAll('.ring-hit')[2].dispatchEvent(new MouseEvent('click',{bubbles:true}))`)
+await ev(`document.querySelectorAll('.ring-hit')[2].dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))`)
 await sleep(120)
 const reducedFirst = JSON.parse(await ev(GEOM))
 await sleep(500)

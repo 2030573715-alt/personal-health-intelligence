@@ -3,8 +3,8 @@ import { computed, onMounted, ref, watch } from 'vue'
 
 import PageHeading from '../components/PageHeading.vue'
 import StatePanel from '../components/StatePanel.vue'
+import TrendCarousel from '../components/TrendCarousel.vue'
 import TrendCardItem from '../components/TrendCardItem.vue'
-import TrendEmptyItem from '../components/TrendEmptyItem.vue'
 import { apiGet, asApiError, type ApiError } from '../api/client'
 import { fetchBaselineBands, hasBaselineWindow, type BaselineBand } from '../api/baselines'
 import { fetchV3Longevity, fetchV3Overview, type V3Dimension, type V3Longevity, type V3Window } from '../api/v3'
@@ -105,7 +105,6 @@ const sections = computed(() => {
     window: windowKey.value,
     dimensions: dimensions.value,
     bands: bands.value,
-    bandsPending: bandsPending.value,
     sleepReference: sleepReference.value,
   })
 })
@@ -152,21 +151,21 @@ function openMetric(metric: string): void {
           <h2>{{ section.label }}</h2>
           <span>{{ section.cards.length }} 张卡片</span>
         </div>
-        <div class="card-grid">
+        <!-- more than three cards go on a ring, where the front one is read
+             and the rest sit behind it; three or fewer stay a grid, where
+             everything is visible at once -->
+        <TrendCarousel
+          v-if="section.cards.length > 3"
+          :cards="section.cards"
+          @open="openMetric"
+        />
+        <div v-else class="card-grid">
           <TrendCardItem
             v-for="card in section.cards"
             :key="card.key"
             :card="card"
             @open="openMetric"
           />
-        </div>
-        <!-- the metrics with nothing to show are gathered at the end, so they
-             do not take the place of the ones that have something -->
-        <div v-if="section.emptyCards.length" class="empty-strip">
-          <span class="empty-strip-label">{{ section.emptyCards.length }} 项无记录</span>
-          <div class="empty-strip-items">
-            <TrendEmptyItem v-for="card in section.emptyCards" :key="card.key" :card="card" />
-          </div>
         </div>
       </section>
 
@@ -241,31 +240,8 @@ function openMetric(metric: string): void {
   gap: var(--space-4);
 }
 
-.empty-strip {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding-top: var(--space-3);
-  border-top: 1px dashed var(--color-border);
-}
 
-.empty-strip-label {
-  flex: none;
-  padding-top: var(--space-3);
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
-  white-space: nowrap;
-}
 
-.empty-strip-items {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  /* auto-fill, not auto-fit: an empty track keeps its width, so one item
-     stays the size of one item instead of stretching across the row */
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: var(--space-3);
-}
 
 .annual-panel {
   display: grid;
@@ -334,9 +310,5 @@ function openMetric(metric: string): void {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .empty-strip {
-    flex-direction: column;
-    gap: var(--space-2);
-  }
 }
 </style>

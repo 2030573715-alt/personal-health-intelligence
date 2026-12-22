@@ -148,7 +148,7 @@ describe('HealthOverview', () => {
     vi.spyOn(v3, 'fetchV3Dimension').mockResolvedValue(detail())
     const wrapper = mount(Harness)
     await settle()
-    await wrapper.findAll('.ring-hit')[1]?.trigger('click')
+    await wrapper.findAll('.ring-hit')[1]?.trigger('pointerdown')
     await settle()
 
     const spans = spansFor(WEIGHTS)
@@ -169,7 +169,7 @@ describe('HealthOverview', () => {
     vi.spyOn(v3, 'fetchV3Dimension').mockResolvedValue(detail())
     const wrapper = mount(Harness)
     await settle()
-    await wrapper.findAll('.ring-hit')[1]?.trigger('click')
+    await wrapper.findAll('.ring-hit')[1]?.trigger('pointerdown')
     await settle()
 
     const ends = connectorEnds(wrapper)
@@ -191,7 +191,7 @@ describe('HealthOverview', () => {
     vi.spyOn(v3, 'fetchV3Dimension').mockResolvedValue(detail())
     const wrapper = mount(Harness)
     await settle()
-    await wrapper.findAll('.ring-hit')[1]?.trigger('click')
+    await wrapper.findAll('.ring-hit')[1]?.trigger('pointerdown')
     await settle()
 
     const panel = wrapper.find('.detail')
@@ -207,7 +207,7 @@ describe('HealthOverview', () => {
     const spy = vi.spyOn(v3, 'fetchV3Dimension').mockResolvedValue(detail())
     const wrapper = mount(Harness)
     await settle()
-    await wrapper.findAll('.ring-hit')[1]?.trigger('click')
+    await wrapper.findAll('.ring-hit')[1]?.trigger('pointerdown')
     await settle()
     await settle()
 
@@ -224,7 +224,7 @@ describe('HealthOverview', () => {
 
     let previous = 0
     for (const i of [0, 1, 2, 3, 2, 0, 3]) {
-      await wrapper.findAll('.ring-hit')[i]?.trigger('click')
+      await wrapper.findAll('.ring-hit')[i]?.trigger('pointerdown')
       await settle()
       const now = turnOf(wrapper)
       expect(offTarget(midAngle(spans[i] as [number, number]) + now)).toBeCloseTo(0, 6)
@@ -242,7 +242,7 @@ describe('HealthOverview', () => {
 
     /* four picks with no pause between them, as fast as a click can come */
     for (const i of [0, 1, 2, 3]) {
-      await wrapper.findAll('.ring-hit')[i]?.trigger('click')
+      await wrapper.findAll('.ring-hit')[i]?.trigger('pointerdown')
       await nextTick()
     }
     await settle()
@@ -258,9 +258,9 @@ describe('HealthOverview', () => {
     vi.spyOn(v3, 'fetchV3Dimension').mockResolvedValue(detail())
     const wrapper = mount(Harness)
     await settle()
-    await wrapper.findAll('.ring-hit')[1]?.trigger('click')
+    await wrapper.findAll('.ring-hit')[1]?.trigger('pointerdown')
     await settle()
-    await wrapper.find('.ring-stage').trigger('click')
+    await wrapper.find('.ring-stage').trigger('pointerdown')
     await settle()
 
     expect(wrapper.find('.ring-turn').attributes('style')).toContain('rotate(0deg)')
@@ -279,10 +279,10 @@ describe('HealthOverview', () => {
     const wrapper = mount(Harness)
     await settle()
     for (const i of [3, 0, 3, 0]) {
-      await wrapper.findAll('.ring-hit')[i]?.trigger('click')
+      await wrapper.findAll('.ring-hit')[i]?.trigger('pointerdown')
       await settle()
     }
-    await wrapper.find('.ring-stage').trigger('click')
+    await wrapper.find('.ring-stage').trigger('pointerdown')
     await settle()
     expect(turnOf(wrapper) % 360).toBe(0)
   })
@@ -294,7 +294,7 @@ describe('HealthOverview', () => {
     } as DOMRect)
     const wrapper = mount(Harness)
     await settle()
-    await wrapper.findAll('.ring-hit')[1]?.trigger('click')
+    await wrapper.findAll('.ring-hit')[1]?.trigger('pointerdown')
     await settle()
 
     expect(wrapper.find('.overview-stage').classes()).not.toContain('is-side')

@@ -17,12 +17,11 @@
    - A caption says what the picture cannot: a gap in the dates, a band that
      came from a different window, stages that do not add up to the night. */
 import type { V3Dimension, V3Longevity, V3LongevityCard } from './api/v3'
-import { hasBaselineWindow, type BaselineBand } from './api/baselines'
-import { SLEEP_STAGES, chartKindFor, completeAxis, sleepStack, stackCoverage, type SeriesPoint } from './trendCharts'
+import type { BaselineBand } from './api/baselines'
+import { SLEEP_STAGES, chartKindFor, sleepStack, type SeriesPoint } from './trendCharts'
 import type { RadarDimension } from './charts/options'
 import { dimensionColor } from './dimensionColors'
 import { resolveColor } from './chartTheme'
-import { formatNumber } from './utils/format'
 
 export type CardKind = 'metric' | 'sleep' | 'radar' | 'unavailable'
 
@@ -47,14 +46,16 @@ export interface MetricCard {
   minimumValidDays: number
   sufficient: boolean
   band: BaselineBand | null
-  /** what the chart cannot show by itself */
-  notes: string[]
 }
 
 export interface SleepCard {
   key: string
   kind: 'sleep'
   label: string
+  /** every value on this card is in hours, not minutes: a night of sleep
+      read as "389 分钟" is a number to work out, and "6.49 小时" is not */
+  unit: 'h'
+  /** one row per night, in hours */
   rows: ReturnType<typeof sleepStack>
   /** the average sleep per day: the mean of the nights' totals in this
       window. The other cards show a median; a night's sleep is read as how
@@ -72,7 +73,6 @@ export interface SleepCard {
   coverageRatio: number
   minimumValidDays: number
   sufficient: boolean
-  notes: string[]
 }
 
 export interface RadarCard {
@@ -80,7 +80,6 @@ export interface RadarCard {
   kind: 'radar'
   label: string
   dimensions: RadarDimension[]
-  notes: string[]
 }
 
 export interface UnavailableCard {
@@ -96,11 +95,8 @@ export type TrendCard = MetricCard | SleepCard | RadarCard | UnavailableCard
 export interface TrendSection {
   key: string
   label: string
-  /** the cards that carry data */
+  /** every card of the section, with or without data, in the backend's order */
   cards: TrendCard[]
-  /** the cards with no data in this window, gathered at the end of the
-      section rather than spread through the grid */
-  emptyCards: UnavailableCard[]
 }
 
 function toneOf(card: V3LongevityCard): MetricCard['trendTone'] {
@@ -109,6 +105,9 @@ function toneOf(card: V3LongevityCard): MetricCard['trendTone'] {
   if (card.trend_label === 'fluctuating' || card.trend_label === 'insufficient_data') return 'soft'
   return 'neutral'
 }
+
+/** A night's sleep is shown in hours. */
+export const MINUTES_PER_HOUR = 60
 
 /** The mean of the days that have a value. A day without a record is left
     out rather than counted as a zero. */
@@ -124,46 +123,11 @@ function percentChange(current: number | null, reference: number | null): number
   return ((current - reference) / reference) * 100
 }
 
-/** A note for a gap in the dates, so a break in a line is explained rather
-    than left for the reader to guess at. */
-function gapNote(points: readonly SeriesPoint[]): string | null {
-  const missing = completeAxis(points).filter((p) => p.value === null).length
-  return missing === 0 ? null : `有 ${missing} 天没有记录，图中断开，不补 0。`
-}
-
-/** Only a line carries a band, so only a line explains one. A bar chart or a
-    scatter has no band to explain, and saying "no band was drawn" under it
-    would be a sentence about something that was never going to be there.
-    While the bands are still being fetched the answer is "not yet known", so
-    a card says nothing about a band rather than announcing a gap that is
-    about to be filled. */
-function bandNote(band: BaselineBand | null, window: string, chart: MetricCard['chart'], pending: boolean): string | null {
-  if (chart !== 'line') return null
-  if (pending) return null
-  if (band?.sufficient && band.low !== null && band.high !== null) {
-    return `浅色带为个人基线四分位区间（${band.windowLabel}，${formatNumber(band.low, 2)}–${formatNumber(band.high, 2)}）。`
-  }
-  if (band && !band.sufficient) return `${band.windowLabel}有效天数不足，未画个人基线区间。`
-  if (!hasBaselineWindow(window)) return '这个窗口没有对应的个人基线，未画区间。'
-  return '未取得个人基线区间，未画。'
-}
-
-function toMetricCard(
-  card: V3LongevityCard,
-  band: BaselineBand | null,
-  window: string,
-  bandsPending: boolean,
-): MetricCard | UnavailableCard {
+function toMetricCard(card: V3LongevityCard, band: BaselineBand | null): MetricCard | UnavailableCard {
   const chart = chartKindFor(card.metric, card.sparkline)
   if (chart === null) {
     return { key: card.metric, kind: 'unavailable', label: card.label, reason: '这个窗口里没有记录，不画图，也不补 0。' }
   }
-  const notes: string[] = []
-  const gap = gapNote(card.sparkline)
-  if (gap) notes.push(gap)
-  const bandLine = bandNote(band, window, chart, bandsPending)
-  if (bandLine) notes.push(bandLine)
-  if (!card.sufficient) notes.push('数据不足：不给出趋势结论。')
   return {
     key: card.metric,
     kind: 'metric',
@@ -183,7 +147,6 @@ function toMetricCard(
     minimumValidDays: card.minimum_valid_days,
     sufficient: card.sufficient,
     band,
-    notes,
   }
 }
 
@@ -196,27 +159,24 @@ function toSleepCard(
   if (!total || total.sparkline.length === 0) {
     return { key: 'sleep', kind: 'unavailable', label: '睡眠总时长', reason: '这个窗口里没有睡眠记录，不画图，也不补 0。' }
   }
-  const rows = sleepStack(total.sparkline, SLEEP_STAGES.map((metric) => byMetric.get(metric)?.sparkline ?? []))
-  const coverage = stackCoverage(rows)
-  const notes: string[] = []
-  if (coverage.withRemainder > 0) {
-    notes.push(
-      `${coverage.nights} 晚里有 ${coverage.withRemainder} 晚，核心、深睡、REM 合计少于总时长；` +
-        `差值是设备未能归类的睡眠，单独画出，最多 ${formatNumber(coverage.largest, 2)} 分钟。`,
-    )
-  }
-  const gap = gapNote(total.sparkline)
-  if (gap) notes.push(gap)
-  if (!total.sufficient) notes.push('数据不足：不给出趋势结论。')
+  /* the backend stores minutes; the card reads in hours */
+  const minutes = sleepStack(total.sparkline, SLEEP_STAGES.map((metric) => byMetric.get(metric)?.sparkline ?? []))
+  const rows = minutes.map((row) => ({
+    date: row.date,
+    hasTotal: row.hasTotal,
+    parts: row.parts.map((part) => (part === null ? null : part / MINUTES_PER_HOUR)),
+    remainder: row.remainder === null ? null : row.remainder / MINUTES_PER_HOUR,
+  }))
   const dailyAverage = meanOf(total.sparkline)
   const dailyAverageReference = meanOf(referencePoints)
   return {
     key: 'sleep',
     kind: 'sleep',
     label: '日均睡眠时长',
+    unit: 'h',
     rows,
-    dailyAverage,
-    dailyAverageReference,
+    dailyAverage: dailyAverage === null ? null : dailyAverage / MINUTES_PER_HOUR,
+    dailyAverageReference: dailyAverageReference === null ? null : dailyAverageReference / MINUTES_PER_HOUR,
     dailyAverageChangePercent: percentChange(dailyAverage, dailyAverageReference),
     trendSummary: total.trend_summary,
     trendTone: toneOf(total),
@@ -225,7 +185,6 @@ function toSleepCard(
     coverageRatio: total.coverage_ratio,
     minimumValidDays: total.minimum_valid_days,
     sufficient: total.sufficient,
-    notes,
   }
 }
 
@@ -233,9 +192,6 @@ function toRadarCard(dimensions: readonly V3Dimension[]): RadarCard | Unavailabl
   if (dimensions.length === 0) {
     return { key: 'radar', kind: 'unavailable', label: '四维得分', reason: '还没有评分结果，不画图。' }
   }
-  const notes = ['四个维度统一用 0–100 量尺，不自动缩放。']
-  const missing = dimensions.filter((d) => d.score === null).map((d) => d.short_label)
-  if (missing.length > 0) notes.push(`${missing.join('、')} 数据不足，未画在图上。`)
   return {
     key: 'radar',
     kind: 'radar',
@@ -248,7 +204,6 @@ function toRadarCard(dimensions: readonly V3Dimension[]): RadarCard | Unavailabl
       /* a canvas cannot paint `var(--…)`, so the token is resolved here */
       color: resolveColor(dimensionColor(d.dimension_key)),
     })),
-    notes,
   }
 }
 
@@ -273,9 +228,6 @@ export interface BuildInput {
   window: string
   dimensions: readonly V3Dimension[]
   bands: ReadonlyMap<string, BaselineBand | null>
-  /** true while the bands are still being fetched, so a card does not
-      announce a missing band that is on its way */
-  bandsPending: boolean
   /** the window before this one's daily sleep totals, so the sleep card can
       compare the same statistic it shows */
   sleepReference: readonly SeriesPoint[]
@@ -283,28 +235,19 @@ export interface BuildInput {
 
 /** Everything Trends shows, in the order it shows it. */
 export function buildTrendSections(input: BuildInput): TrendSection[] {
-  const sections: TrendSection[] = []
-  const add = (cards: TrendCard[], emptyCards: UnavailableCard[]) => (card: TrendCard): void => {
-    if (card.kind === 'unavailable') emptyCards.push(card)
-    else cards.push(card)
-  }
-
-  const overview: TrendSection = { key: 'overview', label: '四维得分', cards: [], emptyCards: [] }
-  add(overview.cards, overview.emptyCards)(toRadarCard(input.dimensions))
-  sections.push(overview)
-
+  const sections: TrendSection[] = [
+    { key: 'overview', label: '四维得分', cards: [toRadarCard(input.dimensions)] },
+  ]
   for (const group of input.payload.groups) {
     const cards: TrendCard[] = []
-    const emptyCards: UnavailableCard[] = []
-    const addHere = add(cards, emptyCards)
-    if (group.key === 'sleep') addHere(toSleepCard(group.cards, input.sleepReference))
+    if (group.key === 'sleep') cards.push(toSleepCard(group.cards, input.sleepReference))
     /* the routine factor belongs to the behaviour dimension */
-    if (group.key === 'daily_activity') addHere(ROUTINE_CARD)
+    if (group.key === 'daily_activity') cards.push(ROUTINE_CARD)
     for (const card of group.cards) {
       if (IN_SLEEP_CARD.has(card.metric)) continue
-      addHere(toMetricCard(card, input.bands.get(card.metric) ?? null, input.window, input.bandsPending))
+      cards.push(toMetricCard(card, input.bands.get(card.metric) ?? null))
     }
-    sections.push({ key: group.key, label: group.label, cards, emptyCards })
+    sections.push({ key: group.key, label: group.label, cards })
   }
   return sections
 }

@@ -91,12 +91,25 @@ function segmentLabel(d: V3Dimension | undefined): string {
   return `${d.label}，权重 ${Math.round(d.weight * 100)}%，${score}`
 }
 
+/* The pick happens on the PRESS, not on the click.
+   A click is dispatched to the nearest common ancestor of the element under
+   the pointer when it went down and the one under it when it came up. The
+   ring turns as soon as it is picked, so a press that lands on one segment
+   and releases over the next one — which is what a second press in a burst
+   does — has its click delivered to the ring's own background, and the
+   selection is reset instead of changed. Measured: a press on segment 1
+   released over segment 2 left the ring showing the overall score, with the
+   press lost entirely.
+
+   Picking on the press means the segment under the reader's finger is the
+   one that is picked, wherever the ring has turned to by the time they let
+   go. */
 function pick(i: number): void {
   const key = props.dimensions[i]?.dimension_key ?? null
   emit('update:selected', index.value === i ? null : key)
 }
 
-/* a click on the ring's own background: the hole, or the air between segments */
+/* a press on the ring's own background: the hole, or the air between segments */
 function pickNothing(): void {
   if (index.value !== null) emit('update:selected', null)
 }
@@ -131,7 +144,7 @@ onMounted(() => {
 
 <template>
   <div ref="root" class="ring" :class="{ 'is-entered': entered }" :style="slideStyle">
-    <div class="ring-stage" :style="{ width: `${props.ringWidth}px` }" @click="pickNothing">
+    <div class="ring-stage" :style="{ width: `${props.ringWidth}px` }" @pointerdown="pickNothing">
       <svg class="ring-svg" :viewBox="`0 0 ${W} ${H}`" role="group" aria-label="四维评分圆环">
         <g class="ring-turn" :style="ringStyle">
           <g
@@ -153,7 +166,7 @@ onMounted(() => {
               tabindex="0"
               :aria-pressed="index === i"
               :aria-label="segmentLabel(d)"
-              @click.stop="pick(i)"
+              @pointerdown.stop="pick(i)"
               @keydown="onKey($event, i)"
             />
           </g>

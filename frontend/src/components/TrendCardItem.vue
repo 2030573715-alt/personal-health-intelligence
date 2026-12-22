@@ -1,14 +1,14 @@
 <script setup lang="ts">
 /* One trend card. It shows what the model decided for it and nothing more:
-   the figure, the comparison, the chart, the coverage, and any note the chart
-   cannot carry by itself. */
+   the figure, the comparison, the chart and the coverage. What the chart
+   cannot say by itself is in the tooltip, not in a sentence under it. */
 import { computed, ref } from 'vue'
 
 import TrendChart from './TrendChart.vue'
-import { barOption, lineOption, radarOption, scatterOption, sleepStackOption } from '../charts/options'
+import { BAR_PLOT, STACK_PLOT, barOption, lineOption, radarOption, scatterOption, sleepStackOption } from '../charts/options'
 import { domainColor, sleepStageColors, stackSeparator } from '../chartTheme'
 import { metricIcon } from '../metricIcons'
-import type { MetricCard, TrendCard } from '../trendModel'
+import type { MetricCard, TrendCard, UnavailableCard } from '../trendModel'
 import { formatMetricValue, formatNumber, formatPercentRatio, unitLabel } from '../utils/format'
 
 const props = defineProps<{ card: TrendCard }>()
@@ -19,7 +19,7 @@ const emit = defineEmits<{ open: [metric: string] }>()
 const chartWidth = ref(0)
 
 const metric = computed(() => (props.card.kind === 'metric' ? (props.card as MetricCard) : null))
-const notes = computed(() => (props.card.kind === 'unavailable' ? [] : props.card.notes))
+const empty = computed(() => (props.card.kind === 'unavailable' ? (props.card as UnavailableCard) : null))
 
 const option = computed(() => {
   const card = props.card
@@ -30,7 +30,13 @@ const option = computed(() => {
     return scatterOption(common)
   }
   if (card.kind === 'sleep') {
-    return sleepStackOption({ rows: card.rows, colors: sleepStageColors(), separator: stackSeparator(), containerWidth: chartWidth.value })
+    return sleepStackOption({
+      rows: card.rows,
+      colors: sleepStageColors(),
+      separator: stackSeparator(),
+      containerWidth: chartWidth.value,
+      unit: card.unit,
+    })
   }
   if (card.kind === 'radar') return radarOption({ dimensions: card.dimensions, name: card.label })
   return null
@@ -40,9 +46,17 @@ const option = computed(() => {
    single series does */
 const chartHeight = computed(() => (props.card.kind === 'radar' ? 300 : 168))
 
+/* Only a bar chart frames its column. A line and a scatter have no column to
+   put a box round, and the radar has no columns at all. */
+const frame = computed(() => {
+  if (props.card.kind === 'sleep') return STACK_PLOT
+  if (props.card.kind === 'metric' && props.card.chart === 'bar') return BAR_PLOT
+  return null
+})
+
 const chartLabel = computed(() => {
   const card = props.card
-  if (card.kind === 'sleep') return '每晚睡眠时长，按核心、深睡、REM 与未归类拆分；单位分钟'
+  if (card.kind === 'sleep') return '每晚睡眠时长，按核心、深睡、REM 与未归类拆分；单位小时'
   if (card.kind === 'radar') return '四个维度得分，统一 0–100 量尺'
   if (card.kind === 'metric') {
     const shape = { bar: '柱状图', line: '折线图', scatter: '点阵图' }[card.chart]
@@ -59,11 +73,11 @@ const figure = computed(() => {
   const card = props.card
   if (card.kind === 'sleep') {
     return {
-      value: formatMetricValue(card.dailyAverage, 'min'),
+      value: formatMetricValue(card.dailyAverage, 'h'),
       reference:
         card.dailyAverageReference === null
           ? null
-          : `上一周期 ${formatMetricValue(card.dailyAverageReference, 'min')}`,
+          : `上一周期 ${formatMetricValue(card.dailyAverageReference, 'h')}`,
       change: card.dailyAverageChangePercent,
     }
   }
@@ -90,6 +104,19 @@ function open(): void {
 
 <template>
   <article
+    v-if="empty"
+    class="trend-card is-empty glass-card"
+    :aria-label="`${empty.label}：${empty.reason}`"
+  >
+    <header class="card-head">
+      <component :is="metricIcon(empty.key)" class="card-icon" :size="15" :stroke-width="1.75" aria-hidden="true" />
+      <h3>{{ empty.label }}</h3>
+    </header>
+    <p class="empty-reason">{{ empty.reason }}</p>
+  </article>
+
+  <article
+    v-else
     class="trend-card glass-card"
     :class="{ 'is-link': metric, 'is-wide': card.kind === 'radar' || card.kind === 'sleep' }"
     :role="metric ? 'button' : undefined"
@@ -122,17 +149,20 @@ function open(): void {
       </span>
     </div>
 
-    <TrendChart v-if="option" :option="option" :label="chartLabel" :height="chartHeight" @width="chartWidth = $event" />
+    <TrendChart
+      v-if="option"
+      :option="option"
+      :label="chartLabel"
+      :height="chartHeight"
+      :frame="frame"
+      @width="chartWidth = $event"
+    />
 
     <footer class="card-foot">
       <span v-if="coverage">{{ coverage }}</span>
       <span v-if="card.kind === 'metric' && !card.sufficient">最低要求 {{ card.minimumValidDays }} 天</span>
       <span v-if="card.kind === 'sleep' && !card.sufficient">最低要求 {{ card.minimumValidDays }} 天</span>
     </footer>
-
-    <ul v-if="notes.length" class="card-notes">
-      <li v-for="note in notes" :key="note">{{ note }}</li>
-    </ul>
   </article>
 </template>
 
@@ -171,8 +201,11 @@ function open(): void {
 
 .card-head {
   display: flex;
+  /* a narrow card lets the trend pill drop under the name rather than
+     squeezing the name into one character a line */
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: var(--space-2);
+  gap: var(--space-1) var(--space-2);
   min-width: 0;
 }
 
@@ -250,17 +283,6 @@ function open(): void {
   color: var(--color-text-tertiary);
   font-size: var(--font-size-xs);
   line-height: var(--line-normal);
-}
-
-.card-notes {
-  display: grid;
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
-  line-height: var(--line-normal);
-  list-style: none;
 }
 
 </style>

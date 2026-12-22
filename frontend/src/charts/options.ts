@@ -32,6 +32,11 @@ export interface BaselineBand {
 
 export const CHART_HEIGHT = 168
 
+/* The plots' insets. The frame round a bar is placed in the chart's own
+   pixels, and it needs to know where the plot starts and ends. */
+export const BAR_PLOT = { left: 44, right: 10, top: 14, bottom: 24 } as const
+export const STACK_PLOT = { left: 44, right: 10, top: 28, bottom: 24 } as const
+
 /** Short date for an axis: the year is dropped, because every axis on the
     page covers one window and the full date is in the tooltip. */
 function shortDate(date: string): string {
@@ -76,7 +81,14 @@ function valueAxis(values: readonly (number | null)[], chrome: ReturnType<typeof
   }
 }
 
-function tooltip(chrome: ReturnType<typeof chartChrome>, formatter: (params: unknown) => string) {
+function tooltip(
+  chrome: ReturnType<typeof chartChrome>,
+  formatter: (params: unknown) => string,
+  /** a bar chart frames its column, so the pointer's line is not drawn. The
+      pointer itself stays: it is what tells the tooltip which column is
+      under the reader's hand. */
+  pointerLine = true,
+) {
   return {
     trigger: 'axis' as const,
     confine: true,
@@ -85,7 +97,12 @@ function tooltip(chrome: ReturnType<typeof chartChrome>, formatter: (params: unk
     borderWidth: 1,
     padding: [6, 9] as [number, number],
     textStyle: { color: chrome.text, fontSize: 11 },
-    axisPointer: { type: 'line' as const, lineStyle: { color: chrome.axis, width: 1, type: 'dashed' as const } },
+    axisPointer: {
+      type: 'line' as const,
+      lineStyle: pointerLine
+        ? { color: chrome.axis, width: 1, type: 'dashed' as const }
+        : { opacity: 0 },
+    },
     formatter,
   }
 }
@@ -176,13 +193,13 @@ export function barOption(input: {
   const dates = axisPoints.map((p) => p.date)
   return {
     animation: false,
-    grid: { left: 44, right: 10, top: 14, bottom: 24 },
+    grid: BAR_PLOT,
     tooltip: tooltip(chrome, (raw) => {
       const [p] = asParams(raw)
       const date = p?.axisValue ?? ''
       const point = axisPoints.find((item) => item.date === date)
       return [`${date}`, `${input.label}　${formatMetricValue(point?.value ?? null, input.unit, 2)}`].join('<br/>')
-    }),
+    }, false),
     xAxis: axis(dates, chrome),
     /* a bar's length is the amount it stands for, so the axis starts at zero */
     yAxis: valueAxis(axisPoints.map((p) => p.value), chrome, true),
@@ -235,7 +252,7 @@ export function scatterOption(input: {
 export const SLEEP_STAGE_LABELS = ['核心睡眠', '深睡', 'REM 睡眠', '未归类睡眠'] as const
 
 /* the stack's own plot insets, so it can work out how wide one bar's slot is */
-const STACK_GRID = { left: 44, right: 10, top: 28, bottom: 24 }
+const STACK_GRID = STACK_PLOT
 
 /** A hairline between the parts needs a bar wide enough to still show its
     colour afterwards. On a phone the 90 nights are about 3px each, and a 1px
@@ -258,10 +275,19 @@ export function sleepStackOption(input: {
   /** the width of the box the chart is drawn in, so the separator can be
       dropped when a bar would be too narrow to survive it */
   containerWidth: number
+  /** the unit the rows are in. Minutes print one decimal, hours two: 153.2
+      minutes is 2.55 hours, and rounding that to one decimal would throw
+      away most of the reading. */
+  unit?: 'min' | 'h'
 }): ChartOption {
   const chrome = chartChrome()
   const dates = input.rows.map((r) => r.date)
   const separatorWidth = stackSeparatorWidth(input.containerWidth, input.rows.length)
+  const unit = input.unit ?? 'min'
+  const digits = unit === 'h' ? 2 : 1
+  const unitText = unit === 'h' ? '小时' : '分钟'
+  /* a part too small to see in the bar is not listed in the tooltip either */
+  const invisible = unit === 'h' ? 0.05 / 60 : 0.05
   const series = SLEEP_STAGE_LABELS.map((name, index) => ({
     name,
     type: 'bar' as const,
@@ -306,13 +332,13 @@ export function sleepStackOption(input: {
         /* a night whose stages account for the whole total has no
            unclassified part. Printing "未归类睡眠 0 分钟" would list a
            segment that is not in the bar. */
-        if (index === 3 && value <= 0.05) return
-        lines.push(`${SLEEP_STAGE_LABELS[index]}　${formatNumber(value, 1)} 分钟`)
+        if (index === 3 && value <= invisible) return
+        lines.push(`${SLEEP_STAGE_LABELS[index]}　${formatNumber(value, digits)} ${unitText}`)
       })
       if (!measured) lines.push('这一晚没有记录')
-      else lines.push(`合计　${formatNumber(total, 1)} 分钟`)
+      else lines.push(`合计　${formatNumber(total, digits)} ${unitText}`)
       return lines.join('<br/>')
-    }),
+    }, false),
     xAxis: axis(dates, chrome),
     yAxis: valueAxis(
       input.rows.flatMap((r) => [...r.parts, r.remainder]),

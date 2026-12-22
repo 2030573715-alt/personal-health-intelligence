@@ -50,10 +50,16 @@ function build(over: Partial<BuildInput> = {}) {
     window: '90',
     dimensions: DIMENSIONS,
     bands: new Map<string, BaselineBand | null>(),
-    bandsPending: false,
     sleepReference: [],
     ...over,
   })
+}
+
+/* a metric the backend returned no points for */
+const NO_POINTS = {
+  sparkline: [], current_value: null, reference_value: null, difference: null, difference_percent: null,
+  trend_label: 'insufficient_data', trend_summary: '数据不足，不作趋势判断', sufficient: false,
+  valid_days: 0, coverage_ratio: 0,
 }
 
 describe('the radar card', () => {
@@ -69,16 +75,16 @@ describe('the radar card', () => {
     ])
   })
 
-  it('says which dimension has no score rather than plotting it at zero', () => {
+  it('leaves a dimension with no score off the shape rather than plotting it at zero', () => {
     const sections = build({ dimensions: DIMENSIONS.map((d) => (d.dimension_key === 'stress' ? { ...d, score: null } : d)) })
     const radar = sections[0]?.cards[0]
-    expect(radar?.kind === 'radar' && radar.notes.join('')).toContain('压力 数据不足')
+    expect(radar?.kind === 'radar' && radar.dimensions.map((d) => [d.short, d.score])).toEqual([
+      ['恢复', 65.42], ['运动', 81.26], ['行为', 62.53], ['压力', null],
+    ])
   })
 
   it('has nothing to draw when there is no assessment', () => {
-    const sections = build({ dimensions: [] })
-    expect(sections[0]?.cards).toHaveLength(0)
-    expect(sections[0]?.emptyCards[0]?.kind).toBe('unavailable')
+    expect(build({ dimensions: [] })[0]?.cards[0]?.kind).toBe('unavailable')
   })
 })
 
@@ -90,64 +96,23 @@ describe('a metric card', () => {
     expect(metric.changePercent).toBe(11.67)
   })
 
-  it('explains a gap in the dates', () => {
+  it('carries the band the backend computed, and none when it had none', () => {
+    const withBand = build({ bands: new Map([['resting_heart_rate', BAND]]) })[1]?.cards[0] as MetricCard
+    expect(withBand.band).toBe(BAND)
+    const without = build()[1]?.cards[0] as MetricCard
+    expect(without.band).toBeNull()
+  })
+
+  it('writes no sentence on the card', () => {
+    const metric = build({ bands: new Map([['resting_heart_rate', BAND]]) })[1]?.cards[0]
+    expect(Object.keys(metric ?? {})).not.toContain('notes')
+  })
+
+  it('draws no chart for a metric with no points, and says why', () => {
     const sections = build({
-      payload: payload([{ key: 'heart_recovery', label: '心率与恢复', cards: [card({
-        metric: 'resting_heart_rate',
-        sparkline: [{ date: '2026-03-01', value: 66 }, { date: '2026-03-04', value: 68 }],
-        valid_days: 2, calendar_days: 4, coverage_ratio: 0.5,
-      })] }]),
+      payload: payload([{ key: 'exercise_fitness', label: '运动与体能', cards: [card({ metric: 'workout_count', ...NO_POINTS })] }]),
     })
-    const metric = sections[1]?.cards[0] as MetricCard
-    expect(metric.notes.join('')).toContain('有 2 天没有记录')
-    expect(metric.notes.join('')).toContain('不补 0')
-  })
-
-  it('says where the band came from', () => {
-    const sections = build({ bands: new Map([['resting_heart_rate', BAND]]) })
-    const metric = sections[1]?.cards[0] as MetricCard
-    expect(metric.band).toBe(BAND)
-    expect(metric.notes.join('')).toContain('个人基线四分位区间')
-    expect(metric.notes.join('')).toContain('64–69.75')
-  })
-
-  it('says so when the backend had too few valid days for a band', () => {
-    const sections = build({ bands: new Map([['resting_heart_rate', { ...BAND, center: null, low: null, high: null, sufficient: false }]]) })
-    const metric = sections[1]?.cards[0] as MetricCard
-    expect(metric.notes.join('')).toContain('有效天数不足')
-  })
-
-  it('says so when the window has no baseline of its own', () => {
-    const metric = build({ window: '7' })[1]?.cards[0] as MetricCard
-    expect(metric.notes.join('')).toContain('这个窗口没有对应的个人基线')
-  })
-
-  it('says nothing about a band while the bands are still on their way', () => {
-    const metric = build({ bandsPending: true })[1]?.cards[0] as MetricCard
-    expect(metric.notes.join('')).not.toContain('个人基线')
-  })
-
-  it('says nothing about a band on a chart that never carries one', () => {
-    // steps are bars: there is no band to explain, or to apologise for
-    const sections = build({
-      payload: payload([{ key: 'daily_activity', label: '日常活动', cards: [card({ metric: 'steps', category: 'daily_activity', unit: 'count' })] }]),
-      bands: new Map([['steps', BAND]]),
-    })
-    const steps = sections[1]?.cards.find((c) => c.key === 'steps') as MetricCard
-    expect(steps.chart).toBe('bar')
-    expect(steps.notes.join('')).not.toContain('个人基线')
-  })
-
-  it('draws no card at all for a metric with no points', () => {
-    const sections = build({
-      payload: payload([{ key: 'exercise_fitness', label: '运动与体能', cards: [card({
-        metric: 'workout_count', sparkline: [], current_value: null, reference_value: null,
-        difference: null, difference_percent: null, trend_label: 'insufficient_data',
-        trend_summary: '数据不足，不作趋势判断', sufficient: false, valid_days: 0, coverage_ratio: 0,
-      })] }]),
-    })
-    expect(sections[1]?.cards).toHaveLength(0)
-    const only = sections[1]?.emptyCards[0] as UnavailableCard
+    const only = sections[1]?.cards[0] as UnavailableCard
     expect(only.kind).toBe('unavailable')
     expect(only.reason).toContain('不补 0')
   })
@@ -167,8 +132,7 @@ describe('the sleep card', () => {
 
   it('is one card for the night, not a card per stage', () => {
     const sections = build({ payload: payload([sleepGroup]) })
-    const cards = sections[1]?.cards ?? []
-    const keys = cards.map((c) => c.key)
+    const keys = (sections[1]?.cards ?? []).map((c) => c.key)
     expect(keys).toEqual(['sleep', 'sleep_awake'])
     expect(keys).not.toContain('sleep_core')
     expect(keys).not.toContain('sleep_total')
@@ -181,10 +145,7 @@ describe('the sleep card', () => {
         sparkline: [{ date: '2026-11-10', value: 360 }, { date: '2026-11-11', value: 420 }, { date: '2026-11-12', value: 390 }],
       })] }]),
     })[1]?.cards[0] as SleepCard
-    /* the three nights average 390; the backend's median is 390 too here, so
-       a card that showed the median would look the same — the difference is
-       shown by the next test */
-    expect(sleep.dailyAverage).toBe(390)
+    expect(sleep.dailyAverage).toBe(6.5)
   })
 
   it('averages the days it has, and leaves out the days it has not', () => {
@@ -195,7 +156,7 @@ describe('the sleep card', () => {
       })] }]),
     })[1]?.cards[0] as SleepCard
     /* one night of the two has no record; it is not a night of zero sleep */
-    expect(sleep.dailyAverage).toBe(390)
+    expect(sleep.dailyAverage).toBe(6.5)
   })
 
   it('compares with the window before, measured the same way', () => {
@@ -206,8 +167,8 @@ describe('the sleep card', () => {
       })] }]),
       sleepReference: [{ date: '2026-11-03', value: 300 }, { date: '2026-11-04', value: 340 }],
     })[1]?.cards[0] as SleepCard
-    expect(sleep.dailyAverage).toBe(390)
-    expect(sleep.dailyAverageReference).toBe(320)
+    expect(sleep.dailyAverage).toBe(6.5)
+    expect(sleep.dailyAverageReference).toBeCloseTo(5.333333, 6)
     expect(sleep.dailyAverageChangePercent).toBeCloseTo(21.875, 6)
   })
 
@@ -217,17 +178,29 @@ describe('the sleep card', () => {
     expect(sleep.dailyAverageChangePercent).toBeNull()
   })
 
-  it('says how often the stages fall short of the total, and by how much', () => {
+  it('is in hours everywhere, the bars included', () => {
     const sleep = build({ payload: payload([sleepGroup]) })[1]?.cards[0] as SleepCard
-    expect(sleep.notes.join('')).toContain('1 晚里有 1 晚')
-    expect(sleep.notes.join('')).toContain('未能归类')
-    expect(sleep.notes.join('')).toContain('151.2')
+    expect(sleep.unit).toBe('h')
+    /* 450 minutes is 7.5 hours; the stack still reaches the night's total */
+    expect(sleep.rows[0]?.parts).toEqual([200 / 60, 50 / 60, 48.8 / 60])
+    expect(sleep.rows[0]?.remainder).toBeCloseTo(151.2 / 60, 10)
+  })
+
+  it('keeps a night with no unclassified part without one', () => {
+    const sleep = build({
+      payload: payload([{ ...sleepGroup, cards: [
+        card({ metric: 'sleep_total', category: 'sleep', unit: 'min', sparkline: [{ date: '2026-11-12', value: 300 }] }),
+        card({ metric: 'sleep_core', category: 'sleep', unit: 'min', sparkline: [{ date: '2026-11-12', value: 200 }] }),
+        card({ metric: 'sleep_deep', category: 'sleep', unit: 'min', sparkline: [{ date: '2026-11-12', value: 60 }] }),
+        card({ metric: 'sleep_rem', category: 'sleep', unit: 'min', sparkline: [{ date: '2026-11-12', value: 40 }] }),
+      ] }]),
+    })[1]?.cards[0] as SleepCard
+    expect(sleep.rows[0]?.remainder).toBeNull()
   })
 
   it('draws nothing when the window has no sleep at all', () => {
     const sections = build({ payload: payload([{ key: 'sleep', label: '睡眠', cards: [card({ metric: 'sleep_total', category: 'sleep', unit: 'min', sparkline: [] })] }]) })
-    expect(sections[1]?.cards).toHaveLength(0)
-    expect(sections[1]?.emptyCards[0]?.kind).toBe('unavailable')
+    expect(sections[1]?.cards[0]?.kind).toBe('unavailable')
   })
 })
 
@@ -237,34 +210,32 @@ describe('the routine card', () => {
     expect(ROUTINE_CARD.reason).toContain('没有逐日序列')
   })
 
-  it('sits with the behaviour metrics, among the ones with no data', () => {
+  it('sits with the behaviour metrics, in the backend order', () => {
     const sections = build({
       payload: payload([{ key: 'daily_activity', label: '日常活动', cards: [card({ metric: 'stand_hours', category: 'daily_activity', unit: 'h' })] }]),
     })
-    expect(sections[1]?.cards.map((c) => c.key)).toEqual(['stand_hours'])
-    expect(sections[1]?.emptyCards.map((c) => c.key)).toEqual(['routine'])
+    expect(sections[1]?.cards.map((c) => c.key)).toEqual(['routine', 'stand_hours'])
   })
 })
 
-describe('the cards with no data', () => {
-  it('are gathered at the end of their section, not spread through the grid', () => {
+describe('the cards of a section', () => {
+  it('are one list, with or without data, in the order the backend sent them', () => {
     const sections = build({
       payload: payload([{ key: 'exercise_fitness', label: '运动与体能', cards: [
         card({ metric: 'exercise_time', category: 'exercise_fitness', unit: 'min' }),
-        card({ metric: 'workout_count', category: 'exercise_fitness', unit: 'count', sparkline: [], current_value: null, reference_value: null, difference: null, difference_percent: null, trend_label: 'insufficient_data', trend_summary: '数据不足，不作趋势判断', sufficient: false, valid_days: 0, coverage_ratio: 0 }),
+        card({ metric: 'workout_count', category: 'exercise_fitness', unit: 'count', ...NO_POINTS }),
       ] }]),
     })
-    expect(sections[1]?.cards.map((c) => c.key)).toEqual(['exercise_time'])
-    expect(sections[1]?.emptyCards.map((c) => c.key)).toEqual(['workout_count'])
+    expect(sections[1]?.cards.map((c) => c.key)).toEqual(['exercise_time', 'workout_count'])
+    expect(sections[1]?.cards[1]?.kind).toBe('unavailable')
   })
 
-  it('are gathered even when the section has nothing else', () => {
+  it('is the backend order, so a section with no data still has its cards', () => {
     const sections = build({
       payload: payload([{ key: 'exercise_fitness', label: '运动与体能', cards: [
-        card({ metric: 'workout_count', category: 'exercise_fitness', unit: 'count', sparkline: [], current_value: null, reference_value: null, difference: null, difference_percent: null, trend_label: 'insufficient_data', trend_summary: '数据不足，不作趋势判断', sufficient: false, valid_days: 0, coverage_ratio: 0 }),
+        card({ metric: 'workout_count', category: 'exercise_fitness', unit: 'count', ...NO_POINTS }),
       ] }]),
     })
-    expect(sections[1]?.cards).toHaveLength(0)
-    expect(sections[1]?.emptyCards).toHaveLength(1)
+    expect(sections[1]?.cards).toHaveLength(1)
   })
 })
