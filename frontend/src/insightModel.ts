@@ -54,7 +54,7 @@ const CLAIM_KEYS = ['observations', 'interpretation', 'suggestions'] as const
 const HEADINGS = new Set([
   '摘要',
   '观察到的数据',
-  '可能解释（统计描述，不推断因果）',
+  'AI 的解释',
   '可尝试的生活方式建议',
   '数据不足',
 ])

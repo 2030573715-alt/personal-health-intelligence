@@ -36,4 +36,4 @@ TIMEOUT_MESSAGE = "AI 服务响应超时，已保留非 AI 趋势分析；请稍
 QUOTA_MESSAGE = "AI 服务额度暂不可用，已保留非 AI 趋势分析；请检查账户额度或稍后重试。"
 UPSTREAM_MESSAGE = "AI 服务暂不可用，已保留非 AI 趋势分析；请稍后重试。"
 INVALID_OUTPUT_MESSAGE = "AI 返回内容未通过格式/证据校验，未予采用；非 AI 趋势分析仍可使用。"
-SAFETY_MESSAGE = "AI 返回内容包含不适合展示的医疗或因果断言，已拒绝；非 AI 趋势分析仍可使用。"
+SAFETY_MESSAGE = "AI 返回内容包含原始数据或后端密钥，已拒绝；非 AI 趋势分析仍可使用。"

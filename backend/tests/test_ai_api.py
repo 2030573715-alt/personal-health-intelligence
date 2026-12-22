@@ -80,7 +80,7 @@ def test_generate_weekly_and_metric_trend_return_structured_answers(session_fact
     assert weekly_body["status"] == "success"
     assert weekly_body["insight_type"] == "weekly_summary"
     assert weekly_body["model_id"] == "fake-model"
-    assert weekly_body["prompt_version"] == "weekly-summary-v2"
+    assert weekly_body["prompt_version"] == "weekly-summary-v3"
     assert weekly_body["structured_answer"]["summary"]["text"].startswith("最近")
     assert weekly_body["evidence_json"]["request_status"] == "success"
     assert "E1" in weekly_body["evidence_json"]["evidence"]
@@ -94,7 +94,7 @@ def test_generate_weekly_and_metric_trend_return_structured_answers(session_fact
     metric_body = metric.json()
     assert metric_body["insight_type"] == "metric_trend"
     assert metric_body["metric"] == "heart_rate"
-    assert metric_body["prompt_version"] == "metric-trend-v2"
+    assert metric_body["prompt_version"] == "metric-trend-v3"
     assert len(metric_body["evidence_json"]["evidence"]) == 2
 
     listing = api_client.get("/api/v1/insights?status=success")
@@ -136,7 +136,7 @@ def test_chat_can_call_tool_then_return_validated_answer(session_factory, api_cl
     assert body["text"].startswith("摘要")
     assert body["structured_answer"]["summary"]["text"].startswith("当前心率")
     assert body["model_id"] == "fake-model"
-    assert body["prompt_version"] == "health-qa-v2"
+    assert body["prompt_version"] == "health-qa-v3"
     with session_factory() as session:
         row = session.get(HealthInsight, body["insight_id"])
         assert row is not None

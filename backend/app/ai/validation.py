@@ -12,10 +12,10 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 from app.ai.errors import AIError, INVALID_OUTPUT_MESSAGE, SAFETY_MESSAGE
 
 AI_DISCLAIMER = (
-    "本内容基于后端结构化统计并由 AI 辅助生成，仅用于个人健康数据回顾，"
+    "本内容由 AI 依据你的后端结构化健康数据生成，仅用于个人健康数据回顾，"
     "不构成医疗建议；如持续不适，请咨询专业人士。"
 )
-AI_CAUSAL_NOTE = "以上为统计描述，不推断因果关系。"
+AI_CAUSAL_NOTE = "以上内容由 AI 生成，是否成立请自行判断。"
 
 
 class Claim(BaseModel):
@@ -49,15 +49,17 @@ class AIAnswer(BaseModel):
 
 NUMBER_RE = re.compile(r"-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?")
 CITATION_RE = re.compile(r"\[?E\d+\]?", re.IGNORECASE)
-BANNED_DIAGNOSTIC_TERMS = (
-    "诊断", "确诊", "患有", "疾病", "病因", "治疗", "用药", "服药", "停药",
-    "剂量", "处方", "手术", "治愈", "癌", "糖尿病", "高血压", "心脏病",
-)
-BANNED_CAUSAL_TERMS = ("导致", "引起", "造成", "归因于", "证明了", "证明是")
-BANNED_OVERCLAIM_TERMS = (
-    "统计学上显著", "统计学上不显著", "统计学显著", "统计学不显著",
-    "统计上显著", "统计上不显著", "统计显著", "统计不显著", "显著差异", "显著性",
-)
+
+# What a reply is never allowed to contain. These are not word choices: they are
+# the reader's own raw data and the backend's own secrets, and a reply that
+# carries them is a leak rather than an answer.
+#
+# There used to be three more lists here - diagnostic words, causal words and
+# statistical-overclaim words - and any reply containing one of them was
+# rejected whole. A sentence like "睡眠不足导致静息心率升高" is an ordinary
+# thing to say about a week of data, and the whole reply was thrown away with
+# the reader left looking at an error. Whether such a sentence is right is the
+# reader's to judge, not a word list's. Those lists are gone.
 BANNED_RAW_MARKERS = ("<HealthData", "<?xml", "-----BEGIN", "BEGIN PRIVATE KEY")
 
 
@@ -151,16 +153,9 @@ def _check_numbers(text: str, evidence_ids: Iterable[str], evidence: dict[str, A
     return numbers
 
 
-def _safety_scan(text: str, secret_values: Iterable[str] = ()) -> None:
-    for token in BANNED_DIAGNOSTIC_TERMS:
-        if token in text:
-            raise AIError("ai_safety_rejected", SAFETY_MESSAGE, status_code=422)
-    for token in BANNED_CAUSAL_TERMS:
-        if token in text:
-            raise AIError("ai_safety_rejected", SAFETY_MESSAGE, status_code=422)
-    for token in BANNED_OVERCLAIM_TERMS:
-        if token in text:
-            raise AIError("ai_safety_rejected", SAFETY_MESSAGE, status_code=422)
+def _leak_scan(text: str, secret_values: Iterable[str] = ()) -> None:
+    """A reply may not carry the reader's raw data or the backend's secrets."""
+
     for token in BANNED_RAW_MARKERS:
         if token in text:
             raise AIError("ai_safety_rejected", SAFETY_MESSAGE, status_code=422)
@@ -181,7 +176,10 @@ def validate_answer(
     require_observations: bool,
     secret_values: Iterable[str] = (),
 ) -> None:
-    """Reject ungrounded numbers, unknown evidence refs, gaps and unsafe text."""
+    """Reject ungrounded numbers, unknown evidence refs, missing gaps and leaks.
+
+    What it does not do is judge the reply's wording: whether a sentence about
+    the reader's health is right is the reader's call."""
 
     known_ids = set(evidence)
     for claim in _claims(answer):
@@ -196,7 +194,7 @@ def validate_answer(
     all_text = "\n".join(
         [claim.text for claim in _claims(answer)] + list(answer.data_gaps)
     )
-    _safety_scan(all_text, secret_values)
+    _leak_scan(all_text, secret_values)
 
     if require_gaps and not answer.data_gaps:
         raise AIError("ai_invalid_output", INVALID_OUTPUT_MESSAGE, status_code=502)
@@ -248,7 +246,7 @@ def render_answer(answer: AIAnswer) -> str:
         lines.extend(f"- {claim.text}{_citation(claim)}" for claim in answer.observations)
     if answer.interpretation:
         lines.append("")
-        lines.append("可能解释（统计描述，不推断因果）")
+        lines.append("AI 的解释")
         lines.extend(f"- {claim.text}{_citation(claim)}" for claim in answer.interpretation)
     if answer.suggestions:
         lines.append("")

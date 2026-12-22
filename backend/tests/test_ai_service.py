@@ -81,7 +81,7 @@ def test_weekly_summary_success_persists_audit_and_structured_answer(session_fac
         assert row.status == "success"
         assert row.insight_type == "weekly_summary"
         assert row.model_id == "fake-model"
-        assert row.prompt_version == "weekly-summary-v2"
+        assert row.prompt_version == "weekly-summary-v3"
         assert row.period_end == END
         assert row.assessment_id is not None
         assert row.text is not None and "摘要" in row.text and "数据不足" in row.text
@@ -114,7 +114,7 @@ def test_metric_trend_success_uses_initial_metric_and_coverage_evidence(session_
     assert row.status == "success"
     assert row.insight_type == "metric_trend"
     assert row.metric == "heart_rate"
-    assert row.prompt_version == "metric-trend-v2"
+    assert row.prompt_version == "metric-trend-v3"
     assert row.text is not None
     evidence = row.evidence_json
     assert evidence["structured_answer"]["summary"]["text"] == "当前中位数 60.0 bpm，与参考周期相同。"
@@ -142,7 +142,7 @@ def test_question_answering_can_use_only_an_allowlisted_tool_then_answer(session
         )
     assert row.status == "success"
     assert row.insight_type == "health_qa"
-    assert row.prompt_version == "health-qa-v2"
+    assert row.prompt_version == "health-qa-v3"
     evidence = row.evidence_json
     assert evidence["question_sha256"]
     assert "test@example.com" not in (evidence["question_redacted"] or "")
@@ -190,7 +190,7 @@ def test_timeout_records_failed_audit_and_raises_safe_error(session_factory) -> 
         assert row.evidence_json["request_status"] == "failed"
         assert row.evidence_json["error_code"] == "ai_timeout"
         assert row.evidence_json["model_id"] == "fake-model"
-        assert row.prompt_version == "weekly-summary-v2"
+        assert row.prompt_version == "weekly-summary-v3"
 
 
 def test_invalid_output_and_safety_rejection_are_not_persisted_as_success(session_factory) -> None:
@@ -204,15 +204,29 @@ def test_invalid_output_and_safety_rejection_are_not_persisted_as_success(sessio
         row = session.get(HealthInsight, exc.value.audit_insight_id)
         assert row is not None and row.status == "failed"
 
-    diagnosis = SequenceProvider([
-        ChatResult(content=answer_json(summary="这可能诊断为高血压。"))
+    leak = SequenceProvider([
+        ChatResult(content=answer_json(summary="<?xml version=\"1.0\"?>"))
     ])
     with session_factory() as session:
         with pytest.raises(AIError) as exc:
-            AIService(session, make_settings(), diagnosis).explain_metric("heart_rate", "30")
+            AIService(session, make_settings(), leak).explain_metric("heart_rate", "30")
         assert exc.value.code == "ai_safety_rejected"
         row = session.get(HealthInsight, exc.value.audit_insight_id)
         assert row is not None and row.status == "failed"
+
+
+def test_a_reply_about_the_readers_health_is_kept_however_it_is_worded(session_factory) -> None:
+    """What the model says about the reader's health is not the backend's to
+    judge: it used to be rejected for containing a diagnostic or causal word,
+    and the reader saw an error instead of the answer."""
+    seed_heart_rate(session_factory)
+    wording = SequenceProvider([
+        ChatResult(content=answer_json(summary="这一周睡眠不足可能导致静息心率升高。"))
+    ])
+    with session_factory() as session:
+        row = AIService(session, make_settings(), wording).explain_metric("heart_rate", "30")
+        assert row.status == "success"
+        assert "导致" in (row.text or "")
 
 
 def test_weekly_summary_requires_data_gaps_when_overview_is_insufficient(session_factory) -> None:

@@ -152,7 +152,7 @@ function originLabel(origin?: string): string {
       <!-- ③ what the model made of them: an explanation, never a finding -->
       <section v-if="view.reading.length" class="reading" aria-labelledby="insight-reading">
         <h3 id="insight-reading" class="section-title">AI 的解释</h3>
-        <p class="section-note">以下不是观测结果，是模型对上面事实的可能解释，不推断因果。</p>
+        <p class="section-note">以下不是观测结果，是模型对上面事实的解释，是否成立请自行判断。</p>
         <ul class="claim-list">
           <li v-for="point in view.reading" :key="point.text">
             {{ point.text }}

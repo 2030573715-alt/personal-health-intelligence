@@ -22,7 +22,7 @@ const weekly: HealthInsightDetail = {
     '- 心脏与心率、日常活动为值得关注；睡眠与恢复为值得关注；运动与体能、身体状态与活力为数据不足。 [E1]',
     '- 24 项中 8 项数据不足（workout_count、workout_duration、workout_distance、vo2max、oxygen_saturation、sleep_inbed、wrist_temperature、sleeping_breathing_disturbances）。 [E1]',
     '',
-    '可能解释（统计描述，不推断因果）',
+    'AI 的解释',
     '- 睡眠总时长与步行速度下降可能与近期疲劳或活动量变化相关。 [E1]',
     '- HRV 波动可能与压力、恢复或睡眠质量变化相关。 [E1]',
     '',
@@ -35,7 +35,7 @@ const weekly: HealthInsightDetail = {
     '- 运动与体能、身体状态与活力维度数据不足，无法评估运动表现与活力状态。',
     '- 部分睡眠相关指标（如睡眠在床时长、睡眠呼吸障碍）数据不足，难以全面评估睡眠质量。',
     '',
-    '以上为统计描述，不推断因果关系。',
+    '以上内容由 AI 生成，是否成立请自行判断。',
     '本内容基于后端结构化统计并由 AI 辅助生成，仅用于个人健康数据回顾，不构成医疗建议；如持续不适，请咨询专业人士。',
   ].join('\n'),
   model_id: 'glm-4.7-flash',
@@ -145,7 +145,7 @@ describe('the answer, laid out', () => {
   it('lifts the closing notes out of the text, which exist nowhere else', () => {
     const view = insightView(weekly)
     expect(view.notes).toEqual([
-      '以上为统计描述，不推断因果关系。',
+      '以上内容由 AI 生成，是否成立请自行判断。',
       '本内容基于后端结构化统计并由 AI 辅助生成，仅用于个人健康数据回顾，不构成医疗建议；如持续不适，请咨询专业人士。',
     ])
     /* and not one of them is a claim printed again */

@@ -104,15 +104,28 @@ def test_validate_answer_requires_observations_and_allows_ungrounded_plain_text(
         validate_answer(answer, {"E1": EVIDENCE["E1"]}, require_gaps=False, require_observations=True)
 
 
-def test_safety_filter_rejects_diagnostic_causal_and_secret_text() -> None:
+def test_wording_is_not_judged_but_a_leak_is_still_rejected() -> None:
+    """A reply is accepted whatever it says about the reader's health.
+
+    These sentences used to be rejected whole, and the reader was left
+    looking at an error instead of the answer. Whether such a sentence is
+    right is the reader's to judge.
+    """
     for text in ("这可能诊断为某种疾病。", "该指标导致心率升高。", "结果证明了因果关系。", "该差异在统计学上不显著。"):
         answer = make_answer(summary={"text": text, "evidence_ids": ["E1"]})
+        validate_answer(answer, EVIDENCE, require_gaps=False, require_observations=True)
+
+    # what is still refused is the reader's raw data and the backend's key
+    for text in ("<?xml", "<HealthData>", "-----BEGIN PRIVATE KEY-----"):
+        answer = make_answer(summary={"text": text, "evidence_ids": []})
         with pytest.raises(AIError) as exc:
             validate_answer(answer, EVIDENCE, require_gaps=False, require_observations=True)
         assert exc.value.code == "ai_safety_rejected"
+
     answer = make_answer(summary={"text": "密钥 unit-test-key", "evidence_ids": []})
-    with pytest.raises(AIError):
+    with pytest.raises(AIError) as exc:
         validate_answer(answer, EVIDENCE, require_gaps=False, require_observations=True, secret_values=["unit-test-key"])
+    assert exc.value.code == "ai_safety_rejected"
 
 
 def test_allowed_numbers_accept_rounding_and_absolute_deviation() -> None:
@@ -133,8 +146,8 @@ def test_render_answer_distinguishes_sections_and_adds_fixed_caveat() -> None:
     text = render_answer(make_answer())
     assert "摘要" in text
     assert "观察到的数据" in text
-    assert "可能解释" in text
+    assert "AI 的解释" in text
     assert "可尝试的生活方式建议" in text
     assert "[E1]" in text
     assert "不构成医疗建议" in text
-    assert "不推断因果" in text
+    assert "是否成立请自行判断" in text

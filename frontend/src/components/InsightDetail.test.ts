@@ -27,7 +27,7 @@ const base: HealthInsightDetail = {
     '- 当前窗口趋势标签为稳定。 [E1]',
     '- 未超出个人基线。 [E1]',
     '',
-    '可能解释（统计描述，不推断因果）',
+    'AI 的解释',
     '- 心率略高可能与近期活动量或恢复状态变化相关。 [E1]',
     '- 覆盖率充分时，中位数的小幅变化可能不具实际意义。 [E2]',
     '',
@@ -35,7 +35,7 @@ const base: HealthInsightDetail = {
     '- 保持规律作息。',
     '- 关注日常压力水平。',
     '',
-    '以上为统计描述，不推断因果关系。',
+    '以上内容由 AI 生成，是否成立请自行判断。',
     '本内容基于后端结构化统计并由 AI 辅助生成，仅用于个人健康数据回顾，不构成医疗建议；如持续不适，请咨询专业人士。',
   ].join('\n'),
   structured_answer: {
@@ -100,7 +100,7 @@ describe('InsightDetail', () => {
   it('keeps what the model made of the facts apart from what was observed', () => {
     const wrapper = mount(InsightDetail, { props: { detail: base } })
     expect(wrapper.text()).toContain('AI 的解释')
-    expect(wrapper.text()).toContain('以下不是观测结果，是模型对上面事实的可能解释，不推断因果。')
+    expect(wrapper.text()).toContain('以下不是观测结果，是模型对上面事实的解释，是否成立请自行判断。')
     const observed = wrapper.find('.findings').text()
     const reading = wrapper.find('.reading').text()
     for (const claim of base.structured_answer!.interpretation) {
@@ -147,7 +147,7 @@ describe('InsightDetail', () => {
     const wrapper = mount(InsightDetail, { props: { detail: base } })
     const notes = wrapper.findAll('.closing-note')
     expect(notes).toHaveLength(2)
-    expect(notes[0]?.text()).toBe('以上为统计描述，不推断因果关系。')
+    expect(notes[0]?.text()).toBe('以上内容由 AI 生成，是否成立请自行判断。')
     expect(notes[1]?.text()).toContain('不构成医疗建议')
   })
 
