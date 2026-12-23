@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sqlite3
 from collections.abc import Sequence
 from typing import Any, Generic, TypeVar
 
@@ -10,6 +11,35 @@ from sqlalchemy.orm import Session
 from app.db.base import Base
 
 ModelT = TypeVar("ModelT", bound=Base)
+
+
+def sqlite_insert_chunk_size(
+    session: Session,
+    rows: Sequence[dict[str, Any]],
+    column_count: int | None = None,
+) -> int:
+    """Rows per multi-row INSERT, bounded by SQLite's variable limit.
+
+    The limit is a compile-time property of the SQLite library: macOS ships
+    SQLite with 250000 variables, while the official Windows Python build
+    uses 32766.  A 5000-row health sample chunk has 19 columns per row
+    (95000 bound parameters) and therefore fails on Windows with
+    ``too many SQL variables`` unless the statement is split.
+    """
+
+    if not rows:
+        return 0
+    # Use the table's full column count when supplied: SQLAlchemy also binds
+    # Python-side defaults (e.g. created_at), which are not keys in each row.
+    columns = column_count or max(len(row) for row in rows)
+    if columns <= 0:
+        return len(rows)
+    try:
+        dbapi = session.connection().connection.dbapi_connection
+        limit = int(dbapi.getlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER))
+    except (AttributeError, TypeError, ValueError):  # pragma: no cover - old DBAPI fallback
+        limit = 999
+    return max(1, (limit - 1) // columns)
 
 
 class BaseRepository(Generic[ModelT]):
@@ -70,8 +100,12 @@ class BaseRepository(Generic[ModelT]):
 
         if not rows:
             return 0
-        statement = sqlite_insert(self.model.__table__).values(list(rows))
-        statement = statement.on_conflict_do_nothing(index_elements=list(conflict_columns))
-        result = self.session.execute(statement)
+        chunk_size = sqlite_insert_chunk_size(self.session, rows, len(self.model.__table__.columns))
+        total = 0
+        for start in range(0, len(rows), chunk_size):
+            statement = sqlite_insert(self.model.__table__).values(rows[start : start + chunk_size])
+            statement = statement.on_conflict_do_nothing(index_elements=list(conflict_columns))
+            result = self.session.execute(statement)
+            total += int(result.rowcount or 0)
         self.session.flush()
-        return int(result.rowcount or 0)
+        return total

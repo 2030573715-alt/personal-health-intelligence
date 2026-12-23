@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import sqlite3
+
 import pytest
 from sqlalchemy.exc import IntegrityError
 
@@ -31,3 +33,23 @@ def test_orm_unique_source_hash_constraint(session) -> None:
         session.commit()
     session.rollback()
     assert repo.count() == 1
+
+
+def test_bulk_insert_chunks_under_windows_sqlite_variable_limit(session) -> None:
+    """A 120-row insert has 19 columns per row; with the official Windows
+    SQLite limit (999 here to reproduce it cheaply) one statement would use
+    2280 bound parameters and fail with "too many SQL variables"."""
+
+    batch_id = make_batch(session)
+    repo = HealthSampleRepository(session)
+    dbapi = session.connection().connection.dbapi_connection
+    previous = dbapi.getlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER)
+    dbapi.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, 999)
+    try:
+        rows = [sample_fields(batch_id, label=f"limit-{i}") for i in range(120)]
+        assert repo.bulk_insert_ignore_conflicts(rows) == 120
+        assert repo.count_for_batch(batch_id) == 120
+        assert repo.bulk_insert_ignore_conflicts(rows) == 0
+        assert repo.count_for_batch(batch_id) == 120
+    finally:
+        dbapi.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, previous)

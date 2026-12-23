@@ -32,8 +32,15 @@ jobs:
           python -m pip install -r backend/requirements-dev.txt
           python -m pip install pyinstaller==6.22.3
 
+      - name: Run importer regression tests on Windows
+        working-directory: backend
+        run: python -m pytest tests/test_idempotency.py tests/test_import_service.py -q
+
       - name: Build PHI.exe
         run: python desktop/build_exe.py
+
+      - name: Report Windows SQLite variable limit
+        run: python -c "import sqlite3; c=sqlite3.connect(':memory:'); print('sqlite', sqlite3.sqlite_version, 'variable_limit', c.getlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER))"
 
       - name: Check the exe
         shell: pwsh
@@ -68,6 +75,8 @@ jobs:
             $root = Invoke-WebRequest -Uri "http://127.0.0.1:8765/" -UseBasicParsing -TimeoutSec 5
             if ($root.Content -notmatch "Personal Health Intelligence") { throw "frontend page was not served" }
             Write-Host "PHI.exe is up: health=$($r.StatusCode) root=$($root.StatusCode)"
+            python desktop/smoke_import.py --base-url http://127.0.0.1:8765 --count 2000
+            if ($LASTEXITCODE -ne 0) { throw "HTTP import smoke test failed" }
             if (-not (Test-Path ".\desktop\dist\data\phi.db")) { throw "data/phi.db was not created beside the exe" }
             Get-ChildItem ".\desktop\dist\data" | Format-Table Name,Length
           } finally {

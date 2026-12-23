@@ -11,7 +11,7 @@ from app.models.activity_summary import ActivitySummary
 from app.models.health_sample import HealthSample
 from app.models.source_asset import SourceAsset
 from app.models.workout import Workout
-from app.repositories.base import BaseRepository
+from app.repositories.base import BaseRepository, sqlite_insert_chunk_size
 
 
 class HealthSampleRepository(BaseRepository[HealthSample]):
@@ -62,11 +62,15 @@ class HealthSampleRepository(BaseRepository[HealthSample]):
 
         if not rows:
             return 0
-        statement = sqlite_insert(HealthSample.__table__).values(list(rows))
-        statement = statement.on_conflict_do_nothing(index_elements=["source_hash"])
-        result = self.session.execute(statement)
+        chunk_size = sqlite_insert_chunk_size(self.session, rows, len(HealthSample.__table__.columns))
+        total = 0
+        for start in range(0, len(rows), chunk_size):
+            statement = sqlite_insert(HealthSample.__table__).values(rows[start : start + chunk_size])
+            statement = statement.on_conflict_do_nothing(index_elements=["source_hash"])
+            result = self.session.execute(statement)
+            total += int(result.rowcount or 0)
         self.session.flush()
-        return int(result.rowcount or 0)
+        return total
 
 
 class WorkoutRepository(BaseRepository[Workout]):

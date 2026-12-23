@@ -133,3 +133,46 @@ def test_import_single_xml(tmp_path: Path, session_factory) -> None:
     assert outcome.summary["source_kind"] == "xml"
     assert outcome.summary["records_inserted"] == 4
     assert outcome.summary["source_assets_seen"] == 1
+
+
+def test_import_package_respects_windows_sqlite_variable_limit(
+    tmp_path: Path, db_engine, session_factory
+) -> None:
+    """The default 5000-sample flush is 95000 parameters, above the 32766
+    limit of Windows' bundled SQLite.  Lower the limit to 999 and import a
+    synthetic package to exercise the same split end-to-end."""
+
+    import sqlite3
+
+    from sqlalchemy import event
+
+    from tests.import_fixtures import write_mini_package
+
+    def lower_limit(dbapi_connection, _connection_record) -> None:
+        dbapi_connection.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, 999)
+
+    event.listen(db_engine, "connect", lower_limit)
+    try:
+        root = write_mini_package(tmp_path)
+        records = []
+        for i in range(120):
+            records.append(
+                '<Record type="HKQuantityTypeIdentifierHeartRate" sourceName="Test Watch" '
+                'sourceVersion="1.0" creationDate="2026-12-01 08:00:05 +0800" '
+                f'startDate="2026-12-01 08:00:{i % 60:02d} +0800" '
+                f'endDate="2026-12-01 08:01:{i % 60:02d} +0800" value="{60 + i}" unit="count/min"/>'
+            )
+        xml = (
+            '<?xml version="1.0" encoding="UTF-8"?><HealthData locale="zh_CN">'
+            + "".join(records)
+            + "</HealthData>"
+        )
+        (root / "export.xml").write_text(xml, encoding="utf-8")
+
+        outcome = import_package(root, session_factory=session_factory)
+
+        assert outcome.status == "completed"
+        assert outcome.summary["records_inserted"] == 120
+        assert outcome.summary["invalid_records"] == 0
+    finally:
+        event.remove(db_engine, "connect", lower_limit)
