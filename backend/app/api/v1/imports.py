@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+import logging
 import shutil
 import tempfile
+import time
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from sqlalchemy.orm import Session, sessionmaker
 from starlette.concurrency import run_in_threadpool
 
+from app.analytics.rebuild import rebuild_analytics
 from app.core.errors import AppError
 from app.db.session import get_db, get_session_factory
 from app.importers.import_service import ImportFailed, import_package
@@ -17,6 +20,20 @@ from app.repositories import ImportBatchRepository
 from app.schemas.imports import ImportBatchList, ImportBatchOut
 
 router = APIRouter(prefix="/imports", tags=["imports"])
+logger = logging.getLogger(__name__)
+
+
+def _rebuild_after_import(session_factory: sessionmaker[Session]) -> dict:
+    """Run the deterministic analytics rebuild in the same worker thread."""
+
+    with session_factory() as session:
+        try:
+            result = rebuild_analytics(session)
+            session.commit()
+            return result
+        except Exception:
+            session.rollback()
+            raise
 
 
 def get_import_session_factory() -> sessionmaker[Session]:
@@ -96,10 +113,32 @@ async def upload_apple_health(
             ) from exc
         except PackageError as exc:
             raise AppError("invalid_package", str(exc), status_code=400) from exc
+
+        # Uploading raw samples is only half of the story: the dashboard reads
+        # daily_metrics / baselines / assessments / the V3 score snapshot.
+        # Rebuild them after the import transaction has committed, so a single
+        # "upload and import" click ends with a usable dashboard.
+        rebuild_started = time.time()
+        try:
+            await run_in_threadpool(_rebuild_after_import, session_factory)
+        except Exception as exc:
+            logger.exception("Analytics rebuild after import batch %s failed", outcome.batch_id)
+            raise AppError(
+                "analytics_rebuild_failed",
+                "健康记录已导入，但每日指标/评分重建失败；请在健康档案页重试“重新整理分析”。",
+                status_code=500,
+                details={"batch_id": outcome.batch_id},
+            ) from exc
+
         with session_factory() as session:
             batch = ImportBatchRepository(session).get(outcome.batch_id)
             if batch is None:  # pragma: no cover - defensive
                 raise AppError("import_not_found", "Import batch disappeared", status_code=500)
+            summary = dict(batch.summary_json or {})
+            summary["analytics_rebuilt"] = True
+            summary["analytics_elapsed_seconds"] = round(time.time() - rebuild_started, 2)
+            batch.summary_json = summary
+            session.commit()
             batch_response = _to_out(batch)
         return batch_response
     finally:

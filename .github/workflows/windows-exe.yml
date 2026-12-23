@@ -34,7 +34,7 @@ jobs:
 
       - name: Run importer regression tests on Windows
         working-directory: backend
-        run: python -m pytest tests/test_idempotency.py tests/test_import_service.py -q
+        run: python -m pytest tests/test_idempotency.py tests/test_import_service.py tests/test_import_api.py -q
 
       - name: Build PHI.exe
         run: python desktop/build_exe.py

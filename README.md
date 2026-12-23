@@ -154,6 +154,7 @@ cd backend
 
 - 也支持 ZIP / 单 XML；CLI 与 `POST /api/v1/imports/apple-health`（multipart `file`）共用同一导入管线。
 - 批次列表：`GET /api/v1/imports?limit=20&offset=0`；批次详情：`GET /api/v1/imports/{id}`。
+- 网页上传 `POST /api/v1/imports/apple-health` 成功后，同一请求会自动重建 daily_metrics / baselines / assessments / V3 score（真实数据约 7 秒），所以上传成功即可看到完整分析；`POST /api/v1/analytics/rebuild` 与健康档案页的“重新整理分析”按钮可单独触发重算。CLI `import` 仍只负责导入，之后需再执行 `analytics rebuild`。
 - 实际第一次导入：**1,950,277** 条 `health_samples`（42 类）、**65** 条 `workouts`、**857** 条 `activity_summaries`、**55** 条 `source_assets`；`records_skipped_nested=3`、`records_failed=0`。
 - 同一包重复导入：`records_inserted=0`、`records_skipped_duplicate=1,950,277`；Workout/ActivitySummary/source_assets 也均为 0 新插入。
 - source_assets：主 XML 1、CDA 1、ECG CSV 11、GPX 42；55 个 sha256 与 Phase 0 manifest 一致。

@@ -7,6 +7,7 @@ import PageHeading from '../components/PageHeading.vue'
 import StatePanel from '../components/StatePanel.vue'
 import V3RecordSummary from '../components/V3RecordSummary.vue'
 import StatusPill from '../components/StatusPill.vue'
+import { rebuildAnalytics } from '../api/analytics'
 import { asApiError, type ApiError } from '../api/client'
 import { fetchMetrics } from '../api/healthData'
 import { fetchImports, uploadAppleHealth } from '../api/imports'
@@ -34,6 +35,9 @@ const selectedFile = ref<File | null>(null)
 const uploading = ref(false)
 const uploadError = ref<ApiError | null>(null)
 const uploadSuccess = ref<ImportBatch | null>(null)
+const rebuilding = ref(false)
+const rebuildSuccess = ref<string | null>(null)
+const rebuildError = ref<ApiError | null>(null)
 
 const availableMetrics = computed(() => metrics.value.filter((item) => item.available))
 const coreMetrics = computed(() => metrics.value.filter((item) => item.is_core))
@@ -106,10 +110,12 @@ async function loadData(showBusy = true): Promise<void> {
 }
 
 async function submitUpload(): Promise<void> {
-  if (!selectedFile.value || uploading.value) return
+  if (!selectedFile.value || uploading.value || rebuilding.value) return
   uploading.value = true
   uploadError.value = null
   uploadSuccess.value = null
+  rebuildSuccess.value = null
+  rebuildError.value = null
   try {
     const batch = await uploadAppleHealth(selectedFile.value)
     uploadSuccess.value = batch
@@ -120,6 +126,22 @@ async function submitUpload(): Promise<void> {
     uploadError.value = asApiError(caught)
   } finally {
     uploading.value = false
+  }
+}
+
+async function submitRebuild(): Promise<void> {
+  if (rebuilding.value || uploading.value) return
+  rebuilding.value = true
+  rebuildError.value = null
+  rebuildSuccess.value = null
+  try {
+    const result = await rebuildAnalytics()
+    rebuildSuccess.value = `每日指标、个人基线与四维评分已重新整理（${result.elapsed_seconds.toFixed(1)} 秒）。`
+    await loadData(false)
+  } catch (caught) {
+    rebuildError.value = asApiError(caught)
+  } finally {
+    rebuilding.value = false
   }
 }
 
@@ -246,7 +268,7 @@ onMounted(() => {
             <button
               type="button"
               class="btn btn-primary"
-              :disabled="!selectedFile || uploading"
+              :disabled="!selectedFile || uploading || rebuilding"
               @click="submitUpload"
             >
               {{ uploading ? '正在上传并导入…' : '上传并导入' }}
@@ -264,12 +286,33 @@ onMounted(() => {
             <p>
               读取 {{ formatCount(uploadSuccess.records_seen) }} · 新增 {{ formatCount(uploadSuccess.records_inserted) }} · 跳过重复 {{ formatCount(uploadSuccess.records_skipped_duplicate) }}<template v-if="uploadSuccess.records_failed"> · 失败 {{ formatCount(uploadSuccess.records_failed) }}</template>
             </p>
+            <p>每日指标、个人基线与四维评分已自动重建。</p>
           </div>
         </div>
         <div v-if="uploadError" class="notice notice-danger upload-error" role="alert">
           <div>
             <strong>导入失败 · {{ uploadError.code }}：{{ uploadError.message }}</strong>
             <p v-if="batchIdOf(uploadError) !== null">失败批次 #{{ batchIdOf(uploadError) }}；历史列表保留了失败记录。</p>
+          </div>
+        </div>
+
+        <div class="rebuild-row">
+          <button type="button" class="btn" :disabled="uploading || rebuilding" @click="submitRebuild">
+            {{ rebuilding ? '正在整理分析…' : '重新整理分析' }}
+          </button>
+          <p class="import-note">
+            导入成功后会自动整理每日指标、个人基线与四维评分；若之前已导入但页面仍为空，点这里重算（完整数据约需数秒）。
+          </p>
+        </div>
+        <div v-if="rebuildSuccess" class="notice upload-success" role="status">
+          <div>
+            <strong>整理完成</strong>
+            <p>{{ rebuildSuccess }}</p>
+          </div>
+        </div>
+        <div v-if="rebuildError" class="notice notice-danger upload-error" role="alert">
+          <div>
+            <strong>整理失败 · {{ rebuildError.code }}：{{ rebuildError.message }}</strong>
           </div>
         </div>
       </section>
@@ -427,6 +470,19 @@ onMounted(() => {
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
   line-height: var(--line-normal);
+}
+
+.rebuild-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.rebuild-row .import-note {
+  flex: 1 1 280px;
+  margin-top: 0;
 }
 
 .upload-success {

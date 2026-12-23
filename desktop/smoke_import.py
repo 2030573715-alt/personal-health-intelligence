@@ -56,6 +56,16 @@ def main() -> int:
     assert data["records_inserted"] == args.count, data
     assert data["records_failed"] == 0, data
     print(f"import ok: {data['records_inserted']} records, status={data['status']}")
+
+    # An upload must end with a usable dashboard: daily metrics, baselines,
+    # assessments and the V3 score snapshot are rebuilt automatically.
+    status_response = httpx.get(
+        args.base_url.rstrip("/") + "/api/v1/v3/dashboard/current-status", timeout=30
+    )
+    print("v3 current-status:", status_response.status_code, status_response.text[:300])
+    status_response.raise_for_status()
+    assert status_response.json().get("evaluation"), status_response.json()
+    print("auto-rebuild ok: v3 current-status is available")
     return 0
 
 
