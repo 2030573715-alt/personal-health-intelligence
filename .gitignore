@@ -51,3 +51,9 @@ data/processed/*
 # Logs and OS files
 *.log
 .DS_Store
+
+# Desktop executable build output
+desktop/build/
+desktop/dist/
+desktop/PHI.spec
+desktop/__pycache__/

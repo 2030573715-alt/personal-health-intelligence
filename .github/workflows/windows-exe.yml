@@ -1,0 +1,50 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install pnpm
+        run: npm install -g pnpm@12.11.2
+
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Install backend dependencies and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r backend/requirements-dev.txt
+          python -m pip install pyinstaller==6.22.3
+
+      - name: Build PHI.exe
+        run: python desktop/build_exe.py
+
+      - name: Check the exe
+        shell: pwsh
+        run: |
+          $exe = "desktop/dist/PHI.exe"
+          if (!(Test-Path $exe)) { throw "PHI.exe not found" }
+          Get-Item $exe | Format-List Name,Length
+
+      - name: Upload the exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: PHI-Windows-exe
+          path: desktop/dist/PHI.exe
+          if-no-files-found: error
