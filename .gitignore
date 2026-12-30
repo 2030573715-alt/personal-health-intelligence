@@ -57,3 +57,10 @@ desktop/build/
 desktop/dist/
 desktop/PHI.spec
 desktop/__pycache__/
+
+# ── platform release branches ──────────────────────────────────────────────
+# macOS / Windows 分发包需要带上已构建的前端（否则用户还要装 Node 才能启动）
+!frontend/dist/
+!frontend/dist/**
+# 分发用 exe 不进入主分支；只有 windows-release 分支保留 desktop/PHI.exe
+desktop/PHI.exe
