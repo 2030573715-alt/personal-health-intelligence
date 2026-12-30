@@ -1,0 +1,1 @@
+import{h as e}from"./format-BqA3P_C7.js";function t(){return e(`/api/v1/metrics`)}export{t};
