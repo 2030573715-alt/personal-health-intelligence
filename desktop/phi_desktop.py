@@ -106,10 +106,21 @@ def _migrate(database_url: str) -> None:
     command.upgrade(cfg, "head")
 
 
+def _force_utf8_console() -> None:
+    """Chinese paths and messages must print on any console code page."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
+        except (AttributeError, ValueError):
+            pass
+
+
 def main(argv: list[str] | None = None) -> int:
+    _force_utf8_console()
     parser = argparse.ArgumentParser(description="Start the PHI desktop app")
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--port", type=int, default=None)
+    parser.add_argument("--check", action="store_true", help="verify startup and the database migration, then exit")
     args = parser.parse_args(argv)
 
     data_dir = _prepare_data_dir()
@@ -134,6 +145,17 @@ def main(argv: list[str] | None = None) -> int:
     runtime_settings.STORE_PATH = data_dir / "ai_settings.json"
 
     _migrate(os.environ["DATABASE_URL"])
+
+    if args.check:
+        import sqlite3
+
+        database = data_dir / "phi.db"
+        with sqlite3.connect(str(database)) as connection:
+            tables = connection.execute(
+                "SELECT count(*) FROM sqlite_master WHERE type='table'"
+            ).fetchone()[0]
+        print(f"check ok: {database} ({tables} tables)")
+        return 0
 
     from app.main import app
     from fastapi.staticfiles import StaticFiles
