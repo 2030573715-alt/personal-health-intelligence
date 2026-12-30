@@ -7,6 +7,20 @@
 - 首期数据源：Apple Health 导出包；原始数据**不复制进仓库**
 - AI：默认关闭；本地 `.env` 已配置后端 Key 与 `glm-4.7-flash`；真实 `metric_trend`、`weekly_summary`、`health_qa` 均有成功审计；Key 不入库、不写前端/日志
 
+## 给用户 / 同伴：两个平台的分发包
+
+仓库按平台分了两个可以直接下载使用的版本，**不需要安装 Node，也不需要克隆整个仓库**：
+
+| 平台 | 分支 | 下载后如何使用 |
+|---|---|---|
+| **Windows 10/11（64 位）** | [`windows-release`](https://github.com/2030573715-alt/personal-health-intelligence/tree/windows-release) | 下载该分支压缩包，解压后**双击 `desktop/PHI.exe`**；浏览器会自动打开 `http://127.0.0.1:8000/` |
+| **macOS** | [`macos-release`](https://github.com/2030573715-alt/personal-health-intelligence/tree/macos-release) | 下载该分支压缩包，解压后**双击 `PHI-macOS-启动.command`**；首次运行会自动准备 Python 环境（约 1 分钟，需要联网），之后直接启动 |
+
+- 两个分支都自带已构建的前端；**都不包含**真实健康数据、数据库、`.env` 或 API Key。
+  首次打开是空状态，在 Profile 页导入自己的 Apple Health 导出即可；导入成功后会自动重建指标与评分。
+- 想直接看到 `data/phi.db` 里的数据：把这个文件放进 `data/` 目录再启动。
+- 各平台的详细步骤见分支根目录的 `安装使用说明.md` 与 `desktop/README.md`；`main` 是开发分支。
+
 ## V3.0 主要变化（当前）
 
 - **四维评分**：基础生命体征与恢复 40% / 运动与体能 30% / 日常行为与生活环境 20% / 心理与压力状态 10%；因子 0–10、维度 0–100、总分 0–100 与五档评级，全部由后端确定性规则计算；`algorithm_version=3.0.0`，`rule_version=factor-rules-3.0.0`。配置 `backend/app/analytics/scoring/rules_v3_0.json`。
